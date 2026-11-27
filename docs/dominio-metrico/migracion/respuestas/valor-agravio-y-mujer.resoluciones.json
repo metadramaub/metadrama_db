@@ -9,11 +9,8 @@
 				"respuesta": "Hay una laguna que no se contó (indico dónde y cuántos versos faltan)",
 				"detalle": "El v. 354, que tendría que rimar, no rima y la rima se retoma en el siguiente verso, en el 355. Entiendo entonces que entre 353 y 354 tiene que haber una laguna."
 			},
-			"usar": {
-				"respuesta": "Es otra cosa (lo explico al lado)",
-				"detalle": "La rima cambia de posición entre 354 y 355. Falta confirmar la laguna propuesta antes de modificar la numeración"
-			},
-			"motivo": "La propuesta permanece en revisión con la numeración de la edición."
+			"usar": {},
+			"motivo": "Se acepta como conjetura editorial la laguna de un verso entre el 353 y el 354 de Escabias."
 		},
 		{
 			"clave": "L|c789a3f8-e1d4-478c-ba08-4dbd76e91585",
@@ -103,6 +100,27 @@
 	],
 	"correcciones": [
 		{
+			"tipo": "renumerar",
+			"secuencia_id": "6a2f9db0-87d6-4de5-aa3f-5cf0e50bb7f7",
+			"desde": 354,
+			"faltan": 1,
+			"descripcion": "Contar un verso perdido entre los vv. 353 y 354 de Escabias y desplazar un número la numeración posterior."
+		},
+		{
+			"tipo": "caracterizacion",
+			"secuencia_id": "6a2f9db0-87d6-4de5-aa3f-5cf0e50bb7f7",
+			"id": "7ce02b84-99c4-4b12-ba0b-68b3f61e9c73",
+			"origen": {
+				"secuencia_id": "6a2f9db0-87d6-4de5-aa3f-5cf0e50bb7f7",
+				"v_ini": 354,
+				"v_fin": 355,
+				"observaciones": "cambio en el patrón de rima en los vv. 354-355: la rima esperada en el v. 354 se salta un verso y se retoma en el 355. Justo el cambio de patrón coincide con el aparte en que don Juan expresa su atracción por Estela."
+			},
+			"v_ini": 354,
+			"v_fin": 354,
+			"descripcion": "Localizar la laguna conjetural en la posición nueva 354, antes del verso 354 de Escabias."
+		},
+		{
 			"tipo": "caracterizacion",
 			"secuencia_id": "6b735245-6bd1-4c3f-8a6e-7321ba559157",
 			"id": "e6a1165b-d1d8-44f6-8d91-177d7e5219b4",
@@ -116,12 +134,39 @@
 				"v_fin": 2027,
 				"v_ini": 2027
 			},
-			"v_ini": 2028,
-			"v_fin": 2028,
+			"v_ini": 2029,
+			"v_fin": 2029,
 			"descripcion": "Trasladar la hipometría del v. 2027 al v. 2028 según el Excel."
 		}
 	],
 	"caracterizaciones": {
+		"04ca848d-644e-4285-954f-f08505bb3924": {
+			"origen": {
+				"secuencia_id": "6a2f9db0-87d6-4de5-aa3f-5cf0e50bb7f7",
+				"termino": "rima_defectuosa",
+				"v_ini": 246,
+				"v_fin": 246,
+				"observaciones": "«dio al mundo a Lucano y Séneca», la forma esdrújula rompe el romance"
+			},
+			"excel": { "respuesta": "Es correcto" },
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "«dio al mundo a Lucano y Séneca», la forma esdrújula rompe el romance"
+		},
+		"7ce02b84-99c4-4b12-ba0b-68b3f61e9c73": {
+			"origen": {
+				"secuencia_id": "6a2f9db0-87d6-4de5-aa3f-5cf0e50bb7f7",
+				"termino": "patron_alternativo",
+				"v_ini": 354,
+				"v_fin": 355,
+				"observaciones": "cambio en el patrón de rima en los vv. 354-355: la rima esperada en el v. 354 se salta un verso y se retoma en el 355. Justo el cambio de patrón coincide con el aparte en que don Juan expresa su atracción por Estela."
+			},
+			"excel": { "respuesta": "Es correcto" },
+			"destino": "desviacion",
+			"desviacion": { "dimension": "estructura", "relacion_norma": "falta" },
+			"motivo": "Se registra la laguna aprobada en el lugar al que se refería la marca de cambio de rima. La nota de Isa se conserva con la numeración de su edición.",
+			"descripcion": "El v. 354, que tendría que rimar, no rima y la rima se retoma en el siguiente verso, en el 355. Entiendo entonces que entre 353 y 354 tiene que haber una laguna."
+		},
 		"5aef9cae-259b-47dd-99cf-3fc6e3bd8c8b": {
 			"origen": {
 				"secuencia_id": "750e08c9-c0da-40b2-b89d-09c81236e281",
