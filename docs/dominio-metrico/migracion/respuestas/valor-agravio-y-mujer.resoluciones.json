@@ -1,0 +1,2009 @@
+{
+	"obra": "valor-agravio-y-mujer",
+	"fecha": "2026-11-27",
+	"total_versos_original": 2757,
+	"respuestas_revisadas": [
+		{
+			"clave": "L|6a2f9db0-87d6-4de5-aa3f-5cf0e50bb7f7",
+			"esperado": {
+				"respuesta": "Hay una laguna que no se contó (indico dónde y cuántos versos faltan)",
+				"detalle": "El v. 354, que tendría que rimar, no rima y la rima se retoma en el siguiente verso, en el 355. Entiendo entonces que entre 353 y 354 tiene que haber una laguna."
+			},
+			"usar": {
+				"respuesta": "Es otra cosa (lo explico al lado)",
+				"detalle": "La rima cambia de posición entre 354 y 355. Falta confirmar la laguna propuesta antes de modificar la numeración"
+			},
+			"motivo": "La propuesta permanece en revisión con la numeración de la edición."
+		},
+		{
+			"clave": "L|c789a3f8-e1d4-478c-ba08-4dbd76e91585",
+			"esperado": {
+				"respuesta": "Hay una laguna que no se contó (indico dónde y cuántos versos faltan)",
+				"detalle": "La rima empieza en el v. 928, que es el primero del romance, de ahí que el cómputo sea impar. El verso inmediatamente anterior, el 927, forma parte del pasaje anterior de redondillas. ¿Indicar laguna entre 927 y 928?"
+			},
+			"usar": {
+				"respuesta": "Es otra cosa (lo explico al lado)",
+				"detalle": "El romance empieza rimando. Falta decidir cómo registrar sus 255 versos con la numeración de la edición"
+			},
+			"motivo": "La propuesta permanece en revisión con la numeración de la edición."
+		},
+		{
+			"clave": "L|fddd8345-3919-4484-b699-b24b81040928",
+			"esperado": {
+				"respuesta": "El rango está mal (indico el correcto)",
+				"detalle": "Hay una décima espinela en los vv. 1267-1276 y luego otras dos que ocupan los vv. 1282-1301. Los cinco versos de entre la primera décima y la siguiente (1277-1281) tienen un patrón irregular de rima. Declarar como patrón irregular: 1277 – 1278 – 1279 a 1280 a 1281 –; es decir, un pareado en 1279 -1280 y el resto de versos sueltos."
+			},
+			"usar": {
+				"respuesta": "Es otra cosa (lo explico al lado)",
+				"detalle": "El Excel distingue una espinela, un tramo irregular de cinco versos y otras dos espinelas. Falta resolver la división y las marcas que la atraviesan"
+			},
+			"motivo": "La propuesta permanece en revisión con la numeración de la edición."
+		},
+		{
+			"clave": "D|dafe943f-1b6a-4cb8-9dab-e527a5afd197",
+			"esperado": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Hipométrico, no hipermétrico",
+				"silabas": "10"
+			},
+			"usar": {
+				"respuesta": "Es correcto"
+			},
+			"motivo": "Se aplica la medida inferior que Isa especifica."
+		},
+		{
+			"clave": "D|617732a7-8c4b-475f-9491-13dd26c5b81b",
+			"esperado": {
+				"respuesta": "",
+				"comentario": "Duplicado respecto del anterior",
+				"silabas": ""
+			},
+			"usar": {
+				"respuesta": "No es así (lo corrijo al lado)"
+			},
+			"motivo": "Isa identifica este registro como duplicado."
+		},
+		{
+			"clave": "L|e8921ca3-f11c-412e-b64e-a58234282eb1",
+			"esperado": {
+				"respuesta": "El rango está mal (indico el correcto)",
+				"detalle": "Hay un error en la secuencia de romance -aa que había declarado entre los vv. 1839 y 2002; en realidad, es hasta el verso 2003. En este caso, la rima que tendría que ir en el verso 1980 salta al verso 1981, así que entiendo que hay una laguna entre esos dos, con lo que la cosa resulta bien."
+			},
+			"usar": {
+				"respuesta": "Es otra cosa (lo explico al lado)",
+				"detalle": "El rango vigente ya termina en 2003. Falta cotejar la laguna propuesta entre 1980 y 1981 y cerrar la asonancia de la secuencia"
+			},
+			"motivo": "La propuesta permanece en revisión con la numeración de la edición."
+		},
+		{
+			"clave": "D|e6a1165b-d1d8-44f6-8d91-177d7e5219b4",
+			"esperado": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "El hipométrico es el v. 2028",
+				"silabas": "8"
+			},
+			"usar": {
+				"respuesta": "Es correcto",
+				"silabas": ""
+			},
+			"motivo": "El 8 de la hoja corresponde al verso 2027, que se sustituye por el 2028."
+		},
+		{
+			"clave": "D|832790cf-08c6-4154-bdf2-e41b59b85bfd",
+			"esperado": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Hipométrico, no hipermétrico",
+				"silabas": "7"
+			},
+			"usar": {
+				"respuesta": "Es correcto"
+			},
+			"motivo": "Se aplica la medida inferior que Isa especifica."
+		}
+	],
+	"correcciones": [
+		{
+			"tipo": "caracterizacion",
+			"secuencia_id": "6b735245-6bd1-4c3f-8a6e-7321ba559157",
+			"id": "e6a1165b-d1d8-44f6-8d91-177d7e5219b4",
+			"origen": {
+				"caracterizacion_rango_id": "e6a1165b-d1d8-44f6-8d91-177d7e5219b4",
+				"created_at": "2026-06-25T16:38:14.176393+00:00",
+				"observaciones": null,
+				"secuencia_id": "6b735245-6bd1-4c3f-8a6e-7321ba559157",
+				"tipo_caracterizacion_rango_id": "8c651724-d4fb-48cd-9348-10a2eb9a0eab",
+				"updated_at": "2026-06-25T16:38:14.176393+00:00",
+				"v_fin": 2027,
+				"v_ini": 2027
+			},
+			"v_ini": 2028,
+			"v_fin": 2028,
+			"descripcion": "Trasladar la hipometría del v. 2027 al v. 2028 según el Excel."
+		}
+	],
+	"caracterizaciones": {
+		"5aef9cae-259b-47dd-99cf-3fc6e3bd8c8b": {
+			"origen": {
+				"secuencia_id": "750e08c9-c0da-40b2-b89d-09c81236e281",
+				"termino": "rima_defectuosa",
+				"v_ini": 22,
+				"v_fin": 22,
+				"observaciones": "«cristalino móvil» es el final del verso. El cierre en el timbre vocálico (en este caso, e> i) sucede más de una vez a lo largo de la obra, lo cual me hace pensar en una variación en la pronunciación original."
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "",
+				"silabas": ""
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "«cristalino móvil» es el final del verso. El cierre en el timbre vocálico (en este caso, e> i) sucede más de una vez a lo largo de la obra, lo cual me hace pensar en una variación en la pronunciación original."
+		},
+		"5994db1a-aced-4282-b026-1adc973a78f2": {
+			"origen": {
+				"secuencia_id": "750e08c9-c0da-40b2-b89d-09c81236e281",
+				"termino": "hipermetrico",
+				"v_ini": 28,
+				"v_fin": 28,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"4c09c52b-07df-4e29-aa07-ee446fb4e09b": {
+			"origen": {
+				"secuencia_id": "750e08c9-c0da-40b2-b89d-09c81236e281",
+				"termino": "rima_defectuosa",
+				"v_ini": 58,
+				"v_fin": 58,
+				"observaciones": "«Piedra inmóvil», es el mismo cierre en el timbre vocálico que el indicado en el v. 22."
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "",
+				"silabas": ""
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "«Piedra inmóvil», es el mismo cierre en el timbre vocálico que el indicado en el v. 22."
+		},
+		"56bf00cb-8a79-452a-b0d8-53132029d0ad": {
+			"origen": {
+				"secuencia_id": "750e08c9-c0da-40b2-b89d-09c81236e281",
+				"termino": "hipometrico",
+				"v_ini": 59,
+				"v_fin": 59,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"d9def353-6307-4005-9adc-83ce8cd881f7": {
+			"origen": {
+				"secuencia_id": "750e08c9-c0da-40b2-b89d-09c81236e281",
+				"termino": "hipometrico",
+				"v_ini": 87,
+				"v_fin": 87,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"e7099cbe-1b53-4a4c-b6e6-6ec5e3635703": {
+			"origen": {
+				"secuencia_id": "750e08c9-c0da-40b2-b89d-09c81236e281",
+				"termino": "rima_defectuosa",
+				"v_ini": 110,
+				"v_fin": 110,
+				"observaciones": "«un Polifemo cíclope»: la terminación en esdrújula rompe la pauta del romance; para que siga la rima hay que desplazar el acento y leer *cíclope* como llana."
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "",
+				"silabas": ""
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "«un Polifemo cíclope»: la terminación en esdrújula rompe la pauta del romance; para que siga la rima hay que desplazar el acento y leer *cíclope* como llana."
+		},
+		"1bf64bb7-0859-4a37-96d1-18eb01c9f102": {
+			"origen": {
+				"secuencia_id": "750e08c9-c0da-40b2-b89d-09c81236e281",
+				"termino": "hipermetrico",
+				"v_ini": 150,
+				"v_fin": 150,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"28cd77ac-ee2a-4a73-a885-8b848e87b42e": {
+			"origen": {
+				"secuencia_id": "750e08c9-c0da-40b2-b89d-09c81236e281",
+				"termino": "hipometrico",
+				"v_ini": 159,
+				"v_fin": 159,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "Hay una sinalefa entre dos versos partidos («el cielo. ¿A qué aspiran»).  Como es entre dos intervenciones, puede pensarse que la sinalefa no se respetaría, en cuyo caso el verso sería octosílabo y regular.",
+				"silabas": "6"
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "Hay una sinalefa entre dos versos partidos («el cielo. ¿A qué aspiran»).  Como es entre dos intervenciones, puede pensarse que la sinalefa no se respetaría, en cuyo caso el verso sería octosílabo y regular."
+		},
+		"b8cdb1ed-3bfd-41f4-84e9-c6676aff0d15": {
+			"origen": {
+				"secuencia_id": "750e08c9-c0da-40b2-b89d-09c81236e281",
+				"termino": "hipermetrico",
+				"v_ini": 210,
+				"v_fin": 210,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"29d5a4af-1515-4c81-a226-c0053c8cb1ad": {
+			"origen": {
+				"secuencia_id": "750e08c9-c0da-40b2-b89d-09c81236e281",
+				"termino": "hipometrico",
+				"v_ini": 228,
+				"v_fin": 228,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "Cf. con revisión siguiente. El verso sólo es hipométrico si «Néstores» se lee como esdrújula, en cuyo caso el patrón de rima se rompe. Sin embargo, cabe pensar que podría leerse como llana, en cuyo caso sería regular.",
+				"silabas": "7"
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "Cf. con revisión siguiente. El verso sólo es hipométrico si «Néstores» se lee como esdrújula, en cuyo caso el patrón de rima se rompe. Sin embargo, cabe pensar que podría leerse como llana, en cuyo caso sería regular."
+		},
+		"bfa58dd4-cb90-40c9-aca3-9d2e79e7a626": {
+			"origen": {
+				"secuencia_id": "750e08c9-c0da-40b2-b89d-09c81236e281",
+				"termino": "rima_defectuosa",
+				"v_ini": 228,
+				"v_fin": 228,
+				"observaciones": "«más de doscientos Néstores»: de nuevo (cf. v. 110), la terminación esdrújula rompe la pauta del romance; para preservar la rima habría que leer la palabra como llana (lo cual también completaría la hipometría del verso)."
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "",
+				"silabas": ""
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "«más de doscientos Néstores»: de nuevo (cf. v. 110), la terminación esdrújula rompe la pauta del romance; para preservar la rima habría que leer la palabra como llana (lo cual también completaría la hipometría del verso)."
+		},
+		"31a2ae22-9748-4f5c-9cb6-a8655a66f43f": {
+			"origen": {
+				"secuencia_id": "84aeb246-a32c-4f50-b6bf-bfca03817a21",
+				"termino": "hipermetrico",
+				"v_ini": 556,
+				"v_fin": 556,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"5dde9b45-d13b-4269-bf4f-7c6dabad51b5": {
+			"origen": {
+				"secuencia_id": "84aeb246-a32c-4f50-b6bf-bfca03817a21",
+				"termino": "hipermetrico",
+				"v_ini": 630,
+				"v_fin": 630,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"f259a75a-454e-4e5e-9bdd-fad9a6cef45f": {
+			"origen": {
+				"secuencia_id": "a2e0de45-7dfe-440f-b050-d59f7f5f3304",
+				"termino": "hipermetrico",
+				"v_ini": 659,
+				"v_fin": 659,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "11"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"52c3ede4-f125-462e-ac6f-55fbdf0e5533": {
+			"origen": {
+				"secuencia_id": "a2e0de45-7dfe-440f-b050-d59f7f5f3304",
+				"termino": "hipermetrico",
+				"v_ini": 687,
+				"v_fin": 687,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "11"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"5fe75d7c-4d62-4820-bb3c-564cb396db79": {
+			"origen": {
+				"secuencia_id": "8283da42-4be9-4dd6-a3e2-4112fa7240b4",
+				"termino": "hipometrico",
+				"v_ini": 737,
+				"v_fin": 737,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "«A la hermosa Victoria»:  la irregularidad en el cómputo métrico se explica por la lectura de «Victoria» separando el diptongo.",
+				"silabas": "7"
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "«A la hermosa Victoria»:  la irregularidad en el cómputo métrico se explica por la lectura de «Victoria» separando el diptongo."
+		},
+		"b3568b04-a574-4761-9d14-c8447be7091c": {
+			"origen": {
+				"secuencia_id": "8283da42-4be9-4dd6-a3e2-4112fa7240b4",
+				"termino": "hipermetrico",
+				"v_ini": 749,
+				"v_fin": 749,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"6695cb44-68fc-41f4-841d-48d5ba23b904": {
+			"origen": {
+				"secuencia_id": "8283da42-4be9-4dd6-a3e2-4112fa7240b4",
+				"termino": "hipermetrico",
+				"v_ini": 765,
+				"v_fin": 765,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"6d86615f-54cb-4f30-869a-285fab6614a8": {
+			"origen": {
+				"secuencia_id": "8283da42-4be9-4dd6-a3e2-4112fa7240b4",
+				"termino": "hipermetrico",
+				"v_ini": 776,
+				"v_fin": 776,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"05002378-589f-4ecb-90f4-8b721f1c185a": {
+			"origen": {
+				"secuencia_id": "8283da42-4be9-4dd6-a3e2-4112fa7240b4",
+				"termino": "hipermetrico",
+				"v_ini": 790,
+				"v_fin": 790,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"42cdf354-350d-487c-9e5e-793d06f71cea": {
+			"origen": {
+				"secuencia_id": "8283da42-4be9-4dd6-a3e2-4112fa7240b4",
+				"termino": "hipermetrico",
+				"v_ini": 791,
+				"v_fin": 791,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"f8e8a553-f227-4a44-93f6-6084ab0bd797": {
+			"origen": {
+				"secuencia_id": "8283da42-4be9-4dd6-a3e2-4112fa7240b4",
+				"termino": "hipermetrico",
+				"v_ini": 793,
+				"v_fin": 793,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"d7bed083-b5c5-4d89-bdc6-5e84f685b970": {
+			"origen": {
+				"secuencia_id": "14772f16-8dbc-43d7-a52e-b4a949b284e5",
+				"termino": "rima_defectuosa",
+				"v_ini": 829,
+				"v_fin": 829,
+				"observaciones": "El verso 829 no tiene rima («¿Ya vive ocioso e inútil»)"
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "",
+				"silabas": ""
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "El verso 829 no tiene rima («¿Ya vive ocioso e inútil»)"
+		},
+		"7d466189-c179-470c-8aca-2d1600fc4dfe": {
+			"origen": {
+				"secuencia_id": "2c2df2f9-12f4-4319-bd12-5bb9529aa7eb",
+				"termino": "hipermetrico",
+				"v_ini": 906,
+				"v_fin": 906,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"93949902-1865-47f3-9303-e0e1461fd94b": {
+			"origen": {
+				"secuencia_id": "c789a3f8-e1d4-478c-ba08-4dbd76e91585",
+				"termino": "hipermetrico",
+				"v_ini": 948,
+				"v_fin": 948,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"a4f53f2e-24d9-45cc-a703-e8ab0c19b36d": {
+			"origen": {
+				"secuencia_id": "c789a3f8-e1d4-478c-ba08-4dbd76e91585",
+				"termino": "hipermetrico",
+				"v_ini": 954,
+				"v_fin": 954,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"a8971b15-69f8-48ac-8472-b8eec21974fe": {
+			"origen": {
+				"secuencia_id": "c789a3f8-e1d4-478c-ba08-4dbd76e91585",
+				"termino": "hipermetrico",
+				"v_ini": 1042,
+				"v_fin": 1042,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"39d8ab0f-5447-4233-905f-4cdb2faa20fe": {
+			"origen": {
+				"secuencia_id": "c789a3f8-e1d4-478c-ba08-4dbd76e91585",
+				"termino": "hipermetrico",
+				"v_ini": 1046,
+				"v_fin": 1046,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"54b8778f-0ed2-46ca-b164-d083df94afb4": {
+			"origen": {
+				"secuencia_id": "c789a3f8-e1d4-478c-ba08-4dbd76e91585",
+				"termino": "hipermetrico",
+				"v_ini": 1074,
+				"v_fin": 1074,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"aba9816c-84ee-43c2-b12f-9e53ac6266f1": {
+			"origen": {
+				"secuencia_id": "c789a3f8-e1d4-478c-ba08-4dbd76e91585",
+				"termino": "hipermetrico",
+				"v_ini": 1138,
+				"v_fin": 1138,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"51e84504-1ca5-4c12-8738-7c10032d2f47": {
+			"origen": {
+				"secuencia_id": "c789a3f8-e1d4-478c-ba08-4dbd76e91585",
+				"termino": "hipermetrico",
+				"v_ini": 1153,
+				"v_fin": 1153,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"bdf93001-18e5-4fa5-98bc-9378cc248e4b": {
+			"origen": {
+				"secuencia_id": "c789a3f8-e1d4-478c-ba08-4dbd76e91585",
+				"termino": "hipermetrico",
+				"v_ini": 1155,
+				"v_fin": 1155,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"406897d5-d61a-4227-b60f-a690c775f907": {
+			"origen": {
+				"secuencia_id": "1aef931d-3cc5-4d8a-aeca-30a2fd1e4136",
+				"termino": "hipermetrico",
+				"v_ini": 1207,
+				"v_fin": 1207,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"f6819718-5a7a-44ef-8df2-ddeac3c119ae": {
+			"origen": {
+				"secuencia_id": "1aef931d-3cc5-4d8a-aeca-30a2fd1e4136",
+				"termino": "hipermetrico",
+				"v_ini": 1212,
+				"v_fin": 1212,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"4be97d69-17db-49c4-977c-bb79997baa88": {
+			"origen": {
+				"secuencia_id": "1aef931d-3cc5-4d8a-aeca-30a2fd1e4136",
+				"termino": "hipermetrico",
+				"v_ini": 1221,
+				"v_fin": 1221,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"66c2b804-7ecc-4be3-bd8e-41b6c11c035c": {
+			"origen": {
+				"secuencia_id": "1aef931d-3cc5-4d8a-aeca-30a2fd1e4136",
+				"termino": "hipermetrico",
+				"v_ini": 1225,
+				"v_fin": 1225,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"23b637ae-f82e-47e2-aaea-c7cc3bdbdca4": {
+			"origen": {
+				"secuencia_id": "1aef931d-3cc5-4d8a-aeca-30a2fd1e4136",
+				"termino": "hipermetrico",
+				"v_ini": 1244,
+				"v_fin": 1244,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"e98eb871-d281-44f1-bb05-eacaeef182ac": {
+			"origen": {
+				"secuencia_id": "dbcb4014-9688-4127-a54d-e852a46aee96",
+				"termino": "patron_alternativo",
+				"v_ini": 1311,
+				"v_fin": 1314,
+				"observaciones": "En el v. 1312 se repite la rima que se había producido en el v. 1311, de manera que cambia el patrón de rima y el romance empieza a rimar en los pares, en vez de en los impares, como hasta ese verso: «en qué me pones de ultrajes! / ¡Oh, si Ribete acabase / de venir, para saber / si tuvo dicha de darle» (vv. 1311-1314)"
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "",
+				"silabas": ""
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "En el v. 1312 se repite la rima que se había producido en el v. 1311, de manera que cambia el patrón de rima y el romance empieza a rimar en los pares, en vez de en los impares, como hasta ese verso: «en qué me pones de ultrajes! / ¡Oh, si Ribete acabase / de venir, para saber / si tuvo dicha de darle» (vv. 1311-1314)"
+		},
+		"cb613ab6-2870-4e60-b19a-320201b7c533": {
+			"origen": {
+				"secuencia_id": "dbcb4014-9688-4127-a54d-e852a46aee96",
+				"termino": "hipermetrico",
+				"v_ini": 1328,
+				"v_fin": 1328,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"5dea2159-79aa-48bd-babb-b773ebe0882b": {
+			"origen": {
+				"secuencia_id": "dbcb4014-9688-4127-a54d-e852a46aee96",
+				"termino": "hipermetrico",
+				"v_ini": 1395,
+				"v_fin": 1395,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"2f24092d-b5a4-4c34-9ba8-2af0d7b7b421": {
+			"origen": {
+				"secuencia_id": "dbcb4014-9688-4127-a54d-e852a46aee96",
+				"termino": "hipermetrico",
+				"v_ini": 1402,
+				"v_fin": 1402,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"9fd8e867-b790-491d-b853-7eea3c95a176": {
+			"origen": {
+				"secuencia_id": "dbcb4014-9688-4127-a54d-e852a46aee96",
+				"termino": "hipermetrico",
+				"v_ini": 1451,
+				"v_fin": 1451,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"33117a8a-e224-46d3-8cd3-0938d0634d3d": {
+			"origen": {
+				"secuencia_id": "dbcb4014-9688-4127-a54d-e852a46aee96",
+				"termino": "rima_defectuosa",
+				"v_ini": 1457,
+				"v_fin": 1457,
+				"observaciones": "Cambia el timbre vocálico, que se hace cerrado («perjuro, bárbaro, fácil»)"
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "",
+				"silabas": ""
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "Cambia el timbre vocálico, que se hace cerrado («perjuro, bárbaro, fácil»)"
+		},
+		"d078bcc2-7d81-447a-847f-8dd480a93e8f": {
+			"origen": {
+				"secuencia_id": "dbcb4014-9688-4127-a54d-e852a46aee96",
+				"termino": "hipermetrico",
+				"v_ini": 1498,
+				"v_fin": 1498,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"686b4799-513d-4bfd-9faa-686c8673502d": {
+			"origen": {
+				"secuencia_id": "dbcb4014-9688-4127-a54d-e852a46aee96",
+				"termino": "rima_defectuosa",
+				"v_ini": 1523,
+				"v_fin": 1523,
+				"observaciones": "Por cambio el timbre vocálico: se hace cerrado («No os habrá de ser muy fácil»)."
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "",
+				"silabas": ""
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "Por cambio el timbre vocálico: se hace cerrado («No os habrá de ser muy fácil»)."
+		},
+		"09fca0d0-b3c2-464e-9b8f-0d36a07907d7": {
+			"origen": {
+				"secuencia_id": "dbcb4014-9688-4127-a54d-e852a46aee96",
+				"termino": "hipermetrico",
+				"v_ini": 1582,
+				"v_fin": 1582,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"91e4b923-6219-4105-8009-ec9b4b804b7a": {
+			"origen": {
+				"secuencia_id": "aa7a85ea-2123-4692-9533-518b41b04164",
+				"termino": "hipermetrico",
+				"v_ini": 1596,
+				"v_fin": 1596,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "7"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"1fcf5823-2721-44ac-9cb9-072483ba75c3": {
+			"origen": {
+				"secuencia_id": "aa7a85ea-2123-4692-9533-518b41b04164",
+				"termino": "hipermetrico",
+				"v_ini": 1604,
+				"v_fin": 1604,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "7"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"8cf041e0-bfd7-45d1-a97c-a7e79d980e53": {
+			"origen": {
+				"secuencia_id": "aa7a85ea-2123-4692-9533-518b41b04164",
+				"termino": "hipermetrico",
+				"v_ini": 1616,
+				"v_fin": 1616,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "11"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"dafe943f-1b6a-4cb8-9dab-e527a5afd197": {
+			"origen": {
+				"secuencia_id": "aa7a85ea-2123-4692-9533-518b41b04164",
+				"termino": "hipermetrico",
+				"v_ini": 1617,
+				"v_fin": 1617,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "Hipométrico, no hipermétrico",
+				"silabas": "10"
+			},
+			"destino": "desviacion",
+			"desviacion": {
+				"dimension": "metro",
+				"relacion_norma": "menor_que_norma"
+			},
+			"motivo": "Corrección de la dirección de la desviación según el Excel.",
+			"descripcion": null
+		},
+		"a89b05ce-9aa7-41bc-a146-00e86601392a": {
+			"origen": {
+				"secuencia_id": "aa7a85ea-2123-4692-9533-518b41b04164",
+				"termino": "hipermetrico",
+				"v_ini": 1643,
+				"v_fin": 1643,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "11"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"5210d3c7-0000-463a-8593-bb182180f402": {
+			"origen": {
+				"secuencia_id": "aa7a85ea-2123-4692-9533-518b41b04164",
+				"termino": "hipermetrico",
+				"v_ini": 1653,
+				"v_fin": 1653,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "11"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"617732a7-8c4b-475f-9491-13dd26c5b81b": {
+			"origen": {
+				"secuencia_id": "aa7a85ea-2123-4692-9533-518b41b04164",
+				"termino": "hipermetrico",
+				"v_ini": 1653,
+				"v_fin": 1653,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Duplicado respecto del anterior",
+				"silabas": ""
+			},
+			"destino": "rectificacion",
+			"motivo": "Se retira la marca duplicada señalada por Isa."
+		},
+		"7c80524f-f8f0-42b1-91b1-d15cedb45eaa": {
+			"origen": {
+				"secuencia_id": "aa7a85ea-2123-4692-9533-518b41b04164",
+				"termino": "hipermetrico",
+				"v_ini": 1657,
+				"v_fin": 1657,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "11"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"35cc22d5-4605-4559-a32c-bebb956ad6c3": {
+			"origen": {
+				"secuencia_id": "aa7a85ea-2123-4692-9533-518b41b04164",
+				"termino": "hipermetrico",
+				"v_ini": 1664,
+				"v_fin": 1664,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "11"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"ad5d1e84-7028-4bf0-9be9-c470e9526a56": {
+			"origen": {
+				"secuencia_id": "aa7a85ea-2123-4692-9533-518b41b04164",
+				"termino": "rima_defectuosa",
+				"v_ini": 1686,
+				"v_fin": 1686,
+				"observaciones": "Verso suelto"
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "",
+				"silabas": ""
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "Verso suelto"
+		},
+		"98b230a8-a99f-4a4d-a342-667387f20579": {
+			"origen": {
+				"secuencia_id": "aedf04a5-7ebb-4b0d-a053-9b0c4383b2de",
+				"termino": "hipermetrico",
+				"v_ini": 1701,
+				"v_fin": 1701,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"ad3994d1-284c-4bde-8cba-0177838384ab": {
+			"origen": {
+				"secuencia_id": "aedf04a5-7ebb-4b0d-a053-9b0c4383b2de",
+				"termino": "hipermetrico",
+				"v_ini": 1704,
+				"v_fin": 1704,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Octosílabo regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"1af37344-c497-46f0-8e1f-457f4b773327": {
+			"origen": {
+				"secuencia_id": "050c1011-5867-476a-b691-cc65907fa8db",
+				"termino": "hipometrico",
+				"v_ini": 1723,
+				"v_fin": 1723,
+				"observaciones": "Verso hipométrico, salvo que se añada diéresis en «suave» («que es el jazmín más suave»)."
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "",
+				"silabas": ""
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "Verso hipométrico, salvo que se añada diéresis en «suave» («que es el jazmín más suave»)."
+		},
+		"9efa257e-3c21-4348-a144-d750c7dda1f7": {
+			"origen": {
+				"secuencia_id": "9d42e369-bb0f-4fb2-996d-f602c0d08f26",
+				"termino": "hipermetrico",
+				"v_ini": 1737,
+				"v_fin": 1737,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "11"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"f8bad7ca-a00a-4c1a-b1f8-ed1dc98f7a20": {
+			"origen": {
+				"secuencia_id": "56eef28c-b08a-498b-8f0f-f51d254c5267",
+				"termino": "hipermetrico",
+				"v_ini": 1751,
+				"v_fin": 1751,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"ed2f5df2-43bc-4592-87dc-c0db8af2fa6a": {
+			"origen": {
+				"secuencia_id": "c86af080-18b6-4a82-ab77-9fa81f0af0c6",
+				"termino": "hipometrico",
+				"v_ini": 1772,
+				"v_fin": 1772,
+				"observaciones": "Igual que ocurre con el v. 1723, verso hipométrico a menos que se indique con diéresis la partición del diptongo en la última palabra: «y el jazmín menos suave»."
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "",
+				"silabas": "7"
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "Igual que ocurre con el v. 1723, verso hipométrico a menos que se indique con diéresis la partición del diptongo en la última palabra: «y el jazmín menos suave»."
+		},
+		"c5381f6c-cc59-473a-bcf9-dcd49f3c3acb": {
+			"origen": {
+				"secuencia_id": "5096fe7e-5565-4434-b0cc-c24dd2e6cd13",
+				"termino": "hipermetrico",
+				"v_ini": 1811,
+				"v_fin": 1811,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "11"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"f343d27b-06b6-46d9-8db8-8668bb094083": {
+			"origen": {
+				"secuencia_id": "e8921ca3-f11c-412e-b64e-a58234282eb1",
+				"termino": "hipermetrico",
+				"v_ini": 1896,
+				"v_fin": 1896,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"80c93133-a1d8-422c-8cdf-435ba8d4905b": {
+			"origen": {
+				"secuencia_id": "e8921ca3-f11c-412e-b64e-a58234282eb1",
+				"termino": "hipometrico",
+				"v_ini": 1954,
+				"v_fin": 1954,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Octosílabo regular",
+				"silabas": ""
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"1b6982dc-cc60-4053-b9fd-a5d7363e1f6a": {
+			"origen": {
+				"secuencia_id": "e8921ca3-f11c-412e-b64e-a58234282eb1",
+				"termino": "hipermetrico",
+				"v_ini": 1964,
+				"v_fin": 1964,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"a39eb799-cc30-429d-855f-910f40534fae": {
+			"origen": {
+				"secuencia_id": "e8921ca3-f11c-412e-b64e-a58234282eb1",
+				"termino": "hipermetrico",
+				"v_ini": 1981,
+				"v_fin": 1981,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"871a20ea-efec-4be7-b4cd-33e391e2e475": {
+			"origen": {
+				"secuencia_id": "e8921ca3-f11c-412e-b64e-a58234282eb1",
+				"termino": "hipermetrico",
+				"v_ini": 2001,
+				"v_fin": 2001,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Octosílabo regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"4730d7ee-20c1-4093-a292-2de8343392f3": {
+			"origen": {
+				"secuencia_id": "6b735245-6bd1-4c3f-8a6e-7321ba559157",
+				"termino": "hipermetrico",
+				"v_ini": 2016,
+				"v_fin": 2016,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"e6a1165b-d1d8-44f6-8d91-177d7e5219b4": {
+			"origen": {
+				"secuencia_id": "6b735245-6bd1-4c3f-8a6e-7321ba559157",
+				"termino": "hipometrico",
+				"v_ini": 2027,
+				"v_fin": 2027,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "El hipométrico es el v. 2028",
+				"silabas": ""
+			},
+			"destino": "desviacion",
+			"motivo": "Isa localiza la hipometría en el v. 2028.",
+			"descripcion": null
+		},
+		"6877f1c1-1a05-4bdd-aa3d-34556d8b6524": {
+			"origen": {
+				"secuencia_id": "6b735245-6bd1-4c3f-8a6e-7321ba559157",
+				"termino": "hipometrico",
+				"v_ini": 2031,
+				"v_fin": 2031,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "7"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"cccdb092-3310-4f7e-bbd0-afcde96287ae": {
+			"origen": {
+				"secuencia_id": "6b735245-6bd1-4c3f-8a6e-7321ba559157",
+				"termino": "hipermetrico",
+				"v_ini": 2071,
+				"v_fin": 2071,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"ce88217f-2c8b-40e9-a501-3148f8ec3b56": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipometrico",
+				"v_ini": 2101,
+				"v_fin": 2101,
+				"observaciones": "Podría regularizarse el cómputo métrico de incluir diéresis en la última palabra («porque el común descuido»)"
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "",
+				"silabas": "7"
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "Podría regularizarse el cómputo métrico de incluir diéresis en la última palabra («porque el común descuido»)"
+		},
+		"e6bfd9b5-5eea-4b13-bd1f-fa00e316a0f9": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipermetrico",
+				"v_ini": 2121,
+				"v_fin": 2121,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"f13754fb-f77b-451a-bbe3-8a103a31589c": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipermetrico",
+				"v_ini": 2212,
+				"v_fin": 2212,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"0817efe1-5010-432d-8392-30c2aa3ea3d8": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipermetrico",
+				"v_ini": 2214,
+				"v_fin": 2214,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"e53854bf-6394-4769-add7-f2b8d9695a11": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipermetrico",
+				"v_ini": 2250,
+				"v_fin": 2250,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"f15fd8ef-9ebb-4137-9786-75e418634ef2": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipermetrico",
+				"v_ini": 2264,
+				"v_fin": 2264,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"3ba1c9f0-1638-481e-847e-347c37c973b5": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipermetrico",
+				"v_ini": 2270,
+				"v_fin": 2270,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"d9dcd6b5-cd88-4fee-bf05-7efd1316ccdd": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipermetrico",
+				"v_ini": 2271,
+				"v_fin": 2271,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"8915eac0-2e16-43f5-90fd-ed9d05ee929b": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipermetrico",
+				"v_ini": 2290,
+				"v_fin": 2290,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"f65acf9a-d544-46a1-b08b-642bd726fadd": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipermetrico",
+				"v_ini": 2298,
+				"v_fin": 2298,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"197072c2-a8b7-4a54-8ff0-ec383f2ce3dd": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipermetrico",
+				"v_ini": 2318,
+				"v_fin": 2318,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"0d6e3025-a2cb-4c43-8c0a-0aea250be045": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipermetrico",
+				"v_ini": 2328,
+				"v_fin": 2328,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"eb56d86f-40b3-4c91-bff3-e70bb07e5f4e": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipermetrico",
+				"v_ini": 2343,
+				"v_fin": 2343,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"75dda234-5efc-460f-84ab-6d04ea04e319": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipermetrico",
+				"v_ini": 2353,
+				"v_fin": 2353,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"3053550d-1d90-498c-b28d-310f1ebc1982": {
+			"origen": {
+				"secuencia_id": "b9ec9d3c-3bdb-4ca2-b1cf-bd5c435de1dc",
+				"termino": "hipometrico",
+				"v_ini": 2370,
+				"v_fin": 2370,
+				"observaciones": "El patrón métrico podría regularizarse de incluir una diéresis en la última palabra del verso («ostenta sucias ruinas»)."
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "",
+				"silabas": "7"
+			},
+			"destino": "desviacion",
+			"motivo": "Isa confirma la desviación en el Excel.",
+			"descripcion": "El patrón métrico podría regularizarse de incluir una diéresis en la última palabra del verso («ostenta sucias ruinas»)."
+		},
+		"3685567b-ea46-4c73-a82c-e840dbd57e77": {
+			"origen": {
+				"secuencia_id": "9e59bedf-0412-466d-ab5a-4592355775f4",
+				"termino": "hipermetrico",
+				"v_ini": 2418,
+				"v_fin": 2418,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"6380c59e-9d90-4f4c-85d8-2a7a34af152f": {
+			"origen": {
+				"secuencia_id": "9e59bedf-0412-466d-ab5a-4592355775f4",
+				"termino": "hipermetrico",
+				"v_ini": 2459,
+				"v_fin": 2459,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"9b893438-cf45-43d2-84a6-c5b4b0aeebb3": {
+			"origen": {
+				"secuencia_id": "9e59bedf-0412-466d-ab5a-4592355775f4",
+				"termino": "hipermetrico",
+				"v_ini": 2489,
+				"v_fin": 2489,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"98d4df48-92e2-49e2-b96f-d28a38e574bb": {
+			"origen": {
+				"secuencia_id": "9e59bedf-0412-466d-ab5a-4592355775f4",
+				"termino": "hipermetrico",
+				"v_ini": 2505,
+				"v_fin": 2505,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"7d73892f-e7b0-4e2b-acf7-da42630f2cb5": {
+			"origen": {
+				"secuencia_id": "9e59bedf-0412-466d-ab5a-4592355775f4",
+				"termino": "hipermetrico",
+				"v_ini": 2530,
+				"v_fin": 2530,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"359478b6-217a-481d-a998-56ce9abc3a46": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2548,
+				"v_fin": 2548,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"b353a3af-3853-465e-8680-d2a16e9a1298": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipometrico",
+				"v_ini": 2558,
+				"v_fin": 2558,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"a6b210ba-8260-409d-b944-0233e933f901": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2568,
+				"v_fin": 2568,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"6759b10f-b7e1-4d70-8ffb-fd1a25650044": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipometrico",
+				"v_ini": 2574,
+				"v_fin": 2574,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"2a7ef59d-eb52-47f5-9757-9aa9d75819b5": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2584,
+				"v_fin": 2584,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"c7468552-a823-4379-ba0f-55454891717d": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2589,
+				"v_fin": 2589,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"e3c54134-c1b2-49d7-942a-5fc5f0006449": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2590,
+				"v_fin": 2590,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"a22f5c6a-3278-41d7-b246-2cb825323938": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2595,
+				"v_fin": 2595,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"738a2e7f-9a2a-41f1-bda7-d0698b680bd5": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2616,
+				"v_fin": 2616,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"8c0c2d94-9d68-4c10-95c4-b5671d59e1aa": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2638,
+				"v_fin": 2638,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"832790cf-08c6-4154-bdf2-e41b59b85bfd": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2653,
+				"v_fin": 2653,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "Hipométrico, no hipermétrico",
+				"silabas": "7"
+			},
+			"destino": "desviacion",
+			"desviacion": {
+				"dimension": "metro",
+				"relacion_norma": "menor_que_norma"
+			},
+			"motivo": "Corrección de la dirección de la desviación según el Excel.",
+			"descripcion": null
+		},
+		"6b8bcf7c-c9e2-4494-b951-9e248652a6d7": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2654,
+				"v_fin": 2654,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"eaf46061-7117-4d54-bc7c-18658958be33": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2660,
+				"v_fin": 2660,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"62e884d7-445f-419b-8dd8-629ad12f20cf": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2666,
+				"v_fin": 2666,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"196909ba-f154-4e2d-8ea8-dd8fa9993316": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2671,
+				"v_fin": 2671,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"3d2c3d7a-64c3-4a1d-8805-9ab9befa1c20": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2679,
+				"v_fin": 2679,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"d2a9c752-d0e1-4f85-bfbd-c3e80837ebb9": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2687,
+				"v_fin": 2687,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"745e079d-7a69-4921-bee1-d00f52562e82": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2693,
+				"v_fin": 2693,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Octosílabo regular",
+				"silabas": ""
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"003e2fe7-f09c-43f2-9680-769cb3c13b90": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2723,
+				"v_fin": 2723,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"20aecbad-5416-4f83-8fbd-6eb95fcd573d": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2724,
+				"v_fin": 2724,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"248a37e2-d63d-4fc3-a5cb-221a74ee1660": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2726,
+				"v_fin": 2726,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"fea134b3-ada0-42c0-b3de-b256deed5999": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2730,
+				"v_fin": 2730,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"47bd224c-293e-48d0-9d42-455eb2a7c126": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2732,
+				"v_fin": 2732,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		},
+		"ec8a06b5-3006-4312-912e-fb3263afa94a": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipermetrico",
+				"v_ini": 2735,
+				"v_fin": 2735,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Regular",
+				"silabas": "8"
+			},
+			"destino": "rectificacion",
+			"motivo": "Isa declara regular el verso."
+		}
+	}
+}
