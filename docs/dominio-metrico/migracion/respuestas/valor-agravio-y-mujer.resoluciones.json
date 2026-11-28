@@ -2,6 +2,7 @@
 	"obra": "valor-agravio-y-mujer",
 	"fecha": "2026-11-27",
 	"total_versos_original": 2757,
+	"responsable": "fc61b25d-f171-4848-93d8-ea923501f7a7",
 	"respuestas_revisadas": [
 		{
 			"clave": "L|6a2f9db0-87d6-4de5-aa3f-5cf0e50bb7f7",
@@ -20,9 +21,9 @@
 			},
 			"usar": {
 				"respuesta": "Es otra cosa (lo explico al lado)",
-				"detalle": "El romance empieza rimando. Falta decidir cómo registrar sus 255 versos con la numeración de la edición"
+				"detalle": "Se conservan los 255 versos del romance que empieza rimando. Su migración depende de que V2 admita ese arranque"
 			},
-			"motivo": "La propuesta permanece en revisión con la numeración de la edición."
+			"motivo": "Se acepta el comienzo rimado con la numeración de Escabias. Queda pendiente la adaptación del catálogo."
 		},
 		{
 			"clave": "L|fddd8345-3919-4484-b699-b24b81040928",
@@ -96,6 +97,19 @@
 				"respuesta": "Es correcto"
 			},
 			"motivo": "Se aplica la medida inferior que Isa especifica."
+		},
+		{
+			"clave": "D|816d2e92-bd7d-42a1-8a37-b16a1497e03f",
+			"esperado": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Error al picar: se trata del verso 2663, no del 2653.",
+				"silabas": "8"
+			},
+			"usar": {
+				"respuesta": "Es correcto",
+				"silabas": ""
+			},
+			"motivo": "La corrección indica el verso de destino de la hipometría. La cifra de la fila no se traslada como medida del verso corregido."
 		}
 	],
 	"correcciones": [
@@ -136,10 +150,62 @@
 			},
 			"v_ini": 2029,
 			"v_fin": 2029,
-			"descripcion": "Trasladar la hipometría del v. 2027 al v. 2028 según el Excel."
+			"descripcion": "Trasladar la hipometría del v. 2027 al v. 2028 de Escabias (2029 tras contar la laguna)."
+		},
+		{
+			"tipo": "caracterizacion",
+			"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+			"id": "816d2e92-bd7d-42a1-8a37-b16a1497e03f",
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"v_ini": 2653,
+				"v_fin": 2653,
+				"observaciones": null
+			},
+			"v_ini": 2664,
+			"v_fin": 2664,
+			"descripcion": "Trasladar al v. 2663 de Escabias la hipometría anotada en el 2653 (2664 tras contar la laguna)."
 		}
 	],
 	"caracterizaciones": {
+		"d2c6e999-ed64-4854-863f-c0272d4871f0": {
+			"origen": {
+				"secuencia_id": "dbcb4014-9688-4127-a54d-e852a46aee96",
+				"termino": "hipermetrico",
+				"v_ini": 1486,
+				"v_fin": 1486,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "No es así (lo corrijo al lado)",
+				"comentario": "Es un verso partido. Si se cuenta la sinalefa que hay en el diálogo, resulta octosílabo regular. Si se hace una pausa entre las dos sílabas, por tratarse de dos intervenciones, es eneasílabo y, por tanto, irregular. El verso es: «LEONOR: cuando se acabó. D. JUAN: Engañáisos»",
+				"silabas": "8"
+			},
+			"destino": "comentario",
+			"retirar_caracterizacion": true,
+			"motivo": "Se adopta la lectura regular de ocho sílabas que indica Isa y se conserva literalmente su explicación de la escansión alternativa.",
+			"comentario_publico": {
+				"texto": "Es un verso partido. Si se cuenta la sinalefa que hay en el diálogo, resulta octosílabo regular. Si se hace una pausa entre las dos sílabas, por tratarse de dos intervenciones, es eneasílabo y, por tanto, irregular. El verso es: «LEONOR: cuando se acabó. D. JUAN: Engañáisos»",
+				"incluir_rango": false
+			}
+		},
+		"816d2e92-bd7d-42a1-8a37-b16a1497e03f": {
+			"origen": {
+				"secuencia_id": "23d7dd4e-70a1-4a4c-9274-29212f02085d",
+				"termino": "hipometrico",
+				"v_ini": 2653,
+				"v_fin": 2653,
+				"observaciones": null
+			},
+			"excel": {
+				"respuesta": "Es correcto",
+				"comentario": "Error al picar: se trata del verso 2663, no del 2653.",
+				"silabas": ""
+			},
+			"destino": "desviacion",
+			"motivo": "Se conserva el tipo de marca en el verso que Isa señala, sin asignarle una cifra de sílabas.",
+			"descripcion": null
+		},
 		"04ca848d-644e-4285-954f-f08505bb3924": {
 			"origen": {
 				"secuencia_id": "6a2f9db0-87d6-4de5-aa3f-5cf0e50bb7f7",
