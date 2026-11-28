@@ -221,12 +221,13 @@ migrado quedan en el rastro; el formulario no admite nuevas notas en ella.
 2621–2644 se migraron como «Predominantes» por indicación del IP. Este preguntará a Ana Vicente
 para que confirme o cambie la respuesta en el editor. No proceden de una respuesta del Excel.
 
-**A13 · Resolver el final de la primera jornada de *El caballero de Olmedo*.** Los vv. 787–885
-forman un romance irregular de 99 versos sin laguna. Los vv. 886–887 forman una cita de dos
-versos de seguidilla. Falta acordar cómo admite V2 esas dos secuencias contiguas con sus
-longitudes reales. La simulación conserva los límites y deja pendientes los dos tramos.
-Queda también por confirmar si los vv. 2364–2373 se agrupan con las dos espinelas anteriores.
-El plan mantiene provisionalmente la copla real de la ficha editorial.
+**A13 · Aplicar el dictamen sobre *El caballero de Olmedo*.** El IP propone registrar los
+vv. 787–885 como romance en *e-o* de 99 versos sin laguna y los vv. 886–887 como una secuencia
+de seguidilla fragmentaria. La observación pública debe explicar que la cita parcial se integra
+en la sintaxis y la rima del romance. Falta acordar en la reunión cómo permitirá V2 guardar
+romances impares con aviso y formas fragmentarias con aviso y justificación pública.
+El IP confirma el criterio de clasificar como espinela el tramo que reúna sus condiciones.
+Falta trasladar ese criterio a los vv. 2364–2373 en el plan, que aún los trata como copla real.
 
 **A14 · Completar en el editor *Valor, agravio y mujer*.** La primera pasada trasladó las
 secuencias resueltas y contó la laguna después del v. 353 de Escabias. Quedan para revisión manual
