@@ -228,6 +228,13 @@ longitudes reales. La simulación conserva los límites y deja pendientes los do
 Queda también por confirmar si los vv. 2364–2373 se agrupan con las dos espinelas anteriores.
 El plan mantiene provisionalmente la copla real de la ficha editorial.
 
+**A14 · Completar en el editor *Valor, agravio y mujer*.** La primera pasada trasladó las
+secuencias resueltas y contó la laguna después del v. 353 de Escabias. Quedan para revisión manual
+las cinco silvas y el tramo de espinelas de los vv. 1268–1302, en la numeración de la ficha.
+El romance de los vv. 1840–2004 queda pendiente de revisión editorial con la numeración vigente.
+El romance de los vv. 929–1183 conserva sus 255 versos y su arranque rimado. Queda sin anotación
+métrica V2 hasta que el catálogo admita ese arranque.
+
 ---
 
 ## B · El catálogo y su modelo
