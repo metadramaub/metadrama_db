@@ -240,15 +240,6 @@ El romance de los vv. 1840–2004 queda pendiente de revisión editorial con la 
 El romance de los vv. 929–1183 conserva sus 255 versos y su arranque rimado. Queda sin anotación
 métrica V2 hasta que el catálogo admita ese arranque.
 
-**A15 · Corregir el cierre del romance de *El burlador de Sevilla*, vv. 343–381.** Tras desplegar
-el guardado con confirmación de extensión, sustituir las marcas estructurales de 379–381 y
-382 por una confirmación de extensión para 343–381. Mantener los 39 versos y la asonancia
-en *o-o*. Registrar la desviación de rima en 379–381, donde el cierre realiza `a-a`, y añadir
-una observación pública sobre la restitución editorial desde *Tan largo me lo fiáis* y la
-hipótesis de un verso suelto entre 378 y 379. Cátedra, 2022, p. 205, nota a 379–381.
-El esquema observado por tramo ya se puede guardar y dibujar en local. Pendientes el despliegue
-y la corrección de la ficha real.
-
 ---
 
 ## B · El catálogo y su modelo
