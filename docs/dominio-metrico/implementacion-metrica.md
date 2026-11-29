@@ -541,6 +541,21 @@ propia sección. La elección de la cuarteta se responde por unidad y señala la
 las del bordón se piden siempre y las de la cuarteta se piden cuando su propia rima es asonante.
 La condición se comprueba en la misma unidad, también cuando la respuesta de rima se escribe.
 
+La décima antigua declara dos arquitecturas de diez versos, `4 + 6` y `6 + 4`. Cada una
+delimita los dos bloques y ofrece una sola elección consonante por estrofa. La misma letra
+en ambos bloques representa la misma rima. El editor ofrece esquemas documentados y permite
+escribir otra disposición. La medida de base es el octosílabo y el pie quebrado se registra
+por posición, con el mismo control de elección que en la copla real. La coincidencia de un
+bloque con la redondilla o la sextilla depende de su rima y sus medidas. Por eso la
+arquitectura declara únicamente la extensión y el orden de los bloques.
+
+Los ejemplos de `4 + 6` incluyen los vv. 1–10 y 89–98 de la [edición de *Visitação* del Centro de
+Estudos de Teatro](https://ceteatro.pt/wp-content/uploads/2018/01/visitacao-d8c.pdf) y los
+ejemplos de Navarro Tomás, *Métrica española*, §§ 66 y 68. Para `6 + 4`, véanse también la
+finida de Rodríguez del Padrón en Baehr, *Manual de versificación española*, «La estrofa de
+diez versos», y «Cabsa fue vuestra mudanca» de Fernando de la Torre en Paraíso, *La métrica
+española en su contexto románico*, § 12.3.
+
 **Y un esquema que el catálogo no recoge tampoco lo es.** La desviación es para un fallo evidente
 —un verso que no rima donde la forma exige que rime, una unidad a la que le faltan versos—, no para
 una disposición que sencillamente es otra. Por eso la salida abierta se ofrece en todas las
