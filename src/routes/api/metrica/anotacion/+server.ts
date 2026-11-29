@@ -7,6 +7,7 @@ import type { MetricLengthRule } from '$lib/metrica/catalogo';
 import { metricLengthError } from '$lib/metrica/metric-length';
 import { exceptionalLengthRanges } from '$lib/metrica/structural-additions';
 import { errorDeRimaObservada, limpiarRimaObservada } from '$lib/metrica/rima-observada';
+import { errorDePosicionesDelPatron } from '$lib/metrica/fragmentos';
 
 type UntypedSupabaseClient = {
 	from: (table: string) => any;
@@ -92,6 +93,7 @@ const deviationSchema = z.object({
 	esquema_rima_observado_id: nullableUuid,
 	notacion_rima_observada: z.string().nullable().optional()
 		.transform((value) => value == null ? value : limpiarRimaObservada(value) || null),
+	posiciones_del_patron: z.array(z.number().int().positive().max(2_147_483_647)).nullable().optional(),
 	seccion_observada_id: nullableUuid,
 	repeticion_observada_id: nullableUuid,
 	valor_rasgo_observado_id: nullableUuid,
@@ -283,6 +285,8 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 	}
 	const rhymeError = errorDeRimaObservada(input.desviaciones);
 	if (rhymeError) return json({ error: 'validation_error', message: rhymeError }, { status: 422 });
+	const fragmentError = errorDePosicionesDelPatron(input.desviaciones);
+	if (fragmentError) return json({ error: 'validation_error', message: fragmentError }, { status: 422 });
 
 	const { data, error } = await db.rpc('guardar_anotacion_metrica', {
 		p_datos: { ...input, anotacion_id: anotacionId, v_ini: rangeStart, v_fin: rangeEnd }

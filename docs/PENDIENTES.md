@@ -228,8 +228,8 @@ vv. 787–885 como romance en *e-o* de 99 versos sin laguna y los vv. 886–887 
 de seguidilla fragmentaria. La observación pública debe explicar que la cita parcial se integra
 en la sintaxis y la rima del romance. Queda trasladar el dictamen a la ficha real. El guardado
 con confirmación de extensión y sus ejemplos están en el código del editor y de la guía.
-Quedan pendientes la conservación de las unidades acreditadas al confirmar y la indicación
-estructurada de qué posiciones del fragmento se conservan.
+La selección de posiciones del fragmento está probada en local. Quedan su despliegue y la
+conservación de las unidades acreditadas al confirmar.
 El IP confirma el criterio de clasificar como espinela el tramo que reúna sus condiciones.
 Falta trasladar ese criterio a los vv. 2364–2373 en el plan, que aún los trata como copla real.
 

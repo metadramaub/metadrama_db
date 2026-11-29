@@ -72,6 +72,26 @@ debe cumplir la regla aplicable. Una tirada de 25 versos con una quintilla suelt
 conservar dos coplas reales, en 1–10 y 16–25. El comentario interpretativo se consigna en la
 observación pública.
 
+**Un fragmento puede conservar su forma con las posiciones por determinar.** En una arquitectura
+de extensión fija, indicamos una posición del patrón por verso si contamos con una prueba que
+permite distinguirlas. Podemos cotejar la cita con otra aparición completa, como en *El caballero
+de Olmedo*, o seguir un patrón inequívoco desde un límite conocido. El par `7– 5a` de una seguidilla
+simple encaja en 1–2 y en 3–4. La medida y la rima del par, por sí solas, dejan abierta la elección.
+Cuando dudamos, conservamos el rango y la forma, con las posiciones sin indicar. Si conocemos el
+inicio de una serie cíclica, podemos seguir la alternancia hasta el final efectivo. Así, el verso
+final del romance de 99 versos de *Olmedo* ocupa una posición suelta. Si dudamos también del inicio
+del ciclo, hace falta documentar la rima que observamos en el tramo. Una forma de extensión
+variable puede admitir varios repartos. En ese caso podemos anotar la medida o la rima que
+conocemos en los versos conservados y explicar la lectura en una observación.
+
+Los saltos entre posiciones indican qué partes del patrón no realiza ese fragmento. Una laguna
+requiere indicios de pérdida y su propia anotación. Si el texto se aparta de la rima o la medida de
+una posición identificada, anotamos la desviación correspondiente.
+
+Un verso suelto dentro de su secuencia puede asonar con un verso de la siguiente. Cuando la
+rima enlaza dos secuencias, indicamos en la **Observación pública** los versos y las asonancias
+que los unen. La rima por posición describe el patrón dentro de cada secuencia.
+
 **La adición estructural sí se descuenta al comprobar la norma.** Una desviación localizada
 `estructura / sobra` identifica posiciones añadidas: siguen contando en la extensión real del
 pasaje, pero no en su mínimo, módulo ni número de unidades normativas. El editor y la API usan

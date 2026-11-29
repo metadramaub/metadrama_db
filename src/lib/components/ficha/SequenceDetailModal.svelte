@@ -5,6 +5,8 @@
 	import { ArrowLeft, ArrowRight, ChevronDown, X } from 'lucide-svelte';
 	import { portal } from '$lib/actions/portal';
 	import ObservedRhymeGrid from '$lib/components/metrica/ObservedRhymeGrid.svelte';
+	import ResumenFragmento from '$lib/components/metrica/ResumenFragmento.svelte';
+	import { rimaDelPatron } from '$lib/metrica/fragmentos';
 	import { patronDeRimaDeFicha } from './ficha-metric-adapter';
 	import type {
 		PublicFichaCaracterizacionRango,
@@ -409,6 +411,14 @@
 													desviaciones={deviations}
 													tramo={deviation}
 												/>
+											</div>
+										{/if}
+										{#if props.secuencia && deviation.posiciones_del_patron?.length}
+											<div class="mt-2">
+												<ResumenFragmento inicio={deviation.v_ini} fin={deviation.v_fin}
+													posiciones={deviation.posiciones_del_patron}
+													medidas={props.secuencia.patron_metro_base}
+													rima={rimaDelPatron(patronDeRimaDeFicha(props.secuencia))} />
 											</div>
 										{/if}
 										{#if deviation.observaciones?.trim()}

@@ -18,7 +18,7 @@ const deviation = {
 };
 
 async function save(
-	desviaciones: (typeof deviation & { notacion_rima_observada?: string })[],
+	desviaciones: (typeof deviation & { notacion_rima_observada?: string; posiciones_del_patron?: number[] })[],
 	realSequence = false,
 	end = 2754,
 	start = 2622
@@ -93,6 +93,16 @@ describe('guardado con adiciones estructurales', () => {
 		expect(response.status).toBe(200);
 		expect(rpc.mock.calls[0][1].p_datos).toMatchObject({ v_ini: 2622, v_fin: 2623, desviaciones: [fragmento] });
 		expect((await save([{ ...fragmento, dimension: 'rima' }], false, 2623)).response.status).toBe(422);
+	});
+	it('envía las posiciones de un fragmento al guardado y rechaza un reparto invertido', async () => {
+		const fragmento = { ...deviation, v_ini: 886, v_fin: 887, relacion_norma: 'extension_excepcional',
+			posiciones_del_patron: [3, 4] };
+		const { response, rpc } = await save([fragmento], false, 887, 886);
+		expect(response.status).toBe(200);
+		expect(rpc.mock.calls[0][1].p_datos).toMatchObject({ v_ini: 886, v_fin: 887, desviaciones: [fragmento] });
+		const invertido = await save([{ ...fragmento, posiciones_del_patron: [4, 3] }], false, 887, 886);
+		expect(invertido.response.status).toBe(422);
+		expect(invertido.rpc).not.toHaveBeenCalled();
 	});
 	it('pide revisar la confirmación si la secuencia real cambió de rango', async () => {
 		const { response, rpc } = await save([{ ...deviation, relacion_norma: 'extension_excepcional' }], true);

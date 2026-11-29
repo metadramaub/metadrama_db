@@ -146,6 +146,7 @@ export type Database = {
           metro_observado_id: string | null
           notacion_rima_observada: string | null
           observaciones: string | null
+          posiciones_del_patron: number[] | null
           realizacion_id: string | null
           relacion_norma: string
           repeticion_observada_id: string | null
@@ -164,6 +165,7 @@ export type Database = {
           metro_observado_id?: string | null
           notacion_rima_observada?: string | null
           observaciones?: string | null
+          posiciones_del_patron?: number[] | null
           realizacion_id?: string | null
           relacion_norma: string
           repeticion_observada_id?: string | null
@@ -182,6 +184,7 @@ export type Database = {
           metro_observado_id?: string | null
           notacion_rima_observada?: string | null
           observaciones?: string | null
+          posiciones_del_patron?: number[] | null
           realizacion_id?: string | null
           relacion_norma?: string
           repeticion_observada_id?: string | null

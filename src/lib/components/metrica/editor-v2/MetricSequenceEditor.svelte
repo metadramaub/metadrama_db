@@ -12,6 +12,8 @@
 	import { leerEsquemaEscrito, separarRegimen } from '$lib/metrica/esquema-rima-escrito';
 	import { errorDeRimaObservada, resolverRimaObservada } from '$lib/metrica/rima-observada';
 	import ObservedRhymeGrid from '$lib/components/metrica/ObservedRhymeGrid.svelte';
+	import ResumenFragmento from '$lib/components/metrica/ResumenFragmento.svelte';
+	import { errorDePosicionesDelPatron, esExtensionExcepcional, longitudFija, rimaDelPatron } from '$lib/metrica/fragmentos';
 	import FieldHelpTooltip from '$lib/components/ui/field-help-tooltip.svelte';
 	import CheckDropdown from '$lib/components/ui/check-dropdown.svelte';
 	import SegmentedChoice from '$lib/components/ui/segmented-choice.svelte';
@@ -596,6 +598,26 @@
 				})
 			: null
 	);
+	const longitudDelPatron = $derived(longitudFija(
+		selectedConfiguration?.unidad_versos_min, selectedConfiguration?.unidad_versos_max
+	));
+	const fragmentosDelPatron = $derived(draft.desviaciones.filter(admitePosicionesDelPatron));
+	const medidasDelPatron = $derived(normGrid?.celdas.map((celda) =>
+		celda.medida?.silabas ? Number(celda.medida.silabas) : null
+	));
+
+	function admitePosicionesDelPatron(deviation: MetricDeviationDraft) {
+		return esExtensionExcepcional(deviation) && longitudDelPatron !== null &&
+			deviation.v_fin - deviation.v_ini + 1 < longitudDelPatron;
+	}
+
+	function alternarPosicionDelPatron(deviation: MetricDeviationDraft, posicion: number) {
+		const actuales = deviation.posiciones_del_patron ?? [];
+		const posiciones = actuales.includes(posicion)
+			? actuales.filter((value) => value !== posicion)
+			: [...actuales, posicion].sort((a, b) => a - b);
+		deviation.posiciones_del_patron = posiciones.length ? posiciones : null;
+	}
 	const hasSequenceChoices = $derived(sequenceChoiceGroups.length > 0);
 
 	/**
@@ -1086,6 +1108,7 @@
 		valor: number
 	) {
 		const dentro = Math.min(Math.max(Number.isFinite(valor) ? valor : draft.v_ini, draft.v_ini), draft.v_fin);
+		if (deviation[campo] !== dentro) deviation.posiciones_del_patron = null;
 		if (campo === 'v_ini') {
 			deviation.v_ini = dentro;
 			if (deviation.v_fin < dentro) deviation.v_fin = dentro;
@@ -1141,6 +1164,7 @@
 	const rimaObservada = $derived(resolverRimaObservada(
 		draft.v_ini, draft.v_fin, patronDeRimaDeSecuencia, draft.desviaciones
 	));
+	const rimaDelFragmento = $derived(rimaDelPatron(patronDeRimaDeSecuencia));
 
 	function esFinalAcentual(id: string) {
 		const value = props.catalog.domain.traitValues.find((row: MetricCatalogDomainRow) => String(row.valor_id) === id);
@@ -1257,7 +1281,7 @@
 		if (Number.isFinite(value) && value !== draft[campo]) {
 			draft.desviaciones = draft.desviaciones.filter((d) =>
 				d.relacion_norma !== 'extension_excepcional' || d.v_ini !== draft.v_ini || d.v_fin !== draft.v_fin ||
-				d.seccion_observada_id || d.observaciones
+				d.seccion_observada_id || d.observaciones || d.posiciones_del_patron
 			);
 			rangoExplicito = true;
 			if (campo === 'v_ini') updateSequenceStart(value);
@@ -1472,6 +1496,8 @@
 		}
 		const errorRima = errorDeRimaObservada(draft.desviaciones);
 		if (errorRima) return errorRima;
+		const errorFragmento = errorDePosicionesDelPatron(draft.desviaciones, longitudDelPatron);
+		if (errorFragmento) return errorFragmento;
 
 		for (const group of sequenceChoiceGroups) {
 			const grupoId = String(group.grupo_eleccion_id);
@@ -1618,6 +1644,8 @@
 				detalle: '',
 				state: 'done'
 			});
+		} else if (fragmentosDelPatron.length > 0) {
+			items.push({ id: 'fragmentos', label: 'Qué se va a registrar', detalle: '', state: 'done' });
 		}
 		// Lo que ya está en pantalla entra en el mapa, aunque se haya añadido a mano.
 		if (draft.desviaciones.length > 0) {
@@ -2102,6 +2130,17 @@
 			{/if}
 
 
+			{#if fragmentosDelPatron.length > 0}
+				<section id="fragmentos" class="space-y-3 border-t border-[color:var(--border)] pt-4">
+					<h3 class="form-panel-title">{hasStructuredEditor ? 'Fragmentos que se van a registrar' : 'Qué se va a registrar'}</h3>
+					{#each fragmentosDelPatron as fragmento}
+						<p class="text-sm">Fragmento · vv. {fragmento.v_ini}–{fragmento.v_fin}</p>
+						<ResumenFragmento inicio={fragmento.v_ini} fin={fragmento.v_fin}
+							posiciones={fragmento.posiciones_del_patron} medidas={medidasDelPatron} rima={rimaDelFragmento} />
+					{/each}
+				</section>
+			{/if}
+
 			{#if draft.desviaciones.length > 0}
 				<MetricPanelSection
 					id="desviaciones"
@@ -2166,6 +2205,7 @@
 										);
 										setObserved(deviation, '');
 										deviation.notacion_rima_observada = null;
+										deviation.posiciones_del_patron = null;
 									}}
 								>
 									<option value="">De qué…</option>
@@ -2185,6 +2225,7 @@
 												.value as MetricDeviationDraft['relacion_norma'];
 											// «Falta» no admite valor observado: no había nada que observar.
 											if (deviation.relacion_norma === 'falta') setObserved(deviation, '');
+											if (!esExtensionExcepcional(deviation)) deviation.posiciones_del_patron = null;
 										}}
 									>
 										<option value="">
@@ -2292,6 +2333,32 @@
 										fijarRangoDeDesviacion(deviation, 'v_fin', Number(event.currentTarget.value))}
 								/>
 							</label>
+							{#if longitudDelPatron && admitePosicionesDelPatron(deviation)}
+								{@const versos = deviation.v_fin - deviation.v_ini + 1}
+								{@const elegidas = deviation.posiciones_del_patron ?? []}
+								<fieldset class="space-y-2 sm:col-span-2 xl:col-span-6">
+									<legend class="form-label">Posiciones que conserva el fragmento</legend>
+									<p class="form-help">Si puedes identificarlas, marca {versos} {versos === 1 ? 'posición' : 'posiciones'} del patrón. Si tienes dudas, deja las casillas vacías.</p>
+									<div class="flex flex-wrap gap-2">
+										{#each Array.from({ length: longitudDelPatron }, (_, i) => i + 1) as posicion (posicion)}
+											{@const elegida = elegidas.includes(posicion)}
+											{@const silabas = medidasDelPatron?.[posicion - 1]}
+											{@const letra = rimaDelFragmento?.[posicion - 1]}
+										<button type="button" aria-pressed={elegida}
+												aria-label={[`Posición ${posicion}`, silabas == null ? null : `${silabas} sílabas`, letra === '-' ? 'suelto' : letra ? `rima ${letra}` : null].filter(Boolean).join(', ')}
+												disabled={!elegida && elegidas.length >= versos}
+												class="min-w-14 border border-[color:var(--border)] px-2 py-1.5 text-center text-sm aria-pressed:border-[color:var(--foreground)] aria-pressed:bg-[color:var(--foreground)] aria-pressed:text-[color:var(--background)] disabled:opacity-50"
+												onclick={() => alternarPosicionDelPatron(deviation, posicion)}>
+												<span class="block text-xs">Pos. {posicion}</span>
+												<span class="block font-mono">{silabas ?? ''}{letra === '-' ? '–' : letra ?? ''}</span>
+											</button>
+										{/each}
+									</div>
+									{#if elegidas.length > 0 && elegidas.length < versos}
+										<p class="form-help" aria-live="polite">{elegidas.length} de {versos} posiciones elegidas.</p>
+									{/if}
+								</fieldset>
+							{/if}
 							{#if esRima}
 								<label class="form-field col-span-2">
 									<span class="form-label">Esquema de rima del tramo</span>

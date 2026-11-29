@@ -130,6 +130,7 @@ export interface PublicFichaDesviacion {
 	v_fin: number;
 	observaciones: string | null;
 	notacion_rima_observada?: string | null;
+	posiciones_del_patron?: number[] | null;
 }
 
 export interface PublicFichaSecuencia {
@@ -167,6 +168,7 @@ export interface PublicFichaSecuencia {
 	desviaciones: PublicFichaDesviacion[];
 	/** Una disposición definitoria única, cuando hace falta dar contexto a una desviación. */
 	patron_rima_base?: string | null;
+	patron_metro_base?: (number | null)[] | null;
 }
 
 export interface PublicFichaSinopsisMetricaSecuencia {

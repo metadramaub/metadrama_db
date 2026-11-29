@@ -1,8 +1,6 @@
-export type TramoDeRimaObservada = {
-	v_ini: number;
-	v_fin: number;
-	dimension: string;
-	relacion_norma?: string;
+import { esExtensionExcepcional, rimaDelPatron, type TramoFragmentario } from './fragmentos';
+
+export type TramoDeRimaObservada = TramoFragmentario & {
 	notacion_rima_observada?: string | null;
 };
 
@@ -49,7 +47,9 @@ export function resolverRimaObservada(
 	const hayAdiciones = desviaciones.some((d) => d.dimension === 'estructura' && d.relacion_norma === 'sobra');
 	const base = hayAdiciones ? '' : limpiarRimaObservada(patronBase ?? '');
 	const ciclo = /^\[([A-Za-z-]+)\](?:…|\.\.\.)$/u.exec(base)?.[1];
-	const serie = /^[A-Za-z-]+$/u.test(base) && base.length === fin - inicio + 1 ? base : null;
+	const patronFijo = rimaDelPatron(base);
+	const serie = patronFijo?.length === fin - inicio + 1 ? patronFijo : null;
+	const fragmentos = desviaciones.filter(esExtensionExcepcional);
 	const tramos = desviaciones.flatMap((d) => {
 		const notacion = limpiarRimaObservada(d.notacion_rima_observada ?? '');
 		return d.dimension === 'rima' && notacion && d.v_ini >= inicio && d.v_fin <= fin &&
@@ -62,10 +62,15 @@ export function resolverRimaObservada(
 		tramos,
 		posicion(verso: number): PosicionDeRimaObservada {
 			const tramo = tramos.find((t) => verso >= t.v_ini && verso <= t.v_fin);
+			const fragmentosDelVerso = fragmentos.filter((d) => verso >= d.v_ini && verso <= d.v_fin);
+			const fragmento = fragmentosDelVerso.find((d) => d.posiciones_del_patron) ?? fragmentosDelVerso[0];
+			const posicionEnPatron = fragmento?.posiciones_del_patron?.[verso - fragmento.v_ini];
 			const indice = verso - inicio;
 			const signoBase = verso < inicio || verso > fin
 				? null
-				: ciclo?.[indice % ciclo.length] ?? serie?.[indice] ?? null;
+				: ciclo?.[indice % ciclo.length] ?? (fragmento
+					? (posicionEnPatron ? patronFijo?.[posicionEnPatron - 1] : null)
+					: serie?.[indice]) ?? null;
 			return {
 				verso,
 				signo: tramo?.notacion[verso - tramo.v_ini] ?? signoBase,

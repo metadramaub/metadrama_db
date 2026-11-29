@@ -25,4 +25,19 @@ describe('rima observada por tramo', () => {
 		expect(resumirRimaObservada(resolverRimaObservada(343, 381, '[-a]…', [final]), 381)?.ultimoVersoRimado)
 			.toBe(false);
 	});
+
+	it('solo proyecta la rima de una estrofa fija cuando se conocen las posiciones del fragmento', () => {
+		const fragmento = { dimension: 'estructura', relacion_norma: 'extension_excepcional', v_ini: 886, v_fin: 887 };
+		const signos = (rima: ReturnType<typeof resolverRimaObservada>) => [886, 887].map((v) => rima.posicion(v).signo);
+		expect(signos(resolverRimaObservada(886, 887, '-a-a', [fragmento]))).toEqual([null, null]);
+		expect(signos(resolverRimaObservada(886, 887, '-a-a', [{ ...fragmento, posiciones_del_patron: [3, 4] }]))).toEqual(['-', 'a']);
+		expect(signos(resolverRimaObservada(886, 887, '-a-a', [{ ...fragmento, posiciones_del_patron: [2, 4] },
+			{ dimension: 'rima', v_ini: 887, v_fin: 887, notacion_rima_observada: '-' }]))).toEqual(['a', '-']);
+	});
+
+	it('conserva la alternancia de un romance impar con el inicio identificado', () => {
+		const fragmento = { dimension: 'estructura', relacion_norma: 'extension_excepcional', v_ini: 787, v_fin: 885 };
+		const rima = resolverRimaObservada(787, 885, '[-a]…', [fragmento]);
+		expect([884, 885].map((v) => rima.posicion(v).signo)).toEqual(['a', '-']);
+	});
 });

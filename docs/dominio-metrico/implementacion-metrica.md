@@ -552,6 +552,14 @@ del rango, con las clases de la secuencia o unidad. El editor y la ficha superpo
 sobre el esquema que se conoce. Los análisis de rima observada usan esa misma lectura y cuentan
 pares consecutivos que incluyen algún verso anotado y cierres observados que riman o quedan sueltos.
 
+En `estructura / extension_excepcional`, `anotacion_desviaciones.posiciones_del_patron` puede
+guardar una posición de la unidad normativa por cada verso del fragmento. La base exige una
+arquitectura de extensión fija, posiciones dentro de la unidad y en orden creciente. Un valor
+nulo deja por determinar la correspondencia. El editor y el detalle de la ficha muestran la
+medida y la rima que fija el patrón en las posiciones elegidas. Una desviación de rima escrita
+prevalece al resolver la rima por verso. Los agregados de rima observada siguen usando las
+desviaciones de rima explícitas. [Criterio para reconocer las posiciones](./contratos-del-registrador.md).
+
 ### La norma declarada por el pasaje
 
 Para las formas cuyo esquema lo fija su primera realización, el editor no elige entre

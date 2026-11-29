@@ -135,6 +135,7 @@ export type MetricDeviationDraft = {
 	metro_observado_id: string | null;
 	esquema_rima_observado_id: string | null;
 	notacion_rima_observada?: string | null;
+	posiciones_del_patron?: number[] | null;
 	seccion_observada_id: string | null;
 	repeticion_observada_id: string | null;
 	valor_rasgo_observado_id: string | null;
@@ -539,6 +540,7 @@ export function draftFromRows(
 			metro_observado_id: id(deviation.metro_observado_id),
 			esquema_rima_observado_id: id(deviation.esquema_rima_observado_id),
 			notacion_rima_observada: deviation.notacion_rima_observada ? String(deviation.notacion_rima_observada) : null,
+			posiciones_del_patron: Array.isArray(deviation.posiciones_del_patron) ? [...deviation.posiciones_del_patron] as number[] : null,
 			seccion_observada_id: id(deviation.seccion_observada_id),
 			repeticion_observada_id: id(deviation.repeticion_observada_id),
 			valor_rasgo_observado_id: id(deviation.valor_rasgo_observado_id),
