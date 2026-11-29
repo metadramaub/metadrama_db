@@ -21,6 +21,8 @@ Las **recomendaciones editoriales** recuerdan revisar la fecha o datación y su 
 
 Si una comprobación está pendiente, el botón **Revisar** abre directamente la pestaña donde puede corregirse.
 
+Al revisar la ficha pública en `vista_previa`, abre **Análisis** para comprobar el reparto métrico. **Secuencias por forma** permite abrir las secuencias desde sus rangos. En **Españolas e italianas**, puedes consultar el reparto de toda la obra o por jornadas, cuando estén disponibles ambas vistas.
+
 ## Estados y transiciones
 
 Como editor asignado a una obra, puedes mover estos estados:

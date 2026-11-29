@@ -42,9 +42,8 @@ Hoy solo se pueden crear tres tipos: `cantado`, `prosa` y `evocación métrica`.
 
 - `cantado`: un solo verso o un rango.
 - `evocación métrica`: nace con el rango completo de la secuencia; se puede acotar si empieza o acaba dentro.
-- `prosa`: `v_ini` y `v_fin` son el verso **anterior y posterior** a la prosa (la prosa no se numera).
+- `prosa`: `v_ini` y `v_fin` son los versos que delimitan el pasaje. Cuando la prosa cae entre dos secuencias contiguas, uno de los dos versos pertenece a la secuencia vecina. [Cómo anotar la prosa entre secuencias](/dashboard/guia/paso-secuencias-metrica#caracterizaciones-por-rango).
 - `fenómenos_enunciativos` es el tipo padre de `cantado` y `evocación métrica`: agrupador, **no se selecciona directamente**.
-- Toda caracterización debe quedar **dentro** del rango de versos de su secuencia.
 
 ## Roles y permisos (resumen)
 

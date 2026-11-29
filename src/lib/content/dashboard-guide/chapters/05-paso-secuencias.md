@@ -1,11 +1,11 @@
-Este capítulo y el siguiente cubren la misma pestaña, **Secuencias**: aquí lo que tiene que ver con la forma métrica de cada secuencia —rango de versos, forma, arquitectura, respuestas, desviaciones y las caracterizaciones por rango que completan ese análisis—; en [Secuencias (caracterización y sinopsis)](/dashboard/guia/paso-secuencias-caracterizacion) lo demás: personajes, otras marcas sobre la secuencia y su resumen argumental.
+En la pestaña **Secuencias** delimitas los versos, eliges la forma métrica y anotas cómo se realiza en el pasaje. El capítulo siguiente explica la intervención de personajes y la sinopsis. [Secuencias (caracterización y sinopsis)](/dashboard/guia/paso-secuencias-caracterizacion).
 
 Puedes declarar las secuencias antes que jornadas y cuadros.
 
 > [!IMPORTANT]
 > Si al corregir la numeración una secuencia se solapa temporalmente con otra, puedes guardar el borrador: el sistema resalta en rojo las secuencias afectadas. Una obra con solapamientos no puede avanzar a revisión ni publicarse.
 >
-> Un hueco entre secuencias —versos que ninguna cubre— tampoco se puede publicar, aunque solo se detecta al llegar a Revisión. Ni la prosa ni una laguna lo justifican: van dentro del rango de la secuencia que las contiene.
+> **Revisión** comprueba que cada número de verso quede cubierto por una secuencia. Incluye las posiciones numeradas de una laguna en el rango que las contiene. Si hay prosa sin numerar entre dos secuencias contiguas, puedes anotarla desde una de ellas y mantener sus límites.
 
 ## La lista de secuencias
 
@@ -50,18 +50,28 @@ Lo primero que rellenas:
 
 ## Respuestas
 
-En cuanto hay arquitectura elegida aparece el bloque **Respuestas**, con un contador de cuántas preguntas obligatorias llevas contestadas: se ve antes de guardar, no como aviso posterior.
+Al elegir la arquitectura, **Respuestas** indica cuántas preguntas obligatorias has contestado.
 
 - Si la forma **no se organiza en partes que se repiten** (un romance, una tirada de endecasílabos sueltos), las preguntas son de la secuencia entera: cómo es su rima, si admite ciertas licencias, etc.
 - Si la forma **se organiza en unidades repetidas o en partes** (varias quintillas seguidas, un soneto con sus dos cuartetos y sus dos tercetos, un villancico con mudanza y vuelta), el editor pinta la estructura verso a verso: contestas una vez para todas las unidades y, si alguna se aparta, se lo indicas a ella sola sin tocar la respuesta común.
 
 Cada pregunta lleva su ayuda al lado cuando la necesita. Las preguntas de posición (por ejemplo, qué versos llevan pie quebrado) se marcan directamente sobre la rejilla de versos.
 
+Si una pregunta de rima ofrece un esquema común, elígelo para las unidades que lo comparten y cambia la respuesta en la unidad que tenga otro. En la **copla real**, puedes escribir las dos quintillas en **Esquema de rima**, con cinco posiciones a cada lado de la barra vertical, como `abbab|ccddc`. Si completas ese campo, deja los selectores de las dos quintillas sin seleccionar.
+
+En la **seguidilla compuesta**, responde a la rima y a las vocales de la asonancia por separado en las partes que las pidan. La cuarteta puede llevar rima cruzada consonante. En el **soneto**, el esquema escrito se introduce en el bloque que describe, por ejemplo, en los tercetos.
+
+Consulta **Qué se va a registrar** para comprobar el reparto y el esquema de cada unidad antes de guardar. Puedes pulsar las capturas de este capítulo para ampliarlas.
+
+![Respuestas de rima de las coplas reales y esquemas por copla en Qué se va a registrar](/guia-editorial/respuestas-copla-real.png)
+
+En **Final acentual predominante**, marca **Mayoría de finales agudos** o **Mayoría de finales esdrújulos** cuando corresponda a más de la mitad de los versos de toda la secuencia. Si cambias sus límites, vuelve a comprobar la mayoría y regístrala de nuevo si procede. Usa **Medida del verso (sílabas)** si lo que observas es un cambio en el número de sílabas de uno o varios versos.
+
 ## Desviaciones
 
-Al final de las respuestas encontrarás: *"¿Hay algo que no encaja en la norma? Registrar una desviación."* Ábrelo cuando el pasaje se aparte de lo que la arquitectura elegida exige: un verso con una sílaba de más o de menos, una rima distinta de la esperada, una laguna, una repetición distinta a la prevista...
+Pulsa **Registrar una desviación** para anotar una diferencia respecto al patrón de la arquitectura. Si la arquitectura admite lo que observas, anótalo en **Respuestas**. Por ejemplo, la copla real de base octosilábica admite un hexasílabo en su décimo verso.
 
-Si puedes localizar la excepción dentro de una tirada, elige **Estructura y número de versos → Extensión fuera de la norma**. Indica el primer y último verso del tramo y precisa, si procede, lo que se observa.
+Si reconoces la forma y el editor te pide confirmar una extensión irregular, comprueba el rango completo y pulsa **Guardar igualmente**. Cuando quieras precisar dónde está la excepción o qué posiciones conserva un fragmento, usa **Estructura y número de versos → Extensión fuera de la norma**. Indica los versos que ocupa la excepción. Si conoces sus posiciones en el patrón, márcalas en **Posiciones que conserva el fragmento**.
 
 Cada desviación declara:
 
@@ -71,14 +81,14 @@ Cada desviación declara:
 - El rango de versos al que afecta, dentro del rango de la secuencia.
 - **Descripción de la diferencia (solo datos)**: completa lo que no quede recogido en los selectores. Si has seleccionado el metro observado, no hace falta repetirlo en texto. La interpretación y el comentario crítico van en **Comentarios** de la secuencia, con el tipo **Observación pública**.
 
-Para registrar una **laguna textual**, elige **Estructura y número de versos → Falta** e indica el rango de la pérdida. Puedes añadir detalles en la descripción.
+En **Estructura y número de versos**, usa **Falta** para localizar una laguna textual documentada, incluidas las posiciones restituidas por la edición. Usa **Sobra** para un verso adicional que figura en la numeración, como una repetición cantada. Ambos se anotan sobre las posiciones del rango. [Ejemplos y reglas de recuento](/dashboard/guia/casos-raros-metrica#cuando-elijo-falta-sobra-o-guardar-igualmente).
 
-¿Cuántos versos marcar cuando no está claro cuántos se han perdido? Solo los que hacen falta con certeza para completar la unidad incompleta: si de una quintilla solo quedan tres versos, faltan dos, y eso es lo que se marca, aunque sospeches que pudo perderse más —por ejemplo, una estrofa entera detrás—. Esa sospecha, al no poder acotarse en un rango, va en la descripción, no en la numeración.
+Si consta que se han perdido versos, marca solo las posiciones que puedas justificar. Por ejemplo, si la edición señala la pérdida de dos versos de una quintilla, marca esas dos posiciones. La posible pérdida de otra estrofa se puede comentar en una **Observación pública**.
 
 Cómo numerarla depende de si la edición reserva posiciones para la pérdida. Si las reserva, marca la laguna en ese rango. Si hay pérdida y la edición no reserva posiciones, resuelve la correspondencia con la numeración interna de la obra. Una quintilla con un verso perdido puede ocupar cinco posiciones, una de ellas marcada como laguna.
 
 > [!NOTE]
-> No declarar ninguna desviación significa que la realización cumple la norma, no que falte revisarla.
+> Cuando confirmas una extensión irregular, el editor conserva el rango y la forma que elegiste. Las desviaciones sirven para precisar los casos que puedes localizar o describir.
 
 > [!NOTE]
 > Si tu obra está en proceso de migración desde el sistema anterior, alguna secuencia puede mostrar un aviso con lo que decía su anotación antigua y lo que le correspondería en el catálogo actual. Es solo informativo: trabaja con el informe de tu obra delante y consulta cualquier duda antes de decidir.
@@ -107,7 +117,9 @@ Cada caracterización incluye tipo, verso inicial y verso final (que puede ser e
 
 Reglas de cada tipo:
 
-- En **prosa**, indica el verso **anterior** y el **posterior**. Si la prosa cae en el límite entre dos secuencias contiguas, abre aquella a la que va asociada y elige **Antes de esta secuencia** o **Después de esta secuencia**. Se guarda una sola marca para ese punto.
+- En **prosa**, indica el verso **anterior** y el **posterior**. Si cae en el límite entre dos secuencias contiguas, abre aquella a la que va asociada y elige **Antes de esta secuencia** o **Después de esta secuencia**. El botón rellena los dos versos que delimitan el pasaje. Basta una marca para ese punto.
 - En **cantado**, puedes marcar un solo verso (`v_ini` = `v_fin`) o un rango.
 - En **evocación métrica**, la caracterización nace por defecto abarcando el rango completo de la secuencia —la evocación suele afectarla entera—, pero puedes acotarla si empieza o acaba dentro de ella.
-- Toda caracterización debe quedar **dentro del rango de versos** de su secuencia.
+- Los extremos deben quedar dentro del rango de la secuencia, salvo el verso vecino que permite localizar la prosa en un límite.
+
+![Caracterización de prosa después de la secuencia, localizada entre el último verso y el primero de la siguiente](/guia-editorial/prosa-entre-secuencias.png)

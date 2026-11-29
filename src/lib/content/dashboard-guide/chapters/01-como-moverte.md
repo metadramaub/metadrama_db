@@ -13,7 +13,7 @@ En el menú lateral encontrarás estas secciones:
 ## Cuando editas una obra
 
 1. Empieza en [Actividad reciente](/dashboard/notificaciones) para ver si hubo cambios desde tu última sesión.
-2. Entra en [Obras](/dashboard/obras?scope=mine), abre la obra asignada y comienza o continúa la carga de datos o la edición.
+2. Cuando te asignen una obra, desde **Obras** podrás editar sus metadatos o empezar la ficha métrica. Una vez iniciada, usa **Editar obra** para continuar con toda la ficha. [Mis obras](/dashboard/obras?scope=mine).
 3. Cuando termines, revisa el checklist final y cambia el estado de `borrador` a `vista_previa` para revisar la ficha pública.
 4. Si debes corregir algo, vuelve a mover el estado de `vista_previa` a `borrador` (haz esto tantas veces como necesites).
 5. Si todo está listo, pasa después a `listo_para_publicar`.

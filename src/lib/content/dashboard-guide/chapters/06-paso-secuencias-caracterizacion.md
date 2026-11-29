@@ -52,6 +52,8 @@ Las secuencias nuevas empiezan con estas caracterizaciones en **Pendiente**. Est
 
 La pestaña **Revisión** indica cuántas secuencias conservan algún campo pendiente. Debes resolverlos todos antes de avanzar a `vista_previa`, `listo_para_publicar` o `publicado`.
 
+Para localizar versos cantados, un pasaje en prosa o una evocación métrica, guarda la secuencia y pulsa **Añadir caracterización**. Cada marca se guarda desde su propio formulario. [Cómo indicar el rango](/dashboard/guia/paso-secuencias-metrica#caracterizaciones-por-rango).
+
 ## Comentarios de la secuencia
 
 En **Comentarios** puedes escribir aclaraciones sobre cualquier aspecto de la secuencia, incluidos los personajes, los pasajes cantados y la interpretación de una particularidad métrica. Si te refieres a versos concretos, puedes indicarlos al principio del texto: **«V. 22.»** o **«Vv. 354–355.»**.

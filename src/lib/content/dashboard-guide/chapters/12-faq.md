@@ -14,13 +14,17 @@ Sí. Como `editor` puedes **crear** un autor que no exista todavía. Lo que no p
 
 **Avísanos** para que demos de alta la opción o resolvamos la duda. No sigas adelante con ese punto sin resolver: es mejor parar y aclararlo que arrastrar el problema al resto de la ficha. Ver [Paso 3 — Secuencias (forma y métrica)](/dashboard/guia/paso-secuencias-metrica).
 
-## ¿Qué pongo en v_ini / v_fin de una prosa?
+## ¿Cómo localizo un pasaje en prosa?
 
-El verso **anterior y posterior** a la prosa, porque la prosa no está numerada. Ver [Paso 3 — Secuencias (forma y métrica)](/dashboard/guia/paso-secuencias-metrica#caracterizaciones-por-rango).
+Indica el **Verso anterior** y el **Verso posterior**. Si el pasaje cae en el límite entre dos secuencias contiguas, abre aquella a la que lo asocias y pulsa **Antes de esta secuencia** o **Después de esta secuencia**. [Caracterizaciones por rango](/dashboard/guia/paso-secuencias-metrica#caracterizaciones-por-rango).
 
 ## ¿Dónde declaro un verso hipométrico, una rima defectuosa o una laguna?
 
-Como **desviación**, dentro del editor de la secuencia, una vez elegida su forma y su arquitectura. Ya no se anotan como caracterización por rango. Ver [Paso 3 — Secuencias (forma y métrica)](/dashboard/guia/paso-secuencias-metrica#desviaciones).
+Una vez elegidas la forma y la arquitectura, pulsa **Registrar una desviación**. Elige **Medida del verso (sílabas)** para un verso hipométrico, **Rima** para el esquema observado en el tramo o **Estructura y número de versos → Falta** para una laguna textual. [Desviaciones](/dashboard/guia/paso-secuencias-metrica#desviaciones).
+
+## ¿Puedo guardar una secuencia con una extensión irregular?
+
+Sí. Si reconoces la forma y el editor te pide confirmar la extensión, revisa los límites y pulsa **Guardar igualmente**. Para una parte de la forma que puedes identificar, usa **Extensión fuera de la norma** en **Desviaciones**. [Ejemplo de la media seguidilla](/dashboard/guia/casos-raros-metrica#como-guardo-un-romance-impar-y-una-media-seguidilla).
 
 ## ¿Para qué son las casillas "Antes de anotar" al abrir Secuencias?
 
@@ -50,7 +54,7 @@ Un comentario interno se publica solo si haces **las dos cosas**: al escribirlo,
 
 ## ¿Se guardan mis cambios solos?
 
-En secuencias, jornadas y cuadros debes pulsar `Guardar` para enviar los cambios a Supabase. Mientras editas, la interfaz conserva un borrador local en este navegador y avisa antes de salir con cambios pendientes.
+Pulsa **Guardar** en el formulario que hayas editado. Si cierras una secuencia con cambios pendientes, el editor te pide confirmación antes de descartarlos. Las caracterizaciones por rango se guardan desde el formulario en el que las añades o editas.
 
 ## ¿Qué es una caracterización por rango y cuándo NO creo una secuencia nueva?
 
