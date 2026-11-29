@@ -12,8 +12,9 @@ import { query } from '../consulta.mjs';
 export function cargarCatalogo() {
 	const arquitecturas = query(`
 		select
-			a.arquitectura_id, a.slug as arquitectura, a.unidad_versos_min, a.unidad_versos_max,
-			f.forma_id, f.slug as forma, r.modulo_versos
+			a.arquitectura_id, a.slug as arquitectura, a.nombre as arquitectura_nombre,
+			a.unidad_versos_min, a.unidad_versos_max,
+			f.forma_id, f.slug as forma, f.nombre as forma_nombre, r.modulo_versos
 		from public.arquitecturas_forma a
 		join public.formas_metricas f using (forma_id)
 		left join public.arquitecturas_reglas_longitud r using (arquitectura_id)

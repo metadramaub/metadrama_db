@@ -33,10 +33,13 @@ export function prepararResoluciones(obra, respuestas, resoluciones, catalogo) {
 			throw new Error(`Ha cambiado la secuencia revisada ${id}.`);
 		}
 		if (cambio.arquitectura_id) {
-			if (!catalogo.has(cambio.arquitectura_id))
+			const arquitectura = catalogo.get(cambio.arquitectura_id);
+			if (!arquitectura)
 				throw new Error('La arquitectura revisada ya no está activa.');
+			s.forma_propuesta_id = arquitectura.forma_id;
+			s.forma_propuesta = arquitectura.forma_nombre;
 			s.arquitectura_propuesta_id = cambio.arquitectura_id;
-			s.arquitectura_propuesta = cambio.arquitectura_nombre;
+			s.arquitectura_propuesta = arquitectura.arquitectura_nombre;
 		}
 		const grupos = Object.keys(cambio.elecciones ?? {});
 		s.respuestas = s.respuestas.filter((r) => !grupos.includes(r.grupo_eleccion_id));

@@ -1,6 +1,6 @@
 {
 	"obra": "el-caballero-de-olmedo",
-	"fecha": "2026-11-26",
+	"fecha": "2026-11-29",
 	"respuestas_revisadas": [
 		{
 			"clave": "D|77a5e0a2-ad8c-4969-abaa-1d68b9ed1952",
@@ -21,7 +21,7 @@
 			},
 			"usar": {
 				"respuesta": "Es otra cosa (lo explico al lado)",
-				"detalle": "Romance irregular de 99 versos sin laguna. Falta decidir cómo registrarlo en V2 junto a la cita de los vv. 886–887"
+				"detalle": "Romance en e-o de 99 versos sin laguna. Guardado en V2 como secuencia independiente."
 			},
 			"motivo": "Se mantienen los límites del romance. El intervalo 13–14 de la respuesta corresponde a páginas de la edición."
 		},
@@ -32,7 +32,7 @@
 				"detalle": "Remito a la respuesta de arriba"
 			},
 			"usar": {
-				"detalle": "Cita de dos versos de seguidilla. Falta decidir cómo registrarla como secuencia independiente en V2"
+				"detalle": "Seguidilla simple guardada en V2 como secuencia independiente. Los vv. 886 y 887 conservan las posiciones 3 y 4."
 			},
 			"motivo": "La cita ocupa solo los vv. 886 y 887."
 		},
@@ -89,7 +89,7 @@
 			"usar": {
 				"respuesta": ""
 			},
-			"motivo": "Se conserva provisionalmente la copla real que figura en la ficha de Isa hasta resolver si se reúne con las dos espinelas anteriores."
+			"motivo": "Los esquemas de las dos mitades del Excel se cotejan juntos. La estrofa cumple el patrón de la espinela."
 		},
 		{
 			"clave": "R|233c1cc1-8d46-4486-b32d-3c9cb395e604|73d6744a-81e5-478f-8b98-0444f007919a",
@@ -100,7 +100,7 @@
 			"usar": {
 				"respuesta": ""
 			},
-			"motivo": "Se conserva provisionalmente la copla real que figura en la ficha de Isa hasta resolver si se reúne con las dos espinelas anteriores."
+			"motivo": "Los esquemas de las dos mitades del Excel se cotejan juntos. La estrofa cumple el patrón de la espinela."
 		},
 		{
 			"clave": "R|e23df44e-9c58-48f5-9d24-14e15f52c7dc|674b3e2c-6409-48ee-81d2-555cc33e9389",
@@ -163,10 +163,9 @@
 				"v_fin": 2373,
 				"termino_legado": "copla_real_sin_quebrado"
 			},
-			"motivo": "Se conserva provisionalmente la copla real que figura en la ficha de Isa hasta resolver si se reúne con las dos espinelas anteriores.",
-			"elecciones": {
-				"cb307942-67e6-493c-898e-40af6190b18c": "abbaa | ccddc"
-			}
+			"motivo": "El dictamen del IP del 27 de noviembre identifica como espinela la estrofa que cumple su patrón. El cotejo con Rico y Profeti confirma diez octosílabos en abbaaccddc y pausa tras el cuarto verso. El plan conserva el rango hasta revisar con las dos espinelas anteriores la acotación que introduce la música.",
+			"arquitectura_id": "3b903fc5-7dfd-49b3-9089-548fe394966e",
+			"arquitectura_nombre": "Espinela"
 		},
 		"e23df44e-9c58-48f5-9d24-14e15f52c7dc": {
 			"origen": {

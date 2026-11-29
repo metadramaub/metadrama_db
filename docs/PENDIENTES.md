@@ -223,22 +223,35 @@ migrado quedan en el rastro; el formulario no admite nuevas notas en ella.
 2621–2644 se migraron como «Predominantes» por indicación del IP. Este preguntará a Ana Vicente
 para que confirme o cambie la respuesta en el editor. No proceden de una respuesta del Excel.
 
-**A13 · Aplicar el dictamen sobre *El caballero de Olmedo*.** El IP propone registrar los
-vv. 787–885 como romance en *e-o* de 99 versos sin laguna y los vv. 886–887 como una secuencia
-de seguidilla fragmentaria. La observación pública debe explicar que la cita parcial se integra
-en la sintaxis y la rima del romance. Queda trasladar el dictamen a la ficha real. El guardado
-con confirmación de extensión y sus ejemplos están en el código del editor y de la guía.
-La selección de posiciones del fragmento está probada en local. Quedan su despliegue y la
-conservación de las unidades acreditadas al confirmar.
-El IP confirma el criterio de clasificar como espinela el tramo que reúna sus condiciones.
-Falta trasladar ese criterio a los vv. 2364–2373 en el plan, que aún los trata como copla real.
+**A13 · Migrar el Excel de *El caballero de Olmedo*.** Hay 3 de 46 secuencias anotadas en V2.
+El cierre de la primera jornada está registrado como romance en *e-o* de 99 versos sin laguna
+(vv. 787–885), seguido por las posiciones 3 y 4 de la seguidilla simple (vv. 886–887). La
+seguidilla tiene una observación pública sobre el enlace sintáctico y de rima con el romance.
 
-**A14 · Completar en el editor *Valor, agravio y mujer*.** La primera pasada trasladó las
-secuencias resueltas y contó la laguna después del v. 353 de Escabias. Quedan para revisión manual
-las cinco silvas y el tramo de espinelas de los vv. 1268–1302, en la numeración de la ficha.
-El romance de los vv. 1840–2004 queda pendiente de revisión editorial con la numeración vigente.
-El romance de los vv. 929–1183 conserva sus 255 versos y su arranque rimado. Queda sin anotación
-métrica V2 hasta que el catálogo admita ese arranque.
+La simulación propone migrar las 43 secuencias restantes. Las
+[resoluciones](./dominio-metrico/migracion/respuestas/el-caballero-de-olmedo.resoluciones.json)
+clasifican los vv. 2364–2373 como espinela por el esquema `abbaaccddc` y la pausa tras el cuarto
+verso. El plan conserva el límite con las dos espinelas anteriores, pendiente de valorar si la
+acotación de entrada de la música lo justifica. Falta dar de alta el eneasílabo para consignar
+las 9 sílabas del v. 1170. El plan actual entrega la desviación de medida sin cifra.
+
+Quedan cuatro marcas que el aplicador detecta en el romance guardado a mano. La rima adicional
+de los vv. 789 y 791 y el heptasílabo del 842 pasan a desviaciones. Las marcas de los vv. 800 y
+878 son rectificaciones de versos regulares.
+
+**A14 · Completar en el editor *Valor, agravio y mujer*.** Hay 18 de 26 secuencias anotadas en V2.
+La primera pasada contó la laguna después del v. 353 de Escabias. Los rangos siguientes usan la
+numeración de la ficha tras contar esa laguna.
+
+- **929–1183.** Quedan por registrar en V2 los 255 versos del romance en *á* con arranque rimado.
+  El editor ya admite la extensión excepcional y la rima observada por tramo. Se conserva el
+  inicio de la tirada sin añadir una laguna.
+- **1268–1302.** Isa debe confirmar la división en una espinela, cinco versos irregulares y dos
+  espinelas, y revisar las marcas que atraviesan el corte.
+- **1597–1691, 1712–1715, 1736–1739, 1760–1763 y 1784–1839.** Quedan pendientes las respuestas
+  sobre los pareados de las cinco silvas.
+- **1840–2004.** Falta revisar el cambio de alternancia en el romance en *a-a* y la conjetura
+  de laguna entre 1980 y 1981 de Escabias. La primera pasada mantuvo la numeración de la ficha.
 
 ---
 
@@ -285,9 +298,10 @@ endecha real.*
 duplica una arquitectura en vez de referenciarla, y `tipo_seccion` vale distinto en dos secciones
 idénticas. *Ninguna es un defecto.*
 
-**B10 · Las desviaciones no se han probado nunca.** Se puede abrir una desde el editor y no hay
-ninguna anotada, ni en pruebas. Hay que recorrerlas antes de pedirle a nadie que las use. Y decidir
-si es límite aceptable que **una desviación no pueda registrar algo que el catálogo no tenga**.
+**B10 · Completar la revisión de las desviaciones.** La extensión excepcional ya se usa en el
+cierre de la primera jornada de *El caballero de Olmedo*. Queda por conservar las unidades ya
+anotadas al confirmar extensiones excepcionales en otros casos y decidir cómo registrar las
+desviaciones que requieren valores ausentes del catálogo, como ciertos metros observados.
 
 **B11 · El separador de las notaciones no es uniforme.** Once esquemas llevan `:` —`abCabC:cdeeDfF`,
 `abba:accddc`, `ABBA:CDDC`— y quince llevan `|` —`abab|cddc`, `abcabc|defdef`—; el editor pinta

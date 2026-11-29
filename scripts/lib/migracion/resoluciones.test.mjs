@@ -186,12 +186,17 @@ describe('correcciones particulares antes de planificar', () => {
 					}
 				}
 			},
-			new Map([['libre', {}]])
+			new Map([
+				['libre', { forma_id: 'silva', forma_nombre: 'Silva', arquitectura_nombre: 'Orden libre' }]
+			])
 		);
 		expect(obra.secuencias[0].respuestas).toHaveLength(1);
 		expect(respuestas.get('C|s').respuesta).toBe('No es así');
 		expect(preparada.obra.secuencias[0]).toMatchObject({
+			forma_propuesta_id: 'silva',
+			forma_propuesta: 'Silva',
 			arquitectura_propuesta_id: 'libre',
+			arquitectura_propuesta: 'Orden libre',
 			respuestas: []
 		});
 		expect(preparada.respuestas.get('R|s|densidad').respuesta).toBe('Total');

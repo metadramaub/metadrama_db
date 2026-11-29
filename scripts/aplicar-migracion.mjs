@@ -409,12 +409,32 @@ const existentes = query(`select a.secuencia_id from public.anotaciones_metricas
 	join public.secuencias_metricas s using (secuencia_id) where s.obra_id = ${lit(obra.obra_id)}::uuid`);
 const idsExistentes = new Set(existentes.map((a) => a.secuencia_id));
 const yaAnotadas = idsExistentes.size;
+const notasEnSecuenciasV2 = Object.entries(resoluciones?.caracterizaciones ?? {})
+	.filter(([, nota]) => nota.destino !== 'conservar' && idsExistentes.has(nota.origen.secuencia_id))
+	.map(([id, nota]) => ({ id, ...nota.origen }));
+const notasPorConciliar = notasEnSecuenciasV2.length === 0
+	? []
+	: query(`
+	select c.v_ini, c.v_fin
+	from jsonb_to_recordset(${lit(JSON.stringify(notasEnSecuenciasV2))}::jsonb)
+		as nota(id uuid, secuencia_id uuid, v_ini int, v_fin int, observaciones text)
+	join public.secuencias_caracterizaciones_rango c
+		on c.caracterizacion_rango_id = nota.id and c.secuencia_id = nota.secuencia_id
+	where c.observaciones is not distinct from nota.observaciones
+	order by c.v_ini, c.v_fin`);
+const rangosPorConciliar = notasPorConciliar
+	.map(({ v_ini, v_fin }) => (v_ini === v_fin ? v_ini : `${v_ini}–${v_fin}`))
+	.join(', ');
+const avisoNotasV2 = rangosPorConciliar
+	? `Queda por conciliar con las anotaciones V2 existentes el traslado de las marcas legadas de los vv. ${rangosPorConciliar}.`
+	: null;
 if (obra.fundibles.some((tramo) => tramo.some((s) => idsExistentes.has(s.secuencia_id)))) {
 	throw new Error('Una fusión toca secuencias ya anotadas en V2; resolverla por separado.');
 }
 obra.secuencias = obra.secuencias.filter((s) => !idsExistentes.has(s.secuencia_id));
 if (obra.secuencias.length === 0) {
 	console.log('Todas las secuencias ya están anotadas en V2. No se modifica nada.');
+	if (avisoNotasV2) console.log(avisoNotasV2);
 	process.exit(0);
 }
 const preparada = prepararResoluciones(obra, respuestas, resoluciones, catalogo);
@@ -426,6 +446,7 @@ const plan = planificarObra(
 	resoluciones?.caracterizaciones ?? {},
 	resoluciones?.correcciones ?? []
 );
+if (avisoNotasV2) plan.pendientes.push(avisoNotasV2);
 const anotadas = plan.anotaciones.filter((a) => a.resultado !== 'pendiente');
 const pendientes = plan.anotaciones.filter((a) => a.resultado === 'pendiente');
 
