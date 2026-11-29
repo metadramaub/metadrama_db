@@ -61,10 +61,7 @@ Cada pregunta lleva su ayuda al lado cuando la necesita. Las preguntas de posici
 
 Al final de las respuestas encontrarás: *"¿Hay algo que no encaja en la norma? Registrar una desviación."* Ábrelo cuando el pasaje se aparte de lo que la arquitectura elegida exige: un verso con una sílaba de más o de menos, una rima distinta de la esperada, una laguna, una repetición distinta a la prevista...
 
-Si puedes localizar la excepción dentro de una tirada, elige **Estructura y número de versos → Extensión fuera de
-la norma**. Indica el primer y último verso del tramo y precisa, si procede, lo que se observa.
-Por ejemplo, puedes localizar cinco versos entre dos coplas reales y escribir «Quintilla sin
-pareja» en la descripción.
+Si puedes localizar la excepción dentro de una tirada, elige **Estructura y número de versos → Extensión fuera de la norma**. Indica el primer y último verso del tramo y precisa, si procede, lo que se observa.
 
 Cada desviación declara:
 
