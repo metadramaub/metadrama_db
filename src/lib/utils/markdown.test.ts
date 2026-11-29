@@ -1,5 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { renderInlineMarkdown, stripMarkdown } from './markdown';
+import { renderInlineMarkdown, renderMarkdown, stripMarkdown } from './markdown';
+
+describe('renderMarkdown', () => {
+	it('dibuja las tablas de la guía y mantiene las marcas inline en sus celdas', () => {
+		const html = renderMarkdown('| Icono | Ayuda |\n|---|---|\n| **Nota** | `a\\|b` |\n\n## Sigue');
+		expect(html).toContain('<thead><tr><th scope="col">Icono</th><th scope="col">Ayuda</th></tr></thead>');
+		expect(html).toContain('<td><strong>Nota</strong></td>');
+		expect(html).toContain('>a|b</code>');
+		expect(html).toContain('</table></div><h2 id="sigue"');
+	});
+
+	it('conserva el Markdown literal en el ejemplo de código y escapa el HTML de las celdas', () => {
+		const example = '| Icono | Ayuda |\n| --- | --- |\n| <b>Nota</b> | texto |';
+		expect(renderMarkdown('```md\n' + example + '\n```')).not.toContain('<table');
+		expect(renderMarkdown(example)).toContain('&lt;b&gt;Nota&lt;/b&gt;');
+	});
+
+	it('restringe las capturas a la guía y escapa el texto alternativo', () => {
+		const example = '![Captura "editor"](/guia-editorial/seguidilla.png)';
+		expect(renderMarkdown(example)).not.toContain('<img');
+		expect(renderMarkdown(example, { allowTrustedHtml: true })).toContain(
+			'<img src="/guia-editorial/seguidilla.png" alt="Captura &quot;editor&quot;"'
+		);
+		expect(renderMarkdown('![Captura](https://ejemplo.com/editor.png)', { allowTrustedHtml: true })).not.toContain('<img');
+	});
+});
 
 /**
  * La prosa del catálogo métrico se escribe en Markdown y se imprime de dos maneras: con

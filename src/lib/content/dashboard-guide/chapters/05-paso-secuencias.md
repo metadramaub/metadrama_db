@@ -88,25 +88,7 @@ Cómo numerarla depende de si la edición reserva posiciones para la pérdida. S
 
 ### Casos poco frecuentes
 
-El total de la secuencia sale de su rango. Las marcas aclaran cómo se comprueba la forma.
-
-| Qué se observa | Qué elegir | Cómo se cuenta |
-| --- | --- | --- |
-| Hay indicios de pérdida textual. | **Estructura y número de versos → Falta** | Tres versos y una posición de laguna ocupan cuatro posiciones cuando el rango ya incluye la pérdida. |
-| La edición trae un verso añadido a una unidad. | **Estructura y número de versos → Sobra** | Una redondilla con un verso añadido ocupa cinco posiciones. Se comprueba el patrón sobre cuatro. |
-| La forma se reconoce en una extensión imprevista. | **Guardar → Guardar igualmente** | Una seguidilla fragmentaria de dos versos se guarda con dos posiciones. |
-
-**Una forma reconocible acaba antes de lo esperado.** En *El caballero de Olmedo*, registra los
-vv. 787–885 como romance en *e-o* y los vv. 886–887 como una secuencia de seguidilla. Conserva
-los rangos de la edición y confirma cada uno con **Guardar → Guardar igualmente**. Para explicar
-la cita parcial de la seguidilla, usa una **Observación pública**. Si has anotado unidades, el aviso
-indica que se guardará la secuencia sin ese reparto ni sus anotaciones.
-
-**La asonancia cambia de posición en el cierre.** En el romance en *o-o* de *El burlador de
-Sevilla* (vv. 343–381 según Cátedra, 2022), usa **Registrar una desviación → Rima**. Indica
-**379–381** y escribe `a-a` en **Esquema de rima del tramo**, usando la misma `a` del romance.
-La rejilla muestra que riman 378, 379 y 381, y que 380 queda suelto. Confirma la extensión
-de 39 versos al guardar. La restitución editorial se explica en **Observación pública**.
+Consulta [Casos raros de métrica](/dashboard/guia/casos-raros-metrica) para elegir entre **Falta**, **Sobra** y **Guardar igualmente**, o para registrar una excepción en un tramo. Cada pregunta incluye ejemplos, su efecto en el recuento y capturas del editor.
 
 ## Caracterizaciones por rango
 

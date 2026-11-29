@@ -12,12 +12,14 @@
 		chapters,
 		searchIndex,
 		currentSlug = null,
-		showSearch = true
+		showSearch = true,
+		onNavigate
 	} = $props<{
 		chapters: NavChapter[];
 		searchIndex: DashboardGuideSearchEntry[];
 		currentSlug?: string | null;
 		showSearch?: boolean;
+		onNavigate?: () => void;
 	}>();
 
 	let searchQuery = $state('');
@@ -113,6 +115,7 @@
 						<li>
 							<a
 								href={resultHref(result)}
+								onclick={onNavigate}
 								class="block border border-transparent px-2 py-1.5 hover:border-[color:var(--border)] hover:bg-[color:var(--muted)]"
 							>
 								<span class="block text-sm font-semibold leading-5 text-[color:var(--foreground)]">
@@ -145,6 +148,7 @@
 							<li>
 								<a
 									href={`/dashboard/guia/${chapter.slug}`}
+									onclick={onNavigate}
 									aria-current={isCurrent ? 'page' : undefined}
 									class={`block border-l-2 py-1 pl-3 text-sm leading-5 ${
 										isCurrent
@@ -160,6 +164,7 @@
 											<li>
 												<a
 													href={sectionHref(chapter.slug, section.id)}
+													onclick={onNavigate}
 													class="block py-0.5 pl-2 text-xs text-[color:var(--muted-foreground)] hover:text-[color:var(--foreground)] hover:underline"
 												>
 													{section.title}

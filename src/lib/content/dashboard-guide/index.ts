@@ -91,5 +91,12 @@ export const DASHBOARD_GUIDE_CHAPTERS = [
 		summary: 'Respuestas rápidas a las dudas más habituales al editar.',
 		file: '12-faq.md',
 		group: 'faq'
+	},
+	{
+		slug: 'casos-raros-metrica',
+		title: 'Casos raros de métrica',
+		summary: 'Cómo anotar formas fragmentarias, lagunas, repeticiones y cambios de rima con ejemplos del editor V2.',
+		file: '13-casos-raros-metrica.md',
+		group: 'faq'
 	}
 ] satisfies DashboardGuideChapterMeta[];

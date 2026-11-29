@@ -129,6 +129,43 @@ function readFencedCodeBlock(lines: string[], startIndex: number): { html: strin
 	};
 }
 
+function tableCells(line: string): string[] {
+	return line.trim().replace(/^\||(?<!\\)\|$/g, '').split(/(?<!\\)\|/).map((cell) =>
+		cell.trim().replaceAll('\\|', '|')
+	);
+}
+
+function readTable(lines: string[], startIndex: number): { html: string; nextIndex: number } | null {
+	const header = tableCells(lines[startIndex] ?? '');
+	const separators = tableCells(lines[startIndex + 1] ?? '');
+	if (
+		header.length < 2 ||
+		header.length !== separators.length ||
+		!separators.every((cell) => /^:?-{3,}:?$/.test(cell))
+	) return null;
+
+	const headerHtml = header.map((cell) => `<th scope="col">${renderInline(cell)}</th>`).join('');
+	const rows: string[] = [];
+	let nextIndex = startIndex + 1;
+	while (nextIndex + 1 < lines.length) {
+		const cells = tableCells(lines[nextIndex + 1] ?? '');
+		if (cells.length !== header.length) break;
+		rows.push(`<tr>${cells.map((cell) => `<td>${renderInline(cell)}</td>`).join('')}</tr>`);
+		nextIndex += 1;
+	}
+	return {
+		html: `<div class="markdown-table-wrap"><table class="markdown-table"><thead><tr>${headerHtml}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`,
+		nextIndex
+	};
+}
+
+function renderGuideScreenshot(line: string): string | null {
+	const match = line.match(/^!\[([^\]]+)\]\((\/guia-editorial\/[a-z0-9-]+\.png)\)$/);
+	if (!match) return null;
+	const [, alt, url] = match;
+	return `<figure class="markdown-guide-screenshot"><a href="${url}"><img src="${url}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async"></a></figure>`;
+}
+
 function renderSimpleBlocks(lines: string[]): string {
 	const blocks: string[] = [];
 	let listItems: string[] = [];
@@ -284,6 +321,12 @@ export function renderMarkdown(markdown: string, options: RenderMarkdownOptions 
 		}
 
 		if (options.allowTrustedHtml) {
+			const screenshot = renderGuideScreenshot(line);
+			if (screenshot) {
+				flushList();
+				blocks.push(screenshot);
+				continue;
+			}
 			const trustedHtmlBlock = readTrustedHtmlBlock(lines, index);
 			if (trustedHtmlBlock) {
 				flushList();
@@ -309,6 +352,14 @@ export function renderMarkdown(markdown: string, options: RenderMarkdownOptions 
 				quoteLines.push(lines[index] ?? '');
 			}
 			blocks.push(renderQuoteBlock(quoteLines));
+			continue;
+		}
+
+		const table = readTable(lines, index);
+		if (table) {
+			flushList();
+			blocks.push(table.html);
+			index = table.nextIndex;
 			continue;
 		}
 

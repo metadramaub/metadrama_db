@@ -179,6 +179,48 @@ textarea {
 	text-decoration: underline;
 }
 
+.markdown-table-wrap {
+	margin-block: 1rem;
+	overflow-x: auto;
+}
+
+.markdown-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.875rem;
+	line-height: 1.45;
+}
+
+.markdown-table th,
+.markdown-table td {
+	border: 1px solid var(--border);
+	padding: 0.65rem 0.75rem;
+	text-align: left;
+	vertical-align: top;
+	overflow-wrap: break-word;
+}
+
+.markdown-table th {
+	background: var(--muted);
+}
+
+.markdown-guide-screenshot {
+	margin-block: 0.75rem 1.5rem;
+}
+
+.markdown-guide-screenshot img {
+	max-width: 100%;
+	height: auto;
+	border: 1px solid var(--border);
+}
+
+@media (max-width: 639px) {
+	.markdown-table th,
+	.markdown-table td {
+		padding: 0.5rem;
+	}
+}
+
 .markdown-code-block {
 	margin: 0.6rem 0;
 	border: 1px solid var(--border);

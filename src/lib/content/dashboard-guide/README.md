@@ -16,7 +16,7 @@ Los capítulos se agrupan por el campo `group` del manifiesto (`index.ts`):
   `paso-secuencias-caracterizacion` son dos capítulos para la misma pestaña **Secuencias**,
   partida solo porque junta era demasiado larga.
 - **Material de consulta** (`consulta`): `ref-markdown`, `ref-tablas`.
-- **Preguntas frecuentes** (`faq`): `faq`.
+- **Preguntas frecuentes** (`faq`): `faq` y `casos-raros-metrica`, con casos comentados y capturas del editor V2.
 
 Las etiquetas visibles de cada grupo están en `DASHBOARD_GUIDE_GROUPS`
 (`src/lib/types/dashboard-guide.types.ts`).
@@ -52,5 +52,8 @@ Los capítulos de la versión anterior (una sola página larga por módulo) se c
 - Cursiva con `*texto*`
 - Código inline con `` `codigo` ``
 - Enlaces externos `https://...`
+- Tablas con una fila de encabezados y otra de guiones, como en `05-paso-secuencias.md`.
+- Capturas de la guía con `![Texto alternativo](/guia-editorial/archivo.png)`. Guarda en `static/guia-editorial/`
+  recortes de los controles reales sin datos personales. Enlaza la edición de los versos y aclara cuándo el rango se ha reducido para ilustrar el procedimiento.
 
 Nota: el renderer interno es deliberadamente simple para mantener seguridad y consistencia visual.

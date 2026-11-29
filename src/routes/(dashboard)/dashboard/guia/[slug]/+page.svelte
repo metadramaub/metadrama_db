@@ -4,6 +4,8 @@
 	import type { PageData } from './$types';
 
 	let { data } = $props<{ data: PageData }>();
+	let indexOpen = $state(false);
+	const indexId = $props.id();
 </script>
 
 <section class="space-y-4">
@@ -22,12 +24,26 @@
 		</a>
 	</header>
 
-	<div class="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start">
-		<aside class="lg:sticky lg:top-4 lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto">
+	<div class="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+		<button
+			type="button"
+			class="justify-self-start border border-[color:var(--border)] px-3 py-2 text-sm lg:hidden"
+			aria-expanded={indexOpen}
+			aria-controls={indexId}
+			onclick={() => (indexOpen = !indexOpen)}
+		>
+			Índice y búsqueda
+		</button>
+		<aside
+			id={indexId}
+			class:hidden={!indexOpen}
+			class="lg:sticky lg:top-4 lg:block lg:max-h-[calc(100vh-2.5rem)] lg:overflow-y-auto"
+		>
 			<GuideNav
 				chapters={data.chapters}
 				searchIndex={data.searchIndex}
 				currentSlug={data.currentChapter.slug}
+				onNavigate={() => (indexOpen = false)}
 			/>
 		</aside>
 

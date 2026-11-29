@@ -1,5 +1,7 @@
 Dudas frecuentes que surgen al editar. Usa también el buscador de la izquierda para localizar un tema concreto.
 
+Para ver cómo se registran una media seguidilla, una quintilla suelta o un cambio de asonancia, consulta [Casos raros de métrica](/dashboard/guia/casos-raros-metrica).
+
 ## Veo una obra en el listado pero no me deja abrirla, ¿por qué?
 
 Solo puedes abrir la ficha de las obras que **editas** o **revisas**. El listado "Todas las obras" te deja ver que existen (título, estado y editor asignado), pero no entrar a los datos de las que no tienes asignadas. Si quieres trabajar en una obra que no es tuya y que está sin asignar, ¡escríbenos!
