@@ -1,6 +1,6 @@
 Dudas frecuentes que surgen al editar. Usa también el buscador de la izquierda para localizar un tema concreto.
 
-Para ver cómo se registran una media seguidilla, una quintilla suelta o un cambio de asonancia, consulta [Casos raros de métrica](/dashboard/guia/casos-raros-metrica).
+Si necesitas anotar una forma incompleta o una rima que cambia dentro de la tirada, consulta [Casos raros de métrica](/dashboard/guia/casos-raros-metrica).
 
 ## Veo una obra en el listado pero no me deja abrirla, ¿por qué?
 

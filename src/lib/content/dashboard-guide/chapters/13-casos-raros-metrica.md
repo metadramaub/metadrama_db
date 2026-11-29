@@ -1,21 +1,23 @@
-Busca la pregunta que se parezca a tu caso. Los ejemplos muestran el texto, qué elegir en el editor V2 y cómo queda el recuento. Puedes abrir cada captura para verla a tamaño completo.
+Al anotar una secuencia, partimos del rango de la edición y comprobamos el patrón de la forma. Pulsa una captura para ampliarla.
 
 ## ¿Cuándo elijo Falta, Sobra o Guardar igualmente?
 
-En **Registrar una desviación → Estructura y número de versos** encontrarás **Falta**, **Sobra** y **Extensión fuera de la norma**. El botón **Guardar igualmente** aparece al intentar guardar, si el rango completo requiere confirmación.
+Abre **Registrar una desviación** y elige **Estructura y número de versos** si puedes señalar dónde está la excepción. Cuando la extensión del conjunto requiere confirmación, el editor ofrece **Guardar igualmente** al pulsar **Guardar**.
 
-| Qué observas | Qué eliges | Qué pasa con el recuento |
+| Caso | Opción del editor | Recuento |
 | --- | --- | --- |
-| Hay una pérdida textual y la numeración reserva su lugar. | **Falta**. Indica la posición de la laguna. | Tres versos conservados y una posición reservada ocupan cuatro posiciones. |
-| El texto trae un verso adicional que se puede localizar. | **Sobra**. Indica el verso adicional. | El verso cuenta en el total. El editor comprueba la estructura de base sin ese verso. |
-| La forma se reconoce, pero la secuencia entera tiene una extensión inesperada. | **Guardar → Guardar igualmente**, tras comprobar el rango. | Se conserva el rango. Una seguidilla de dos versos se registra con dos. |
-| La excepción se puede localizar dentro de una tirada que conserva su forma. | **Extensión fuera de la norma**. Indica el tramo. | El tramo sigue dentro de la tirada. El editor reparte las unidades completas a ambos lados. |
+| La edición reserva una posición para un verso perdido. | **Falta**. Marca la posición de la laguna. | El rango incluye esa posición. Con tres versos conservados y una laguna, abarca cuatro. |
+| La edición numera un verso adicional, como una repetición cantada. | **Sobra**. Marca el verso adicional. | El verso cuenta en el total. El editor comprueba el patrón con los demás versos. |
+| La secuencia tiene una extensión distinta de la habitual y reconocemos su forma. | **Guardar igualmente**, después de comprobar los límites de la secuencia. | El editor conserva el rango que has indicado. |
+| Puedes delimitar una excepción dentro de una tirada que conserva su forma. | **Extensión fuera de la norma**. Marca el tramo. | La tirada incluye los versos del tramo. El editor reparte las unidades completas a ambos lados. |
 
-Si la edición no reservó un lugar para una pérdida constatada, consulta [cómo numerar una laguna](/dashboard/guia/paso-secuencias-metrica#desviaciones). Una conjetura sobre un verso que completaría el esquema puede explicarse en **Observación pública**. Cuando un verso concreto tiene más o menos sílabas, elige **Medida del verso (sílabas)**.
+Usa **Observación pública** para explicar la hipótesis de que un verso completaría el esquema. Si hay indicios de pérdida textual y la edición salta de un verso al siguiente, comprueba primero la numeración interna de la obra. [Cómo numerar una laguna](/dashboard/guia/paso-secuencias-metrica#desviaciones).
+
+Para un verso que tiene más o menos sílabas de las esperadas, elige **Medida del verso (sílabas)**.
 
 ## ¿Cómo guardo un romance impar y una media seguidilla?
 
-Al final de la primera jornada de *El caballero de Olmedo*, Fabia cierra su parlamento así. [Texto de la obra, Biblioteca Digital del ILCE](https://bibliotecadigital.ilce.edu.mx/Colecciones/LitHispano/_docs/ElCaballeroDeOlmedo_LopeDeVega.pdf#page=57).
+Al final de la primera jornada de *El caballero de Olmedo*, Fabia le dice a Inés que don Alonso será suyo. Mientras elogia al galán, cita los dos últimos versos de la seguidilla que oiremos completa en la tercera jornada. [Texto de la obra, Biblioteca Digital del ILCE](https://bibliotecadigital.ilce.edu.mx/Colecciones/LitHispano/_docs/ElCaballeroDeOlmedo_LopeDeVega.pdf#page=57).
 
 | Verso | Texto | Secuencia |
 | --- | --- | --- |
@@ -25,19 +27,19 @@ Al final de la primera jornada de *El caballero de Olmedo*, Fabia cierra su parl
 | 886 | la gala de Medina, | Seguidilla, cita del tercer verso |
 | 887 | la flor de **Olmedo**. | Seguidilla, cita del cuarto verso |
 
-**Castilla** ocupa una posición suelta del romance. **Olmedo** recupera la asonancia en *e-o* al citar el final de la seguidilla, y «con hombre que es en Castilla» enlaza sintácticamente con la cita. La seguidilla se oye completa en la tercera jornada.
+El v. 885, que termina en *Castilla*, es el último verso suelto del romance. La frase de Fabia sigue en la cita de la seguidilla y acaba en *Olmedo*, con la misma asonancia en *e-o* que oíamos en *espero*.
 
-1. Registra los **vv. 787–885** como **Romance — Octosílabo**, asonancia *e-o*. Pulsa **Guardar** y confirma los 99 versos con **Guardar igualmente**.
-2. Crea otra secuencia para los **vv. 886–887** y elige **Seguidilla — Simple**. Pulsa **Guardar igualmente** al confirmar sus dos versos.
-3. En los **Comentarios** de la seguidilla, elige **Observación pública** y explica que la cita conserva los dos versos finales de la forma y prolonga la sintaxis y la rima del romance. El editor actual guarda el fragmento como un rango de dos versos. La identificación de las posiciones tercera y cuarta va en la observación.
+1. Registra el romance en *e-o* de los **vv. 787–885** con **Romance — Octosílabo**. Pulsa **Guardar** y confirma los 99 versos con **Guardar igualmente**.
+2. Abre otra secuencia para los **vv. 886–887**, elige **Seguidilla — Simple** y confirma el rango de dos versos con **Guardar igualmente**.
+3. En **Comentarios**, añade una **Observación pública** a la seguidilla. Indica que Fabia cita los versos tercero y cuarto del cantar y que la cita completa la frase que empezó en el romance.
 
 ![Confirmación de guardado para la seguidilla de dos versos de Olmedo](/guia-editorial/olmedo-seguidilla.png)
 
-En otras formas, si ya has anotado unidades y el aviso indica que se perderá ese reparto, pulsa **Seguir editando** para conservarlo mientras revisas cómo localizar la excepción.
+Si ya has anotado unidades y el aviso indica que el editor guardará la secuencia sin ellas, pulsa **Seguir editando** y comprueba si puedes localizar la excepción por versos.
 
 ## ¿Qué hago cuando la asonancia cambia de posición?
 
-En *El burlador de Sevilla*, don Pedro cierra el romance en *o-o* de los vv. 343–381. La edición de Alfredo Rodríguez López-Vázquez (Cátedra, 2022, p. 205) restituye estos tres versos a partir de *Tan largo me lo fiáis*. [Pasaje paralelo de *Tan largo me lo fiáis*, Biblioteca Virtual Miguel de Cervantes](https://www.cervantesvirtual.com/obra-visor/tan-largo-me-lo-fiais--0/html/ff028c0c-82b1-11df-acc7-002185ce6064_2.html).
+En *El burlador de Sevilla*, don Pedro cuenta al duque Octavio lo ocurrido en palacio. Leemos estos tres versos al final del romance en *o-o* de los vv. 343–381. Alfredo Rodríguez López-Vázquez los restituye a partir de *Tan largo me lo fiáis* en su edición de Cátedra (2022, p. 205). [Pasaje paralelo en la Biblioteca Virtual Miguel de Cervantes](https://www.cervantesvirtual.com/obra-visor/tan-largo-me-lo-fiais--0/html/ff028c0c-82b1-11df-acc7-002185ce6064_2.html).
 
 | Verso | Texto según la edición de referencia | Rima observada |
 | --- | --- | --- |
@@ -45,19 +47,19 @@ En *El burlador de Sevilla*, don Pedro cierra el romance en *o-o* de los vv. 343
 | 380 | esta noche en el Palacio, | `-` |
 | 381 | la habemos hallado **todos** | `a` |
 
-El v. 378 ya rima en *o-o*. En el cierre riman también **otro** y **todos**; **Palacio** queda suelto. La desviación empieza en el 379, que es el primer verso donde cambia el dibujo.
+Hasta el v. 378, la asonancia cae en los versos pares. *Otro*, al final del 379, rima con el verso anterior. El 380, que acaba en *Palacio*, queda suelto y el 381 vuelve a rimar en *todos*.
 
-1. Conserva **Romance — Octosílabo**, los **vv. 343–381** y las **Vocales de la asonancia** en *o-o*.
-2. Pulsa **Registrar una desviación**, elige **Rima** e indica **379–381**. En **Esquema de rima del tramo** escribe `a-a`, con una letra por verso rimado y un guion por verso suelto. Reutiliza la `a` del romance porque sigue siendo la misma asonancia.
-3. Comprueba en **Rima observada por verso** que se ve `a a - a` desde el 378. Si es una secuencia nueva, confirma los 39 versos al guardar. Explica en **Observación pública** la restitución editorial y la hipótesis de un verso suelto entre 378 y 379. Los tres versos restituidos están en la edición y cuentan. La posición hipotética queda fuera del recuento.
+1. Mantén **Romance — Octosílabo** para los **vv. 343–381** y elige *o-o* en **Vocales de la asonancia**.
+2. En **Registrar una desviación**, elige **Rima** e indica los **vv. 379–381**. Escribe `a-a` en **Esquema de rima del tramo**. La `a` sigue representando *o-o* y el guion marca el verso suelto.
+3. Comprueba en **Rima observada por verso** la serie `a a - a` desde el 378. Si creas la secuencia, confirma los 39 versos al guardar. En **Observación pública**, indica de dónde vienen los tres versos restituidos y explica que un verso suelto entre el 378 y el 379 restablecería la alternancia.
 
-![Desviación de rima del 379 al 381 con el campo a-a y la rejilla de los vv. 378 a 381](/guia-editorial/burlador-rima.png)
+![Desviación de rima a-a en los vv. 379–381 y rejilla con la rima desde el v. 378](/guia-editorial/burlador-rima.png)
 
-Si la asonancia empieza en el primer verso de toda una tirada, aplica la desviación al rango completo y escribe la alternancia que se oye. Las posiciones se leen desde el comienzo del rango indicado, con independencia de la numeración de la edición.
+Cuando la asonancia cae en los impares a lo largo de toda la tirada, indica el rango completo y escribe el esquema desde el primer verso. La primera letra corresponde al comienzo de la tirada, aunque ese verso lleve un número par en la edición.
 
 ## ¿Cómo anoto una quintilla suelta dentro de una tirada de coplas reales?
 
-En *Los amantes*, de Andrés Rey de Artieda, la intervención de Sigura incluye esta quintilla. Sus rimas son *llore/dore* y *cómo/tomo/plomo*. [Auto IV, edición de Teresa Ferrer Valls, Biblioteca Virtual Miguel de Cervantes](https://www.cervantesvirtual.com/obra-visor/los-amantes-tragedia/html/03aafad5-44ea-4b76-a7e5-5593d8b562b8_5.html).
+En el cuarto auto de *Los amantes*, Sigura lamenta la muerte de Marcilla. En las coplas de los vv. 1339–1348 y 1354–1363, las quintillas van de dos en dos y siguen el esquema `abbab:aabba`. Entre ambas coplas leemos estos cinco versos, con las rimas *llore/dore* y *cómo/tomo/plomo*. [Edición de Teresa Ferrer Valls, Biblioteca Virtual Miguel de Cervantes](https://www.cervantesvirtual.com/obra-visor/los-amantes-tragedia/html/03aafad5-44ea-4b76-a7e5-5593d8b562b8_5.html).
 
 | Verso | Texto |
 | --- | --- |
@@ -67,15 +69,15 @@ En *Los amantes*, de Andrés Rey de Artieda, la intervención de Sigura incluye 
 | 1352 | que, como doraba, **dore** |
 | 1353 | esta edad grave de **plomo**. |
 
-Las coplas de **1339–1348** y **1354–1363** permiten ver cómo se retoma el emparejamiento. Para anotar esta lectura, mantén **Copla real** como forma de la tirada y elige **Registrar una desviación → Estructura y número de versos → Extensión fuera de la norma**. Deja **Observado** en **Sin precisar**, escribe **1349–1353** como rango y «Quintilla sin pareja, `abbab`» en **Descripción de la diferencia (solo datos)**. Si la interpretación requiere justificar por qué esos cinco versos quedan sin pareja, explícalo en **Observación pública**.
+Mantén **Copla real** como forma de la tirada. En **Registrar una desviación**, elige **Estructura y número de versos** y **Extensión fuera de la norma**. Deja **Observado** en **Sin precisar**, marca los **vv. 1349–1353** y escribe «Quintilla sin pareja, `abbab`» en **Descripción de la diferencia (solo datos)**.
 
 ![Extensión fuera de la norma con el tramo 1349 a 1353 señalado en Desviaciones](/guia-editorial/amantes-quintilla.png)
 
-En el recorte de la captura, los **25 versos** forman una sola secuencia con dos coplas completas y cinco versos señalados. En la obra, conserva los límites de la tirada que hayas establecido. El esquema escrito en la descripción identifica la quintilla para quien lea la anotación. El editor actual guarda estructuradamente su rango y la excepción de extensión.
+En la captura trabajamos con un tramo de **25 versos** para mostrar las dos coplas completas y la quintilla intercalada. Al editar la obra, conserva los límites de la tirada. El editor guarda el rango de la quintilla como desviación de extensión y recoge `abbab` en la descripción. Si dudas entre dos repartos, explica en **Observación pública** por qué has elegido este.
 
 ## ¿Qué hago si el texto repite un verso cantado?
 
-En *Triunfos de Amor y Fortuna*, de Antonio de Solís, Céfiro y Flora dicen sus nombres por separado y a continuación los cantan juntos. La seguidilla ocupa cinco versos numerados y su patrón de base se reconoce en los cuatro primeros. [Ediciones de *Triunfos de Amor y Fortuna*, Biblioteca Virtual Miguel de Cervantes](https://www.cervantesvirtual.com/nd/ark:/59851/bmccv524).
+En *Triunfos de Amor y Fortuna*, Céfiro y Flora dicen sus nombres por separado en el último pentasílabo de la seguidilla y los repiten juntos en el verso siguiente. Contamos cinco versos en la edición y cuatro en el patrón de la seguidilla. [Ediciones de la obra de Antonio de Solís, Biblioteca Virtual Miguel de Cervantes](https://www.cervantesvirtual.com/nd/ark:/59851/bmccv524).
 
 | Verso | Texto | Voces |
 | --- | --- | --- |
@@ -85,8 +87,8 @@ En *Triunfos de Amor y Fortuna*, de Antonio de Solís, Céfiro y Flora dicen sus
 | 2900 | ¡Céfiro! ¡Y Flora! | Céfiro y Flora, por separado |
 | 2901 | ¡Céfiro y Flora! | Los dos |
 
-1. Registra **Seguidilla — Simple** en los **vv. 2897–2901**.
-2. En **Registrar una desviación → Estructura y número de versos → Sobra**, indica **2901–2901**. Añade «Repetición cantada del v. 2900» en la descripción. Esa relación queda escrita en la descripción. La marca de estructura identifica el verso adicional.
-3. Guarda los cinco versos. El editor comprueba la seguidilla de base sobre cuatro. Para indicar que el pasaje se canta, utiliza también la [caracterización Cantado](/dashboard/guia/paso-secuencias-metrica#caracterizaciones-por-rango) en el rango que corresponda.
+1. Registra los **vv. 2897–2901** como **Seguidilla — Simple**.
+2. En **Registrar una desviación**, elige **Estructura y número de versos** y **Sobra**. Escribe **2901** en **V. inicial** y en **V. final** para señalar el verso adicional. En la descripción escribe «Repetición cantada del v. 2900».
+3. Guarda la secuencia con los cinco versos y añade la caracterización **Cantado** en los versos que se cantan. [Cómo registrar un tramo cantado](/dashboard/guia/paso-secuencias-metrica#caracterizaciones-por-rango).
 
 ![Desviación Sobra en el v. 2901 con la descripción de qué verso cantado se repite](/guia-editorial/triunfos-repeticion.png)

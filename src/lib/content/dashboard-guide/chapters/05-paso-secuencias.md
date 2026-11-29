@@ -85,7 +85,7 @@ Cómo numerarla depende de si la edición reserva posiciones para la pérdida. S
 
 ### Casos poco frecuentes
 
-Consulta [Casos raros de métrica](/dashboard/guia/casos-raros-metrica) para elegir entre **Falta**, **Sobra** y **Guardar igualmente**, o para registrar una excepción en un tramo. Cada pregunta incluye ejemplos, su efecto en el recuento y capturas del editor.
+Una media seguidilla, una laguna y un verso cantado que se repite requieren anotaciones distintas. En [Casos raros de métrica](/dashboard/guia/casos-raros-metrica) puedes seguir el registro de cada caso con los versos y las capturas del editor.
 
 ## Caracterizaciones por rango
 
