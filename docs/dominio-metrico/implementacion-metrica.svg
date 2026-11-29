@@ -123,7 +123,7 @@
 
   <rect x="980" y="698" width="388" height="106" rx="4" class="box-soft"/>
   <text x="1006" y="723" class="item ink">Respuestas registradas</text>
-  <text x="1006" y="747" class="item ink">Desviaciones localizadas por rango</text>
+  <text x="1006" y="747" class="item ink">Desviaciones por rango y rima observada</text>
   <text x="1006" y="771" class="small muted">La respuesta apunta al dato, no a la opción</text>
   <text x="1006" y="795" class="small muted">mundo cerrado: sin desviaciones, es conforme</text>
 

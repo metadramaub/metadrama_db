@@ -61,25 +61,52 @@ Cada pregunta lleva su ayuda al lado cuando la necesita. Las preguntas de posici
 
 Al final de las respuestas encontrarás: *"¿Hay algo que no encaja en la norma? Registrar una desviación."* Ábrelo cuando el pasaje se aparte de lo que la arquitectura elegida exige: un verso con una sílaba de más o de menos, una rima distinta de la esperada, una laguna, una repetición distinta a la prevista...
 
+Si puedes localizar la excepción dentro de una tirada, elige **Estructura y número de versos → Extensión fuera de
+la norma**. Indica el primer y último verso del tramo y precisa, si procede, lo que se observa.
+Por ejemplo, puedes localizar cinco versos entre dos coplas reales y escribir «Quintilla sin
+pareja» en la descripción.
+
 Cada desviación declara:
 
-- **Dimensión**: de qué habla — metro, rima, estructura, repetición o un rasgo concreto.
-- **Relación con la norma**: qué le pasa (menos que la norma, más que la norma, otra cosa, o que directamente falta).
+- **Dimensión**: de qué habla. Usa **Medida del verso (sílabas)** para la longitud de cada verso y **Estructura y número de versos** para la composición del pasaje.
+- **Relación con la norma**: qué le pasa. Si un verso es más corto o largo de lo esperado, elige **Menos sílabas de las esperadas** o **Más sílabas de las esperadas**.
 - Lo observado, cuando aplica (por ejemplo, qué metro tiene realmente el verso).
 - El rango de versos al que afecta, dentro del rango de la secuencia.
 - **Descripción de la diferencia (solo datos)**: completa lo que no quede recogido en los selectores. Si has seleccionado el metro observado, no hace falta repetirlo en texto. La interpretación y el comentario crítico van en **Comentarios** de la secuencia, con el tipo **Observación pública**.
 
-Por ejemplo, para registrar una **laguna**: dimensión **Estructura**, relación **Falta**, y como rango los versos que faltan; no hace falta indicar nada como "lo observado", salvo que quieras dar más información sobre la laguna en la descripción.
+Para registrar una **laguna textual**, elige **Estructura y número de versos → Falta** e indica el rango de la pérdida. Puedes añadir detalles en la descripción.
 
 ¿Cuántos versos marcar cuando no está claro cuántos se han perdido? Solo los que hacen falta con certeza para completar la unidad incompleta: si de una quintilla solo quedan tres versos, faltan dos, y eso es lo que se marca, aunque sospeches que pudo perderse más —por ejemplo, una estrofa entera detrás—. Esa sospecha, al no poder acotarse en un rango, va en la descripción, no en la numeración.
 
-Cómo numerarla depende además de si la edición ya advierte la pérdida. Si lo hace —con puntos suspensivos, una indicación entre corchetes—, esos versos ya tienen su número en la edición y basta con marcar la laguna en ese rango. Si no lo hace, pero el análisis métrico revela que falta un verso, tienes que abrir tú el hueco: cuenta ese verso como si existiera y desplaza la numeración de todo lo que sigue, en la secuencia y en el resto de la obra. Así, una quintilla con un verso perdido se anota con cinco versos, uno de ellos laguna; con cuatro versos no hay quintilla.
+Cómo numerarla depende de si la edición reserva posiciones para la pérdida. Si las reserva, marca la laguna en ese rango. Si hay pérdida y la edición no reserva posiciones, resuelve la correspondencia con la numeración interna de la obra. Una quintilla con un verso perdido puede ocupar cinco posiciones, una de ellas marcada como laguna.
 
 > [!NOTE]
 > No declarar ninguna desviación significa que la realización cumple la norma, no que falte revisarla.
 
 > [!NOTE]
 > Si tu obra está en proceso de migración desde el sistema anterior, alguna secuencia puede mostrar un aviso con lo que decía su anotación antigua y lo que le correspondería en el catálogo actual. Es solo informativo: trabaja con el informe de tu obra delante y consulta cualquier duda antes de decidir.
+
+### Casos poco frecuentes
+
+El total de la secuencia sale de su rango. Las marcas aclaran cómo se comprueba la forma.
+
+| Qué se observa | Qué elegir | Cómo se cuenta |
+| --- | --- | --- |
+| Hay indicios de pérdida textual. | **Estructura y número de versos → Falta** | Tres versos y una posición de laguna ocupan cuatro posiciones cuando el rango ya incluye la pérdida. |
+| La edición trae un verso añadido a una unidad. | **Estructura y número de versos → Sobra** | Una redondilla con un verso añadido ocupa cinco posiciones. Se comprueba el patrón sobre cuatro. |
+| La forma se reconoce en una extensión imprevista. | **Guardar → Guardar igualmente** | Una seguidilla fragmentaria de dos versos se guarda con dos posiciones. |
+
+**Una forma reconocible acaba antes de lo esperado.** En *El caballero de Olmedo*, registra los
+vv. 787–885 como romance en *e-o* y los vv. 886–887 como una secuencia de seguidilla. Conserva
+los rangos de la edición y confirma cada uno con **Guardar → Guardar igualmente**. Para explicar
+la cita parcial de la seguidilla, usa una **Observación pública**. Si has anotado unidades, el aviso
+indica que se guardará la secuencia sin ese reparto ni sus anotaciones.
+
+**La asonancia cambia de posición en el cierre.** En el romance en *o-o* de *El burlador de
+Sevilla* (vv. 343–381 según Cátedra, 2022), usa **Registrar una desviación → Rima**. Indica
+**379–381** y escribe `a-a` en **Esquema de rima del tramo**, usando la misma `a` del romance.
+La rejilla muestra que riman 378, 379 y 381, y que 380 queda suelto. Confirma la extensión
+de 39 versos al guardar. La restitución editorial se explica en **Observación pública**.
 
 ## Caracterizaciones por rango
 

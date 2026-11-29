@@ -188,8 +188,10 @@ conserva cuatro unidades en *El prado de Valencia* (vv. 1456–1465, 1486–1495
 los vv. 1456–1460, 1491–1495, 1732–1736, 1927–1931 y 417–421. Cotejar con Ana las tiradas
 que contienen esos tramos, incluidas las coplas contiguas, para fijar dónde se emparejan las
 quintillas y dónde queda una suelta. Una inversión o un cambio de esquema puede mantener la
-agrupación de dos en dos. Con los límites confirmados, acordar si las quintillas sueltas
-se registran como secuencias propias. Mantener las anotaciones pendientes hasta acordar el criterio.
+agrupación de dos en dos. Cuando el análisis identifica una quintilla suelta integrada en la
+tirada, registrar su forma y su rima como realización de la secuencia de coplas reales.
+Falta implementar ese registro y su vista previa. La decisión sobre el recuento en el perfil
+métrico queda para la reunión.
 
 **A11 · Comprobar cómo se muestran las rimas al reunir partes.** Revisar el renombrado de letras
 entre partes y el aviso de rimas compartidas (A5), incluido el caso en que una respuesta cubre
@@ -224,8 +226,10 @@ para que confirme o cambie la respuesta en el editor. No proceden de una respues
 **A13 · Aplicar el dictamen sobre *El caballero de Olmedo*.** El IP propone registrar los
 vv. 787–885 como romance en *e-o* de 99 versos sin laguna y los vv. 886–887 como una secuencia
 de seguidilla fragmentaria. La observación pública debe explicar que la cita parcial se integra
-en la sintaxis y la rima del romance. Falta acordar en la reunión cómo permitirá V2 guardar
-romances impares con aviso y formas fragmentarias con aviso y justificación pública.
+en la sintaxis y la rima del romance. Queda trasladar el dictamen a la ficha real. El guardado
+con confirmación de extensión y sus ejemplos están en el código del editor y de la guía.
+Quedan pendientes la conservación de las unidades acreditadas al confirmar y la indicación
+estructurada de qué posiciones del fragmento se conservan.
 El IP confirma el criterio de clasificar como espinela el tramo que reúna sus condiciones.
 Falta trasladar ese criterio a los vv. 2364–2373 en el plan, que aún los trata como copla real.
 
@@ -235,6 +239,15 @@ las cinco silvas y el tramo de espinelas de los vv. 1268–1302, en la numeraci�
 El romance de los vv. 1840–2004 queda pendiente de revisión editorial con la numeración vigente.
 El romance de los vv. 929–1183 conserva sus 255 versos y su arranque rimado. Queda sin anotación
 métrica V2 hasta que el catálogo admita ese arranque.
+
+**A15 · Corregir el cierre del romance de *El burlador de Sevilla*, vv. 343–381.** Tras desplegar
+el guardado con confirmación de extensión, sustituir las marcas estructurales de 379–381 y
+382 por una confirmación de extensión para 343–381. Mantener los 39 versos y la asonancia
+en *o-o*. Registrar la desviación de rima en 379–381, donde el cierre realiza `a-a`, y añadir
+una observación pública sobre la restitución editorial desde *Tan largo me lo fiáis* y la
+hipótesis de un verso suelto entre 378 y 379. Cátedra, 2022, p. 205, nota a 379–381.
+El esquema observado por tramo ya se puede guardar y dibujar en local. Pendientes el despliegue
+y la corrección de la ficha real.
 
 ---
 

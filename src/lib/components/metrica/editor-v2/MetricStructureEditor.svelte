@@ -4,6 +4,7 @@
 	import SegmentedChoice from '$lib/components/ui/segmented-choice.svelte';
 	import type { MetricCatalogDomainRow } from '$lib/metrica/catalogo';
 	import type { FilaDeRima, Rejilla } from '$lib/metrica/rejilla';
+	import type { resolverRimaObservada, TramoDeRimaObservada } from '$lib/metrica/rima-observada';
 	import { normalizeRhymeSymbol, normalizarRimaEscrita, repartirNotacion } from './rhyme-notation';
 	import { leerEsquemaEscrito, separarRegimen } from '$lib/metrica/esquema-rima-escrito';
 	import { disposicionesDeOpciones, medidasDeLosQuebrados } from './disposiciones-quebrados';
@@ -83,6 +84,7 @@
 		varieties?: { variedadId: string; notacion: string | null; medidas: (number | null)[] }[];
 		/** La norma dibujada verso a verso, para anotar también lo que no se pregunta. */
 		rejilla?: Rejilla | null;
+		rimaObservada?: ReturnType<typeof resolverRimaObservada>;
 		units: MetricUnitDraft[];
 		choices: MetricChoiceDraft[];
 		unitPlan: MetricUnitPlan | null;
@@ -1532,13 +1534,18 @@
 			}
 		}
 
-		if (letras.size === 0 && medidas.size === 0 && base === null) return null;
+		const rimaObservada = props.rimaObservada;
+		const hayRimaObservada = rimaObservada?.tramos.some(
+			(tramo: Pick<TramoDeRimaObservada, 'v_ini' | 'v_fin'>) => tramo.v_ini <= unit.v_fin && tramo.v_fin >= unit.v_ini
+		);
+		if (!hayRimaObservada && letras.size === 0 && medidas.size === 0 && base === null) return null;
 
 		const piezas: string[] = [];
 		for (let posicion = 1; posicion <= versos; posicion += 1) {
 			if (cortes.has(posicion) && piezas.length > 0) piezas.push('|');
 			const silabas = pendientes.has(posicion) ? null : (medidas.get(posicion) ?? base);
-			const letra = letras.get(posicion) ?? '';
+			const observada = hayRimaObservada ? rimaObservada?.posicion(unit.v_ini + posicion - 1) : null;
+			const letra = (observada?.desviacion ? observada.signo : letras.get(posicion)) ?? '';
 			const simbolo =
 				letra && letra !== '-' && silabas !== null && silabas !== undefined
 					? normalizeRhymeSymbol(letra, silabas)

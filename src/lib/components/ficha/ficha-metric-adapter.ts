@@ -6,10 +6,21 @@ import type {
 	MetricSchemeEntry
 } from '$lib/components/metrica/metric-display.types';
 import type { SecuenciaAnalizable } from '$lib/metrica/analisis-ficha';
+import { separarRegimen } from '$lib/metrica/esquema-rima-escrito';
+import { resolverRimaObservada, resumirRimaObservada } from '$lib/metrica/rima-observada';
 import {
 	buildSequenceRhymeSchemeOccurrences,
 	formatMetricCount
 } from '$lib/components/metrica/metric-distribution';
+
+export function patronDeRimaDeFicha(secuencia: PublicFichaSecuencia): string | null {
+	const esquemas = (secuencia.esquemas_rima ?? []).filter(
+		(s) => !s.realizacion_id && !s.seccion_id && s.notacion
+	);
+	return esquemas.length === 1
+		? separarRegimen(esquemas[0].notacion!).notacion
+		: secuencia.patron_rima_base ?? null;
+}
 
 /**
  * De la secuencia de la ficha a lo que el análisis necesita.
@@ -18,6 +29,10 @@ import {
  * de autor, que tendrá su propio adaptador y no la ficha entera.
  */
 export function secuenciaToAnalizable(secuencia: PublicFichaSecuencia): SecuenciaAnalizable {
+	const desviaciones = secuencia.desviaciones ?? [];
+	const rima = resolverRimaObservada(
+		secuencia.v_ini, secuencia.v_fin, patronDeRimaDeFicha(secuencia), desviaciones
+	);
 	return {
 		secuencia_id: secuencia.secuencia_id,
 		v_ini: secuencia.v_ini,
@@ -43,10 +58,11 @@ export function secuenciaToAnalizable(secuencia: PublicFichaSecuencia): Secuenci
 			v_ini: c.v_ini,
 			v_fin: c.v_fin
 		})),
-		desviaciones: (secuencia.desviaciones ?? []).map((d) => ({
+		desviaciones: desviaciones.map((d) => ({
 			dimension: d.dimension,
 			relacion_norma: d.relacion_norma
 		})),
+		rimaObservada: resumirRimaObservada(rima, secuencia.v_fin),
 		versos_partidos: secuencia.versos_partidos,
 		inaugura_espacio: secuencia.inaugura_espacio
 	};

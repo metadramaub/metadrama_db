@@ -55,8 +55,22 @@ incumple la arquitectura o la elección realizada: medida distinta, ruptura de r
 adición estructural, repetición anómala o rasgo observado no previsto. **La ausencia de desviaciones
 significa conformidad con la norma seleccionada**, no que nadie haya mirado.
 
+La desviación de rima permite escribir cómo suenan las posiciones de su rango, con la misma letra
+para cada clase de rima y un guion por verso suelto. Los tramos con notación observada no se solapan.
+La rejilla y el análisis aplican esa notación a los versos afectados.
+
 **La laguna de una fuente no autoriza un rango incompatible.** El cómputo incorpora la posición del
 verso ausente y la laguna se localiza en el registro correspondiente.
+
+**La extensión excepcional de una secuencia se confirma al guardar.** El aviso es común a
+las formas del catálogo y toma la longitud esperada de la arquitectura. La confirmación se
+aplica a toda la secuencia y conserva su forma, sus extremos y sus respuestas de secuencia.
+Si hay anotaciones de unidades, el aviso indica que se retirarán al guardar el conjunto sin
+reparto. Cuando se puede localizar el tramo excepcional dentro de una tirada, se acota en
+**Registrar una desviación**, en **Estructura → Extensión fuera de la norma**. Cada tramo restante
+debe cumplir la regla aplicable. Una tirada de 25 versos con una quintilla suelta en 11–15 puede
+conservar dos coplas reales, en 1–10 y 16–25. El comentario interpretativo se consigna en la
+observación pública.
 
 **La adición estructural sí se descuenta al comprobar la norma.** Una desviación localizada
 `estructura / sobra` identifica posiciones añadidas: siguen contando en la extensión real del
@@ -85,6 +99,10 @@ reconoce ninguna norma. El auditor lo comprueba en D19, y comprueba en D10 lo co
 declaren norma por descuido.
 
 ## Qué se comprueba, y con qué
+
+Cada cambio visible se revisa en el navegador con una captura del recorrido afectado. Al leer
+la captura, comprueba que se entiende qué elegir y qué se guardará, también en un ancho estrecho.
+En la guía del editor, añade capturas cuando ayuden a seguir un caso poco frecuente.
 
 | Pregunta | Comando |
 | --- | --- |

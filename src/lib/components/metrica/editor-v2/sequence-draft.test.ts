@@ -24,8 +24,23 @@ describe('vocabulario de las desviaciones', () => {
 	});
 
 	it('el metro solo puede quedarse corto o pasarse', () => {
-		const metro = metricDeviationRelations('metro').map((option) => option.value);
-		expect(metro).toEqual(['menor_que_norma', 'mayor_que_norma', 'otra']);
+		const metro = metricDeviationRelations('metro');
+		expect(metro.map((option) => option.value)).toEqual(['menor_que_norma', 'mayor_que_norma', 'otra']);
+		expect(metro.slice(0, 2).map((option) => option.label)).toEqual([
+			'Menos sílabas de las esperadas',
+			'Más sílabas de las esperadas'
+		]);
+	});
+
+	it('mantiene visible una relación estructural anterior solo al editar la anotación que la usa', () => {
+		const relaciones = metricDeviationRelations('estructura').map((option) => option.value);
+		expect(relaciones).not.toContain('menor_que_norma');
+		expect(relaciones).not.toContain('mayor_que_norma');
+		expect(metricDeviationRelations('estructura', 'menor_que_norma')[0]).toEqual({
+			value: 'menor_que_norma',
+			label: 'Menor extensión (anotación anterior)'
+		});
+		expect(defaultRelationFor('estructura', 'menor_que_norma')).toBe('');
 	});
 
 	/**

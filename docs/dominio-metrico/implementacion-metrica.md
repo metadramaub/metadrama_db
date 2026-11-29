@@ -546,9 +546,11 @@ La condición se comprueba en la misma unidad, también cuando la respuesta de r
 una disposición que sencillamente es otra. Por eso la salida abierta se ofrece en todas las
 preguntas de rima y no solo donde el repertorio esté abierto: lo escrito es la misma notación en
 los dos casos, y **si se aparta de la norma se sabe comparándolo con el repertorio**, que ya está en
-el catálogo. Registrar eso como desviación sería, además, imposible sin perder el dato: lo observado
-se nombra con una clave ajena a `esquemas_rima`, así que una notación que no esté catalogada solo
-cabría en prosa.
+el catálogo. Para corregir la rima en versos concretos respecto al patrón aplicado, la desviación de
+rima admite `anotacion_desviaciones.notacion_rima_observada`. Guarda una letra o un guion por verso
+del rango, con las clases de la secuencia o unidad. El editor y la ficha superponen esas posiciones
+sobre el esquema que se conoce. Los análisis de rima observada usan esa misma lectura y cuentan
+pares consecutivos que incluyen algún verso anotado y cierres observados que riman o quedan sueltos.
 
 ### La norma declarada por el pasaje
 
@@ -584,6 +586,13 @@ la cobertura incluye las adiciones entre unidades sin crear unidades ficticias. 
 (`falta`) conserva su posición dentro del rango y no se vuelve a sumar ni a descontar. Son
 reglas del comprobador de la aplicación, sin cambio de esquema SQL. Ejemplos y límites en los
 [contratos del registrador](./contratos-del-registrador.md).
+
+El editor registra una extensión atestiguada excepcional en `anotacion_desviaciones`,
+con dimensión `estructura`, relación `extension_excepcional` y los extremos inclusivos
+del tramo. La forma y la arquitectura pertenecen a la secuencia. La marca cuenta todos los
+versos en el rango editorial. Al confirmar el guardado, el editor añade la marca para toda la
+secuencia. Desde Desviaciones se puede localizar un tramo dentro de la secuencia y precisar
+la sección observada del catálogo.
 
 ### Cómo se registra una secuencia
 

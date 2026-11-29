@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { MetricCatalogForEditor } from '$lib/metrica/catalogo';
 import { normalizeStructuredUnits } from './sequence-draft';
 import { metricStructureCoverage } from './structure-coverage';
-import { normativeMetricLength } from '$lib/metrica/metric-length';
+import { metricLengthError, normativeMetricLength } from '$lib/metrica/metric-length';
+import type { MetricLengthRule } from '$lib/metrica/catalogo';
 
 const catalog = {
 	forms: [{ forma_id: 'redondilla', nivel_estructural: 'estrofa' }],
@@ -21,6 +22,36 @@ const addition = (start: number, end = start) => ({
 	v_fin: end,
 	dimension: 'estructura',
 	relacion_norma: 'sobra'
+});
+
+describe('extensión excepcional de un tramo atestiguado', () => {
+	const exception = (start: number, end: number) => ({
+		...addition(start, end), relacion_norma: 'extension_excepcional'
+	});
+	const rule = (size: number) => ({
+		minimo_versos: size, modulo_versos: size, residuo_versos: 0,
+		explicacion: `unidades completas de ${size} versos`
+	} as MetricLengthRule);
+
+	it.each([[787, 885, 2], [886, 887, 4], [1, 13, 14]])(
+		'conserva el rango %i–%i aunque la regla tenga módulo %i', (start, end, size) => {
+			const deviations = [exception(start, end)];
+			expect(metricLengthError(rule(size), start, end)).not.toBeNull();
+			expect(metricLengthError(rule(size), start, end, '', '', false, deviations)).toBeNull();
+			expect(normativeMetricLength(start, end, deviations)).toBe(end - start + 1);
+			expect(normalizeStructuredUnits(catalog, [], [], 'octosilaba', start, end, deviations)).toEqual([]);
+		});
+
+	it('mantiene las dos coplas a los lados de una quintilla, también al reabrir', () => {
+		const coplas = structuredClone(catalog);
+		Object.assign(coplas.configurations[0], { unidad_versos_min: 10, unidad_versos_max: 10 });
+		const deviations = [exception(11, 15)];
+		const units = normalizeStructuredUnits(coplas, [], [], 'octosilaba', 1, 25, deviations);
+		expect(units.map(({ v_ini, v_fin }) => [v_ini, v_fin])).toEqual([[1, 10], [16, 25]]);
+		expect(metricStructureCoverage(1, 25, units, deviations)).toMatchObject({ state: 'complete', coveredVerses: 25 });
+		expect(normalizeStructuredUnits(coplas, units, [], 'octosilaba', 1, 25, deviations)).toEqual(units);
+		expect(metricLengthError(rule(10), 1, 25, '', '', false, [exception(9, 13)])).not.toBeNull();
+	});
 });
 
 describe('reparto de unidades con adiciones estructurales', () => {

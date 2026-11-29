@@ -62,8 +62,8 @@ Las relaciones son las que la base admite: `metro` acepta `menor_que_norma`, `ma
 - **Una laguna se registra contando sus versos.** La quintilla a la que le faltan dos sigue
   ocupando cinco números. Si un rango solo cuadra sumando la laguna, no se contó: la respuesta
   «laguna sin contar» renumera la obra desde ahí, en las tablas legadas y antes de anotar.
-- **Un romance impar es un verso perdido.** No se admite otra explicación: el editor lo localiza y
-  dice si es laguna o rango.
+- **Un romance impar requiere comprobar el rango y el testimonio.** Si el pasaje está completo,
+  se conserva la longitud atestiguada. Si hay indicios de pérdida, se localiza la laguna.
 - **Lo derivado se confirma, lo anotado no se pregunta.** Una respuesta que sale del término
   —la asonancia de `romance_a-o`, el ABABABCC de `octava_real_regular`— se enseña rellena para que
   el editor diga si alguna estrofa no era así.

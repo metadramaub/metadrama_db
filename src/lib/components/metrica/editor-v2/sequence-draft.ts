@@ -8,7 +8,7 @@ import type {
 import { seRespondeDentroDeLaUnidad } from '$lib/metrica/alcance';
 import {
 	metricAdditionCoordinates,
-	structuralAdditionRanges,
+	rangesOutsideCompleteUnits,
 	type MetricDeviationRange
 } from '$lib/metrica/structural-additions';
 import {
@@ -31,6 +31,7 @@ import {
 export type MetricDeviationDimension = 'metro' | 'rima' | 'estructura' | 'repeticion' | 'rasgo';
 
 export type MetricDeviationRelation =
+	| 'extension_excepcional'
 	| 'falta'
 	| 'sobra'
 	| 'menor_que_norma'
@@ -38,9 +39,9 @@ export type MetricDeviationRelation =
 	| 'otra';
 
 export const METRIC_DEVIATION_DIMENSIONS: { value: MetricDeviationDimension; label: string }[] = [
-	{ value: 'metro', label: 'Metro' },
+	{ value: 'metro', label: 'Medida del verso (sílabas)' },
 	{ value: 'rima', label: 'Rima' },
-	{ value: 'estructura', label: 'Estructura' },
+	{ value: 'estructura', label: 'Estructura y número de versos' },
 	{ value: 'repeticion', label: 'Repetición' },
 	{ value: 'rasgo', label: 'Rasgo' }
 ];
@@ -51,17 +52,17 @@ export const METRIC_DEVIATION_DIMENSIONS: { value: MetricDeviationDimension; lab
  * cualquier otra cosa, la que se explica escribiendo. Ahora lo dicen.
  */
 const DEVIATION_RELATION_LABELS: Record<MetricDeviationRelation, string> = {
+	extension_excepcional: 'Extensión fuera de la norma',
 	falta: 'Falta',
 	sobra: 'Sobra',
-	menor_que_norma: 'Mide menos que la norma',
-	mayor_que_norma: 'Mide más que la norma',
+	menor_que_norma: 'Menos sílabas de las esperadas',
+	mayor_que_norma: 'Más sílabas de las esperadas',
 	otra: 'Otra cosa, se explica abajo'
 };
 
 /**
- * Qué relaciones con la norma tienen sentido en cada dimensión, en el mismo orden que la
- * restricción de la base. Ofrecerlas todas obliga al editor a descartar a mano opciones que no
- * significan nada ahí.
+ * Relaciones que se ofrecen al registrar una desviación. La base también conserva los valores
+ * antiguos de estructura para poder reabrir las anotaciones que los usaron.
  *
  * La relación lleva siempre el hecho; el valor observado es precisión añadida, no una vía
  * alternativa. Por eso `metro` no ofrece «otra cosa» como manera de decir qué mide: una medida solo
@@ -79,20 +80,30 @@ const DEVIATION_RELATIONS_BY_DIMENSION: Record<
 > = {
 	metro: ['menor_que_norma', 'mayor_que_norma', 'otra'],
 	rima: ['otra'],
-	estructura: ['falta', 'sobra', 'menor_que_norma', 'mayor_que_norma', 'otra'],
+	estructura: ['falta', 'sobra', 'extension_excepcional', 'otra'],
 	repeticion: ['falta', 'sobra', 'otra'],
 	rasgo: ['falta', 'sobra', 'otra']
 };
 
 /** Sin dimensión no hay relaciones que ofrecer: primero se dice de qué habla la desviación. */
 export function metricDeviationRelations(
-	dimension: MetricDeviationDimension | ''
+	dimension: MetricDeviationDimension | '',
+	current?: MetricDeviationRelation | ''
 ): { value: MetricDeviationRelation; label: string }[] {
 	if (!dimension) return [];
-	return DEVIATION_RELATIONS_BY_DIMENSION[dimension].map((value) => ({
+	const options = DEVIATION_RELATIONS_BY_DIMENSION[dimension].map((value) => ({
 		value,
 		label: DEVIATION_RELATION_LABELS[value]
 	}));
+	if (dimension === 'estructura' && (current === 'menor_que_norma' || current === 'mayor_que_norma')) {
+		options.unshift({
+			value: current,
+			label: current === 'menor_que_norma'
+				? 'Menor extensión (anotación anterior)'
+				: 'Mayor extensión (anotación anterior)'
+		});
+	}
+	return options;
 }
 
 /**
@@ -123,6 +134,7 @@ export type MetricDeviationDraft = {
 	relacion_norma: MetricDeviationRelation | '';
 	metro_observado_id: string | null;
 	esquema_rima_observado_id: string | null;
+	notacion_rima_observada?: string | null;
 	seccion_observada_id: string | null;
 	repeticion_observada_id: string | null;
 	valor_rasgo_observado_id: string | null;
@@ -161,6 +173,8 @@ export type MetricSequenceEditorState = {
 	total: number;
 	/** Por qué no se puede guardar; nulo cuando está listo. Se dice al intentar guardar. */
 	error: string | null;
+	/** La extensión de toda la secuencia requiere confirmación antes del guardado. */
+	avisoDeLongitud: string | null;
 	/**
 	 * Y de esos motivos, **solo el del rango**: que el número de versos no cabe en la forma, o que
 	 * la estructura no cubre lo declarado.
@@ -312,11 +326,13 @@ export function normalizeStructuredUnits(
 	sequenceEnd: number,
 	deviations: readonly MetricDeviationRange[] = []
 ): MetricUnitDraft[] {
-	const additions = structuralAdditionRanges(sequenceStart, sequenceEnd, deviations);
+	const additions = rangesOutsideCompleteUnits(sequenceStart, sequenceEnd, deviations);
 	if (additions.length === 0) {
 		return normalizeUnits(catalog, units, choices, configurationId, sequenceStart, sequenceEnd);
 	}
 	const coordinates = metricAdditionCoordinates(additions);
+	if (coordinates.toNorm(sequenceEnd) < sequenceStart &&
+		deviations.some((d) => d.relacion_norma === 'extension_excepcional')) return [];
 	const { sections } = catalogParts(catalog, configurationId);
 	const plan = unitPlanFor(catalog, configurationId, sections, units);
 	if (!plan) return units;
@@ -522,6 +538,7 @@ export function draftFromRows(
 			relacion_norma: deviation.relacion_norma as MetricDeviationRelation,
 			metro_observado_id: id(deviation.metro_observado_id),
 			esquema_rima_observado_id: id(deviation.esquema_rima_observado_id),
+			notacion_rima_observada: deviation.notacion_rima_observada ? String(deviation.notacion_rima_observada) : null,
 			seccion_observada_id: id(deviation.seccion_observada_id),
 			repeticion_observada_id: id(deviation.repeticion_observada_id),
 			valor_rasgo_observado_id: id(deviation.valor_rasgo_observado_id),

@@ -5,6 +5,8 @@ import { requireEditorProfile } from '$lib/server/auth';
 import { validationErrorResponse } from '$lib/server/http';
 import type { MetricLengthRule } from '$lib/metrica/catalogo';
 import { metricLengthError } from '$lib/metrica/metric-length';
+import { exceptionalLengthRanges } from '$lib/metrica/structural-additions';
+import { errorDeRimaObservada, limpiarRimaObservada } from '$lib/metrica/rima-observada';
 
 type UntypedSupabaseClient = {
 	from: (table: string) => any;
@@ -78,6 +80,7 @@ const deviationSchema = z.object({
 	v_fin: z.number().int().positive(),
 	dimension: z.enum(['metro', 'rima', 'estructura', 'repeticion', 'rasgo']),
 	relacion_norma: z.enum([
+		'extension_excepcional',
 		'diferente',
 		'falta',
 		'sobra',
@@ -87,6 +90,8 @@ const deviationSchema = z.object({
 	]),
 	metro_observado_id: nullableUuid,
 	esquema_rima_observado_id: nullableUuid,
+	notacion_rima_observada: z.string().nullable().optional()
+		.transform((value) => value == null ? value : limpiarRimaObservada(value) || null),
 	seccion_observada_id: nullableUuid,
 	repeticion_observada_id: nullableUuid,
 	valor_rasgo_observado_id: nullableUuid,
@@ -176,6 +181,10 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 		}
 		rangeStart = Number(realSequence.v_ini);
 		rangeEnd = Number(realSequence.v_fin);
+		if (input.desviaciones.some((d) => d.relacion_norma === 'extension_excepcional' || d.notacion_rima_observada) &&
+			(input.v_ini !== rangeStart || input.v_fin !== rangeEnd)) {
+			return json({ error: 'validation_error', message: 'El rango cambió. Revisa las desviaciones antes de guardar.' }, { status: 422 });
+		}
 		if (input.final_acentual_predominante && (input.v_ini !== rangeStart || input.v_fin !== rangeEnd)) {
 			return json(
 				{ error: 'validation_error', message: 'El rango cambió. Vuelve a abrir la secuencia antes de marcar el final predominante.' },
@@ -239,7 +248,11 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 			return json({ error: 'validation_error', message: lengthError }, { status: 422 });
 		}
 	}
+	const exceptions = exceptionalLengthRanges(rangeStart, rangeEnd, input.desviaciones);
 	for (const unit of input.unidades) {
+		if (exceptions.some((range) => range.v_ini <= unit.v_fin && range.v_fin >= unit.v_ini)) {
+			return json({ error: 'validation_error', message: 'Una unidad completa se superpone al tramo excepcional.' }, { status: 422 });
+		}
 		if (unit.v_fin < unit.v_ini || unit.v_ini < rangeStart || unit.v_fin > rangeEnd) {
 			return json(
 				{
@@ -251,6 +264,9 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 		}
 	}
 	for (const deviation of input.desviaciones) {
+		if (deviation.notacion_rima_observada && deviation.esquema_rima_observado_id) {
+			return json({ error: 'validation_error', message: 'La desviación admite un solo esquema de rima observado.' }, { status: 422 });
+		}
 		if (
 			deviation.v_fin < deviation.v_ini ||
 			deviation.v_ini < rangeStart ||
@@ -265,6 +281,8 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 			);
 		}
 	}
+	const rhymeError = errorDeRimaObservada(input.desviaciones);
+	if (rhymeError) return json({ error: 'validation_error', message: rhymeError }, { status: 422 });
 
 	const { data, error } = await db.rpc('guardar_anotacion_metrica', {
 		p_datos: { ...input, anotacion_id: anotacionId, v_ini: rangeStart, v_fin: rangeEnd }

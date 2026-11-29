@@ -1,5 +1,5 @@
 import type { MetricLengthRule } from '$lib/metrica/catalogo';
-import { structuralAdditionCount, type MetricDeviationRange } from './structural-additions';
+import { exceptionalLengthRanges, structuralAdditionCount, type MetricDeviationRange } from './structural-additions';
 
 export function normativeMetricLength(
 	start: number,
@@ -132,8 +132,19 @@ export function metricLengthError(
 	conArquitecturasPropias = false,
 	deviations: readonly MetricDeviationRange[] = []
 ): string | null {
-	if (!rule || isMetricLengthCompatible(rule, start, end, conArquitecturasPropias, deviations))
-		return null;
+	if (!rule || conArquitecturasPropias) return null;
+	const exceptions = exceptionalLengthRanges(start, end, deviations);
+	if (exceptions.length) {
+		let from = start;
+		for (const range of exceptions) {
+			if (from < range.v_ini && !isMetricLengthCompatible(rule, from, range.v_ini - 1, false, deviations))
+				return `Revisa el tramo ${from}–${range.v_ini - 1}, anterior a la extensión excepcional: ${rule.explicacion}.`;
+			from = range.v_fin + 1;
+		}
+		if (from > end || isMetricLengthCompatible(rule, from, end, false, deviations)) return null;
+		return `Revisa el tramo ${from}–${end}, posterior a la extensión excepcional: ${rule.explicacion}.`;
+	}
+	if (isMetricLengthCompatible(rule, start, end, false, deviations)) return null;
 	const length = inclusiveMetricLength(start, end);
 	const additions = structuralAdditionCount(start, end, deviations);
 	const adjustment =
@@ -141,6 +152,6 @@ export function metricLengthError(
 			? ` Descontando ${additions} ${additions === 1 ? 'verso declarado como adición estructural, quedan' : 'versos declarados como adiciones estructurales, quedan'} ${length - additions} para comprobar la norma.`
 			: '';
 	const selectedName = [formName, configurationName].filter(Boolean).join(' — ');
-	const subject = selectedName ? `«${selectedName}» exige` : 'La configuración exige';
-	return `La secuencia contiene ${length} ${length === 1 ? 'verso' : 'versos'}.${adjustment} ${subject} ${rule.explicacion}. Revisa el rango y las desviaciones declaradas. Si la fuente presenta una laguna, incluye su posición en el rango y regístrala como desviación, sin reconstruir el texto.`;
+	const subject = selectedName ? `«${selectedName}» espera` : 'La configuración espera';
+	return `La secuencia contiene ${length} ${length === 1 ? 'verso' : 'versos'}.${adjustment} ${subject} ${rule.explicacion}.`;
 }

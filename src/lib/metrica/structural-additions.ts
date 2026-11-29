@@ -14,11 +14,30 @@ export function structuralAdditionRanges(
 	end: number,
 	deviations: readonly MetricDeviationRange[] = []
 ): MetricVerseRange[] {
+	return structuralRanges(start, end, deviations, ['sobra']);
+}
+
+/** Versos de la edición que no forman parte del reparto en unidades completas. */
+export function rangesOutsideCompleteUnits(
+	start: number, end: number, deviations: readonly MetricDeviationRange[]
+): MetricVerseRange[] {
+	return structuralRanges(start, end, deviations, ['sobra', 'extension_excepcional']);
+}
+
+export function exceptionalLengthRanges(
+	start: number, end: number, deviations: readonly MetricDeviationRange[]
+): MetricVerseRange[] {
+	return structuralRanges(start, end, deviations, ['extension_excepcional']);
+}
+
+function structuralRanges(
+	start: number, end: number, deviations: readonly MetricDeviationRange[], relations: string[]
+): MetricVerseRange[] {
 	const ranges = deviations
 		.filter(
 			(d) =>
 				d.dimension === 'estructura' &&
-				d.relacion_norma === 'sobra' &&
+				relations.includes(d.relacion_norma) &&
 				Number.isInteger(d.v_ini) &&
 				Number.isInteger(d.v_fin) &&
 				d.v_ini >= start &&

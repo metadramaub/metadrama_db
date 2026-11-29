@@ -4,6 +4,8 @@
 	// Lectura editorial de una secuencia: identidad, construcción, observación y contexto.
 	import { ArrowLeft, ArrowRight, ChevronDown, X } from 'lucide-svelte';
 	import { portal } from '$lib/actions/portal';
+	import ObservedRhymeGrid from '$lib/components/metrica/ObservedRhymeGrid.svelte';
+	import { patronDeRimaDeFicha } from './ficha-metric-adapter';
 	import type {
 		PublicFichaCaracterizacionRango,
 		PublicFichaComentarioPublico,
@@ -394,10 +396,21 @@
 												<p class="text-xs uppercase tracking-[0.05em] text-[color:var(--muted-foreground)]">
 													Desviación — {humanize(deviation.dimension)}
 												</p>
-												<p class="font-semibold">{humanize(deviation.relacion_norma)}</p>
+												<p class="font-semibold">{deviation.notacion_rima_observada ? 'Esquema observado' : humanize(deviation.relacion_norma)}</p>
 											</div>
 											<span class="text-xs text-[color:var(--muted-foreground)]">vv. {deviation.v_ini}–{deviation.v_fin}</span>
 										</div>
+										{#if props.secuencia && deviation.notacion_rima_observada}
+											<div class="mt-2">
+												<ObservedRhymeGrid
+													inicio={props.secuencia.v_ini}
+													fin={props.secuencia.v_fin}
+													patronBase={patronDeRimaDeFicha(props.secuencia)}
+													desviaciones={deviations}
+													tramo={deviation}
+												/>
+											</div>
+										{/if}
 										{#if deviation.observaciones?.trim()}
 											<p class="mt-1.5 text-[color:var(--muted-foreground)]">{deviation.observaciones}</p>
 										{/if}

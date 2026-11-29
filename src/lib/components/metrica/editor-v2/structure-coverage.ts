@@ -1,6 +1,6 @@
 import type { MetricUnitDraft } from './editor-model';
 import {
-	structuralAdditionRanges,
+	rangesOutsideCompleteUnits,
 	type MetricDeviationRange
 } from '$lib/metrica/structural-additions';
 
@@ -30,7 +30,7 @@ export function metricStructureCoverage(
 	);
 	// Las adiciones entre unidades cubren posiciones del pasaje, pero no crean otra estrofa.
 	// Una adición interna ya está incluida en el rango de su unidad: no se suma otra vez.
-	for (const addition of structuralAdditionRanges(sequenceStart, sequenceEnd, deviations)) {
+	for (const addition of rangesOutsideCompleteUnits(sequenceStart, sequenceEnd, deviations)) {
 		let cursor = addition.v_ini;
 		for (const unit of [...rootUnits].sort((a, b) => a.v_ini - b.v_ini)) {
 			if (unit.v_fin < cursor || unit.v_ini > addition.v_fin) continue;

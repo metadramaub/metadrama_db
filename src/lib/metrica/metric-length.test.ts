@@ -76,11 +76,11 @@ describe('metric length validation', () => {
 		expect(isMetricLengthCompatible(sinDeclarar, 1, 9)).toBe(false);
 	});
 
-	it('explica cómo resolver una incompatibilidad sin permitir ignorarla', () => {
+	it('explica la extensión que se ha registrado y la que espera la forma', () => {
 		const message = metricLengthError(rule(4, 0, 4), 116, 124, 'Simple', 'Seguidilla');
-		expect(message).toContain('«Seguidilla — Simple» exige');
+		expect(message).toContain('«Seguidilla — Simple» espera');
 		expect(message).toContain('9 versos');
-		expect(message).toContain('fuente presenta una laguna');
+		expect(message).toContain('unidades de 4 versos');
 	});
 });
 

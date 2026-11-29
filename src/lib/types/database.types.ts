@@ -144,6 +144,7 @@ export type Database = {
           dimension: string
           esquema_rima_observado_id: string | null
           metro_observado_id: string | null
+          notacion_rima_observada: string | null
           observaciones: string | null
           realizacion_id: string | null
           relacion_norma: string
@@ -161,6 +162,7 @@ export type Database = {
           dimension: string
           esquema_rima_observado_id?: string | null
           metro_observado_id?: string | null
+          notacion_rima_observada?: string | null
           observaciones?: string | null
           realizacion_id?: string | null
           relacion_norma: string
@@ -178,6 +180,7 @@ export type Database = {
           dimension?: string
           esquema_rima_observado_id?: string | null
           metro_observado_id?: string | null
+          notacion_rima_observada?: string | null
           observaciones?: string | null
           realizacion_id?: string | null
           relacion_norma?: string

@@ -17,7 +17,12 @@ const deviation = {
 	observaciones: null
 };
 
-async function save(desviaciones: (typeof deviation)[], realSequence = false, end = 2754) {
+async function save(
+	desviaciones: (typeof deviation & { notacion_rima_observada?: string })[],
+	realSequence = false,
+	end = 2754,
+	start = 2622
+) {
 	const rpc = vi.fn().mockResolvedValue({ data: uuid(5), error: null });
 	const input = {
 		action: 'save_sequence',
@@ -25,7 +30,7 @@ async function save(desviaciones: (typeof deviation)[], realSequence = false, en
 		escenario_id: realSequence ? null : uuid(1),
 		secuencia_id: realSequence ? uuid(2) : null,
 		orden: 1,
-		v_ini: 2622,
+		v_ini: start,
 		v_fin: realSequence ? 2753 : end,
 		forma_id: uuid(3),
 		arquitectura_id: uuid(4),
@@ -69,6 +74,32 @@ async function save(desviaciones: (typeof deviation)[], realSequence = false, en
 }
 
 describe('guardado con adiciones estructurales', () => {
+	it('guarda el esquema observado normalizado y mantiene las posiciones del romance', async () => {
+		const rima = { ...deviation, dimension: 'rima', relacion_norma: 'otra', v_ini: 379, v_fin: 381,
+			notacion_rima_observada: 'a – a' };
+		const extension = { ...deviation, relacion_norma: 'extension_excepcional', v_ini: 343, v_fin: 381 };
+		const { response, rpc } = await save([extension, rima], false, 381, 343);
+		expect(response.status).toBe(200);
+		expect(rpc.mock.calls[0][1].p_datos).toMatchObject({
+			v_ini: 343, v_fin: 381, desviaciones: [extension, { ...rima, notacion_rima_observada: 'a-a' }]
+		});
+		const mal = await save([extension, { ...rima, notacion_rima_observada: 'aa' }], false, 381, 343);
+		expect(mal.response.status).toBe(422);
+		expect(mal.rpc).not.toHaveBeenCalled();
+	});
+	it('conserva la confirmación del tramo excepcional y los dos extremos de la edición', async () => {
+		const fragmento = { ...deviation, v_ini: 2622, v_fin: 2623, relacion_norma: 'extension_excepcional' };
+		const { response, rpc } = await save([fragmento], false, 2623);
+		expect(response.status).toBe(200);
+		expect(rpc.mock.calls[0][1].p_datos).toMatchObject({ v_ini: 2622, v_fin: 2623, desviaciones: [fragmento] });
+		expect((await save([{ ...fragmento, dimension: 'rima' }], false, 2623)).response.status).toBe(422);
+	});
+	it('pide revisar la confirmación si la secuencia real cambió de rango', async () => {
+		const { response, rpc } = await save([{ ...deviation, relacion_norma: 'extension_excepcional' }], true);
+		expect(response.status).toBe(422);
+		expect((await response.json()).message).toContain('El rango cambió');
+		expect(rpc).not.toHaveBeenCalled();
+	});
 	it('acepta una laguna incluida entre las 132 posiciones de la norma', async () => {
 		const missing = { ...deviation, relacion_norma: 'falta' };
 		const { response, rpc } = await save([missing], false, 2753);

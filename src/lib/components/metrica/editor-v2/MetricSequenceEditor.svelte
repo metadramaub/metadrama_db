@@ -3,12 +3,15 @@
 	import { untrack } from 'svelte';
 	import {
 		structuralAdditionCount,
-		structuralAdditionRanges
+		rangesOutsideCompleteUnits,
+		exceptionalLengthRanges
 	} from '$lib/metrica/structural-additions';
 	import { errorDeCoherenciaDeRasgos } from './coherencia-rasgos';
 	import { disposicionesDeQuebrados, disposicionCompatible } from './disposiciones-quebrados';
 	import { preguntaAplica, tiposDeRimaAfirmados } from './regimen-respondido';
-	import { leerEsquemaEscrito } from '$lib/metrica/esquema-rima-escrito';
+	import { leerEsquemaEscrito, separarRegimen } from '$lib/metrica/esquema-rima-escrito';
+	import { errorDeRimaObservada, resolverRimaObservada } from '$lib/metrica/rima-observada';
+	import ObservedRhymeGrid from '$lib/components/metrica/ObservedRhymeGrid.svelte';
 	import FieldHelpTooltip from '$lib/components/ui/field-help-tooltip.svelte';
 	import CheckDropdown from '$lib/components/ui/check-dropdown.svelte';
 	import SegmentedChoice from '$lib/components/ui/segmented-choice.svelte';
@@ -170,6 +173,7 @@
 		validarEsquemasEscritos: () => string | null;
 	} | null>(null);
 	let identificationForced = $state(false);
+	let rangoExplicito = untrack(() => Boolean(props.initialDraft.secuencia_id || props.initialDraft.anotacion_id));
 	let rangoEnEdicion = $state(false);
 	/** Las desviaciones son una sección secundaria: al añadir una se abre, pero puede plegarse. */
 	let desviacionesAbiertas = $state(false);
@@ -546,11 +550,29 @@
 				};
 			});
 	});
+	const exceptions = $derived(exceptionalLengthRanges(draft.v_ini, draft.v_fin, draft.desviaciones));
+	const wholeRangeExceptional = $derived(exceptions.length === 1 &&
+		exceptions[0].v_ini === draft.v_ini && exceptions[0].v_fin === draft.v_fin);
+	const lengthError = $derived(draft.v_fin >= draft.v_ini ? metricLengthError(
+		selectedLengthRule,
+		draft.v_ini,
+		draft.v_fin,
+		selectedConfiguration?.nombre,
+		selectedForm?.nombre,
+		hayUnidadConArquitecturaPropia(draft.unidades),
+		draft.desviaciones
+	) : null);
+	const avisoDeLongitud = $derived(lengthError && !exceptions.length && !isEditorialOutput
+		? lengthError + (draft.unidades.length
+			? ' Si confirmas, la secuencia se guardará sin el reparto en unidades y sin las anotaciones de esas unidades.'
+			: '')
+		: null);
 	const unitPlanForDraft = $derived(
 		metricUnitPlan(selectedConfiguration, sectionsForDraft, selectedForm?.nivel_estructural, draft.unidades)
 	);
 	const hasDerivedUnitCount = $derived(unitPlanForDraft?.countFromRange ?? false);
 	const hasStructuredEditor = $derived(
+		!wholeRangeExceptional &&
 		Boolean(unitPlanForDraft) &&
 			(unitChoiceGroups.length > 0 || sectionsForDraft.length > 0 || !hasDerivedUnitCount)
 	);
@@ -667,7 +689,7 @@
 	 * decirlo también cuando cuadra es la mitad que faltaba.
 	 */
 	const reparticionDelPasaje = $derived(
-		metricLengthCycles(
+		exceptions.length ? null : metricLengthCycles(
 			selectedLengthRule,
 			draft.v_ini,
 			draft.v_fin,
@@ -708,13 +730,14 @@
 	const addedVerseCount = $derived(
 		structuralAdditionCount(draft.v_ini, draft.v_fin, draft.desviaciones)
 	);
-	const additionKey = $derived(
-		JSON.stringify(structuralAdditionRanges(draft.v_ini, draft.v_fin, draft.desviaciones))
-	);
+	const outsideCompleteUnits = $derived(rangesOutsideCompleteUnits(draft.v_ini, draft.v_fin, draft.desviaciones));
+	const additionKey = $derived(JSON.stringify(outsideCompleteUnits));
 	let previousAdditionKey = '[]';
 	$effect(() => {
-		// Solo reaccionar a las posiciones añadidas; las unidades se escriben sin volver a observarlas.
+		// Al teclear una desviación localizada, espera a que queden tramos capaces de formar unidades.
+		if (exceptions.length && lengthError) return;
 		const key = additionKey;
+		if (key === previousAdditionKey) return;
 		untrack(() => {
 			if (key !== '[]' || previousAdditionKey !== '[]') normalizeDraftUnits();
 		});
@@ -1020,7 +1043,7 @@
 			(mayor: number, unit: MetricUnitDraft) => Math.max(mayor, unit.v_fin),
 			draft.v_ini - 1
 		);
-		if (ultimo > draft.v_fin) draft.v_fin = ultimo;
+		if (!rangoExplicito && ultimo > draft.v_fin) draft.v_fin = ultimo;
 		draft.elecciones = [];
 		draft.desviaciones = [];
 	}
@@ -1076,10 +1099,48 @@
 		desviacionesAbiertas = true;
 	}
 
+	export function confirmarLongitudDeLaSecuencia() {
+		if (!avisoDeLongitud) return;
+		draft.desviaciones = [...draft.desviaciones, {
+			...emptyDeviation(draft.v_ini, draft.v_fin),
+			v_fin: draft.v_fin,
+			dimension: 'estructura',
+			relacion_norma: 'extension_excepcional'
+		}];
+		normalizeDraftUnits();
+	}
+
 	// El valor observado de una desviación vive en `desviaciones.ts`: son funciones puras y
 	// merecen prueba. Aquí quedan solo los envoltorios que las atan al borrador vivo.
 
 	const normSyllables = $derived(medidaDeLaNorma(props.catalog.domain, draft.arquitectura_id));
+	const patronDeRimaDeSecuencia = $derived.by(() => {
+		const respuestas = draft.elecciones.filter((respuesta) =>
+			!respuesta.realizacion_id && sequenceChoiceGroups.some(
+				(grupo: MetricCatalogDomainRow) => grupo.dimension === 'rima' && !grupo.seccion_tratada_id &&
+					String(grupo.grupo_eleccion_id) === respuesta.grupo_eleccion_id
+			)
+		);
+		if (respuestas.length === 1) {
+			const respuesta = respuestas[0];
+			if (respuesta.valor_texto) return separarRegimen(respuesta.valor_texto).notacion;
+			const opcion = choiceOptionsForDraft.find(
+				(fila: MetricCatalogDomainRow) => fila.opcion_eleccion_id === respuesta.opcion_eleccion_id
+			);
+			const esquema = props.catalog.domain.rhymePatterns.find(
+				(fila: MetricCatalogDomainRow) => fila.esquema_rima_id === opcion?.esquema_rima_id
+			);
+			if (esquema?.notacion) return String(esquema.notacion);
+		}
+		const patrones = props.catalog.domain.rhymePatterns.filter(
+			(fila: MetricCatalogDomainRow) => fila.arquitectura_id === draft.arquitectura_id &&
+				fila.modalidad === 'definitoria' && !fila.seccion_id && fila.notacion
+		);
+		return patrones.length === 1 ? String(patrones[0].notacion) : null;
+	});
+	const rimaObservada = $derived(resolverRimaObservada(
+		draft.v_ini, draft.v_fin, patronDeRimaDeSecuencia, draft.desviaciones
+	));
 
 	function esFinalAcentual(id: string) {
 		const value = props.catalog.domain.traitValues.find((row: MetricCatalogDomainRow) => String(row.valor_id) === id);
@@ -1130,7 +1191,7 @@
 			return;
 		}
 		draft.v_fin = draft.v_ini + previousLength - 1;
-		if (addedVerseCount > 0) {
+		if (outsideCompleteUnits.length) {
 			normalizeDraftUnits();
 			return;
 		}
@@ -1171,7 +1232,7 @@
 			return;
 		}
 		draft.v_fin = Math.max(draft.v_ini, value);
-		if (addedVerseCount > 0) {
+		if (outsideCompleteUnits.length) {
 			normalizeDraftUnits();
 			return;
 		}
@@ -1194,6 +1255,11 @@
 	function confirmarExtremo(input: HTMLInputElement, campo: 'v_ini' | 'v_fin') {
 		const value = input.valueAsNumber;
 		if (Number.isFinite(value) && value !== draft[campo]) {
+			draft.desviaciones = draft.desviaciones.filter((d) =>
+				d.relacion_norma !== 'extension_excepcional' || d.v_ini !== draft.v_ini || d.v_fin !== draft.v_fin ||
+				d.seccion_observada_id || d.observaciones
+			);
+			rangoExplicito = true;
 			if (campo === 'v_ini') updateSequenceStart(value);
 			else updateSequenceEnd(value);
 		}
@@ -1266,15 +1332,6 @@
 	function errorDeRango(): string | null {
 		if (!draft.forma_id || !draft.arquitectura_id) return null;
 		if (draft.v_fin < draft.v_ini) return 'El verso final no puede ser anterior al inicial.';
-		const lengthError = metricLengthError(
-			selectedLengthRule,
-			draft.v_ini,
-			draft.v_fin,
-			selectedConfiguration?.nombre,
-			selectedForm?.nombre,
-			hayUnidadConArquitecturaPropia(draft.unidades),
-			draft.desviaciones
-		);
 		if (lengthError) return lengthError;
 		if (hasStructuredEditor && structureCoverage.state !== 'complete') {
 			const difference = Math.abs(structureCoverage.difference);
@@ -1287,9 +1344,9 @@
 	}
 
 	function validateDraft(): string | null {
-		const pendiente = structureEditor?.validarDisposicionesPendientes();
+		const pendiente = avisoDeLongitud ? null : structureEditor?.validarDisposicionesPendientes();
 		if (pendiente) return pendiente;
-		const esquemaInvalido = structureEditor?.validarEsquemasEscritos();
+		const esquemaInvalido = avisoDeLongitud ? null : structureEditor?.validarEsquemasEscritos();
 		if (esquemaInvalido) return esquemaInvalido;
 		if (!draft.forma_id) {
 			return 'Selecciona una forma o una salida editorial.';
@@ -1306,29 +1363,24 @@
 		if (draft.v_fin < draft.v_ini) return 'El verso final no puede ser anterior al inicial.';
 		// Con una arquitectura intercalada, el pasaje no se divide en unidades iguales y la
 		// congruencia deja de valer: gobierna la cobertura del rango. Ver `metric-length.ts`.
-		const lengthError = metricLengthError(
-			selectedLengthRule,
-			draft.v_ini,
-			draft.v_fin,
-			selectedConfiguration?.nombre,
-			selectedForm?.nombre,
-			hayUnidadConArquitecturaPropia(draft.unidades),
-			draft.desviaciones
-		);
-		if (lengthError) return lengthError;
+		if (lengthError && !avisoDeLongitud) return lengthError;
+		const unidades = avisoDeLongitud ? [] : draft.unidades;
 		// El mismo recuento que pinta el recuadro de la cobertura, y dicho igual: los dos números con
 		// su nombre. Uno solo no basta —«rebasa el rango en 37 versos» no dice cuánto ocupa ni cuánto
 		// se declaró— y el editor llega aquí buscando cuál de los dos corregir.
-		if (hasStructuredEditor && structureCoverage.state !== 'complete') {
+		if (!avisoDeLongitud && hasStructuredEditor && structureCoverage.state !== 'complete') {
 			const difference = Math.abs(structureCoverage.difference);
 			const ocupa = `La estructura ocupa ${structureCoverage.coveredVerses} ${structureCoverage.coveredVerses === 1 ? 'verso' : 'versos'} y el rango declara ${structureCoverage.declaredVerses}`;
 			return structureCoverage.state === 'missing'
 				? `${ocupa}: ${difference === 1 ? 'falta 1 verso' : `faltan ${difference} versos`} por asignar.`
 				: `${ocupa}: ${difference === 1 ? 'sobra 1' : `sobran ${difference}`}.`;
 		}
-		for (const unit of draft.unidades) {
+		for (const unit of unidades) {
 			if (unit.v_fin < unit.v_ini || unit.v_ini < draft.v_ini || unit.v_fin > draft.v_fin) {
 				return `La unidad ${unit.orden} queda fuera del rango de la secuencia.`;
+			}
+			if (exceptions.some((range) => range.v_ini <= unit.v_fin && range.v_fin >= unit.v_ini)) {
+				return 'Sitúa el tramo excepcional fuera de las unidades completas.';
 			}
 			const unitLength = normativeMetricLength(unit.v_ini, unit.v_fin, draft.desviaciones);
 			// La sección puede ser de una arquitectura intercalada: los dos bloques de la aumentada
@@ -1362,7 +1414,7 @@
 		// Cada sección se cuenta dentro de la realización que la contiene: las raíces dentro
 		// de su unidad, las internas dentro de su sección superior.
 		if (hasStructuredEditor) {
-			for (const parent of draft.unidades) {
+			for (const parent of unidades) {
 				for (const child of partesDeLaRealizacion(
 					sectionsForDraft,
 					parent,
@@ -1418,6 +1470,8 @@
 				return `Las desviaciones deben quedar dentro del rango de la secuencia (${draft.v_ini}–${draft.v_fin}).`;
 			}
 		}
+		const errorRima = errorDeRimaObservada(draft.desviaciones);
+		if (errorRima) return errorRima;
 
 		for (const group of sequenceChoiceGroups) {
 			const grupoId = String(group.grupo_eleccion_id);
@@ -1440,7 +1494,7 @@
 				(group: MetricCatalogDomainRow) =>
 					group.slug === 'rima_primera_quintilla' || group.slug === 'rima_segunda_quintilla'
 			);
-			for (const unidad of draft.unidades.filter((u: MetricUnitDraft) => u.realizacion_padre_id === null)) {
+			for (const unidad of unidades.filter((u: MetricUnitDraft) => u.realizacion_padre_id === null)) {
 				const texto = choiceTextValue(String(preguntaCopla.grupo_eleccion_id), unidad.realizacion_id);
 				const partes = draft.unidades.filter((u: MetricUnitDraft) => u.realizacion_padre_id === unidad.realizacion_id);
 				const locales = preguntasLocales.map((group: MetricCatalogDomainRow) => partes.reduce(
@@ -1461,7 +1515,7 @@
 		}
 		for (const group of unitChoiceGroups) {
 			// Una pregunta sin sección se refiere a la unidad entera, no a una parte suya.
-			const applicableUnits = draft.unidades.filter(
+			const applicableUnits = unidades.filter(
 				(unit: MetricUnitDraft) =>
 					preguntaAplicaEnUnidad(group, unit.realizacion_id) &&
 					(group.seccion_id
@@ -1502,7 +1556,7 @@
 		}
 		// Dos rasgos de la secuencia no pueden decir lo contrario: sin rima y con pareados.
 		const incoherencia = errorDeCoherenciaDeRasgos(
-			draft.elecciones,
+			avisoDeLongitud ? draft.elecciones.filter((choice) => !choice.realizacion_id) : draft.elecciones,
 			props.catalog.domain.choiceOptions,
 			props.catalog.domain.traitValues,
 			props.catalog.domain.traits
@@ -1521,7 +1575,8 @@
 			answered: questionProgress.answered,
 			total: questionProgress.total,
 			error: validateDraft(),
-			errorDeRango: errorDeRango()
+			errorDeRango: avisoDeLongitud ? null : errorDeRango(),
+			avisoDeLongitud
 		});
 	});
 
@@ -1979,6 +2034,7 @@
 							options={choiceOptionsForDraft}
 							schemes={props.catalog.domain.rhymePatterns}
 							rejilla={normGrid}
+							{rimaObservada}
 							units={draft.unidades}
 							choices={draft.elecciones}
 							unitLabel={selectedForm?.nombre}
@@ -1987,7 +2043,7 @@
 							{interleavedSections}
 							onUnitArchitectureChange={setUnitArchitecture}
 							onUnitsChange={(units) => {
-								if (addedVerseCount > 0) normalizeDraftUnits(units);
+								if (outsideCompleteUnits.length) normalizeDraftUnits(units);
 								else draft.unidades = units;
 							}}
 							onChoicesChange={(choices) => (draft.elecciones = choices)}
@@ -2063,7 +2119,8 @@
 						/>
 					</p>
 					{#each draft.desviaciones as deviation, deviationIndex}
-						{@const relaciones = metricDeviationRelations(deviation.dimension)}
+						{@const relaciones = metricDeviationRelations(deviation.dimension, deviation.relacion_norma)}
+						{@const esRima = deviation.dimension === 'rima'}
 						<div class="space-y-3">
 							<!--
 								**Quitar es del bloque entero, así que va en su cabecera.**
@@ -2090,8 +2147,8 @@
 									Quitar
 								</button>
 							</div>
-							<div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-							<label class="form-field">
+							<div class={`grid gap-3 ${esRima ? 'grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-6'}`}>
+							<label class={`form-field ${esRima ? 'col-span-2' : ''}`}>
 								<span class="form-label">Dimensión</span>
 								<select
 									class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
@@ -2108,6 +2165,7 @@
 											deviation.relacion_norma
 										);
 										setObserved(deviation, '');
+										deviation.notacion_rima_observada = null;
 									}}
 								>
 									<option value="">De qué…</option>
@@ -2116,21 +2174,7 @@
 									{/each}
 								</select>
 							</label>
-							<!--
-								**Con una sola relación posible no se pregunta: se dice.**
-
-								A la rima solo le queda «otra cosa», porque cualquier esquema distinto ya es una
-								respuesta. Un desplegable de un elemento pide una decisión que no existe, así
-								que ahí va la frase y el trabajo pasa entero a la descripción.
-							-->
-							{#if relaciones.length === 1}
-								<div class="form-field xl:col-span-2">
-									<span class="form-label">Relación con la norma</span>
-									<p class="text-sm leading-10 text-[color:var(--muted-foreground)]">
-										{relaciones[0].label}
-									</p>
-								</div>
-							{:else}
+							{#if !esRima}
 								<label class="form-field xl:col-span-2">
 									<span class="form-label">Relación con la norma</span>
 									<select
@@ -2154,18 +2198,7 @@
 							{/if}
 							<!-- Lo observado: la precisión que hace analizable la desviación. Con
 							     «Falta» no hay nada que observar, y la base lo exige vacío. -->
-							<!--
-								**La rima no ofrece nada que elegir.**
-
-								Ofrecía los esquemas de la propia arquitectura —«Tipología 1», «Tipología 2»…—
-								y elegir uno de ellos es decir que el pasaje rima como la norma admite, que es
-								una respuesta y no una desviación. Y desde que se puede escribir el esquema
-								—las 53 preguntas de rima del catálogo son `opciones_y_esquema` o
-								`esquema_rima`, todas— un esquema que el catálogo no tiene **también** es una
-								respuesta. No queda ningún caso que elegir aquí: una desviación de rima
-								—rima interna, rima donde la norma da versos por sueltos— se escribe.
-							-->
-							{#if deviation.relacion_norma !== 'falta' && deviation.dimension !== 'rima'}
+							{#if deviation.relacion_norma !== 'falta' && !esRima}
 								{@const opciones = observedOptions(deviation.dimension).filter((option) =>
 									option.id === observedValue(deviation) || !esFinalAcentual(option.id)
 								)}
@@ -2259,7 +2292,32 @@
 										fijarRangoDeDesviacion(deviation, 'v_fin', Number(event.currentTarget.value))}
 								/>
 							</label>
-							<label class="form-field sm:col-span-2 xl:col-span-6">
+							{#if esRima}
+								<label class="form-field col-span-2">
+									<span class="form-label">Esquema de rima del tramo</span>
+									<input
+										type="text"
+										class="h-10 w-full max-w-md border border-[color:var(--border)] px-2 font-mono"
+										value={deviation.notacion_rima_observada ?? ''}
+										oninput={(event) => {
+											const notacion = event.currentTarget.value;
+											deviation.notacion_rima_observada = notacion;
+											if (notacion.trim()) deviation.esquema_rima_observado_id = null;
+										}}
+									/>
+									<span class="form-help block">Opcional. Escribe una letra por verso rimado y un guion por verso suelto. Las letras conservan la rima que nombran en la secuencia.</span>
+								</label>
+								<div class="col-span-2">
+									<ObservedRhymeGrid
+										inicio={draft.v_ini}
+										fin={draft.v_fin}
+										patronBase={patronDeRimaDeSecuencia}
+										desviaciones={draft.desviaciones}
+										tramo={deviation}
+									/>
+								</div>
+							{/if}
+							<label class={`form-field ${esRima ? 'col-span-2' : 'sm:col-span-2 xl:col-span-6'}`}>
 								<span class="form-label">Descripción de la diferencia (solo datos)</span>
 								<textarea
 									class="min-h-20 w-full border border-[color:var(--border)] p-2"

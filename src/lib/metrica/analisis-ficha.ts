@@ -1,4 +1,5 @@
 import { enunciationType, type EnunciationType, type ProseLocation } from './enunciation';
+import type { ResumenDeRimaObservada } from './rima-observada';
 
 /**
  * Lo que se puede decir de una obra **sin volver a preguntar a la base**.
@@ -35,6 +36,7 @@ export interface SecuenciaAnalizable {
 	rasgos: { rasgo: string; valor: string }[];
 	caracterizaciones: { tipo: string; v_ini: number; v_fin: number }[];
 	desviaciones: { dimension: string; relacion_norma: string }[];
+	rimaObservada?: ResumenDeRimaObservada | null;
 	versos_partidos: boolean | null;
 	inaugura_espacio: boolean | null;
 }
@@ -457,7 +459,12 @@ export function fichaTecnica(secuencias: SecuenciaAnalizable[]) {
 		cierra: orden.length > 0 ? nombreDe(orden[orden.length - 1]) : null,
 		conVersosPartidos: orden.filter((s) => s.versos_partidos).length,
 		inauguranEspacio: orden.filter((s) => s.inaugura_espacio).length,
-		conDesviaciones: orden.filter((s) => s.desviaciones.length > 0).length
+		conDesviaciones: orden.filter((s) => s.desviaciones.length > 0).length,
+		rimaObservada: {
+			paresConsecutivos: orden.reduce((total, s) => total + (s.rimaObservada?.paresConsecutivos.length ?? 0), 0),
+			cierresRimados: orden.filter((s) => s.rimaObservada?.ultimoVersoRimado === true).length,
+			cierresSueltos: orden.filter((s) => s.rimaObservada?.ultimoVersoRimado === false).length
+		}
 	};
 }
 

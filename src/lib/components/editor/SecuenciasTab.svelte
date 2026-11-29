@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { portal } from '$lib/actions/portal';
 	import { browser } from '$app/environment';
-	import { onDestroy, untrack } from 'svelte';
+	import { onDestroy, tick, untrack } from 'svelte';
 	import ChevronLeft from 'lucide-svelte/icons/chevron-left';
 	import ChevronRight from 'lucide-svelte/icons/chevron-right';
 	import Ghost from 'lucide-svelte/icons/ghost';
@@ -36,6 +36,7 @@
 	import { displayTerm } from '$lib/utils/vocabulario';
 	import MetricSequenceEditor from '$lib/components/metrica/editor-v2/MetricSequenceEditor.svelte';
 	import MetricSequenceModal from '$lib/components/metrica/editor-v2/MetricSequenceModal.svelte';
+	import MetricLengthConfirmation from '$lib/components/metrica/editor-v2/MetricLengthConfirmation.svelte';
 	import FormaSecuencia from '$lib/components/metrica/FormaSecuencia.svelte';
 	import MetricPanelSection from '$lib/components/metrica/editor-v2/MetricPanelSection.svelte';
 	import { draftFromRows } from '$lib/components/metrica/editor-v2/sequence-draft';
@@ -926,8 +927,21 @@
 		if (!browser) return false;
 		if (props.readOnly || sidebarSaving || !sidebarOpen) return false;
 		if (!validateForm(true)) return false;
+		if (usaElEditorNuevo && estadoMetrico?.error) {
+			pushToast('error', estadoMetrico.error);
+			return false;
+		}
 
 		sidebarSaving = true;
+		const aviso = estadoMetrico?.avisoDeLongitud;
+		if (usaElEditorNuevo && aviso) {
+			if (!editorMetrico || !confirmacionLongitud || !(await confirmacionLongitud.confirmar(aviso))) {
+				sidebarSaving = false;
+				return false;
+			}
+			editorMetrico.confirmarLongitudDeLaSecuencia();
+			await tick();
+		}
 		const currentId = editingId;
 		const endpoint = currentId
 			? `/api/obras/${props.obraId}/secuencias/${currentId}`
@@ -1162,6 +1176,8 @@
 		}
 	]);
 	let estadoMetrico = $state<MetricSequenceEditorState | null>(null);
+	let editorMetrico = $state<{ confirmarLongitudDeLaSecuencia: () => void }>();
+	let confirmacionLongitud: { confirmar: (aviso: string) => Promise<boolean> };
 	let metricaInicial = $state<string | null>(null);
 	const metricaActual = $derived(estadoMetrico ? JSON.stringify(estadoMetrico.draft) : null);
 
@@ -1888,6 +1904,7 @@
 			{/if}
 			{#key editorSessionKey}
 				<MetricSequenceEditor
+					bind:this={editorMetrico}
 					catalog={props.catalogoMetrico as MetricCatalogForEditor}
 					initialDraft={borradorMetrico()}
 					onStateChange={recibirEstadoMetrico}
@@ -1999,6 +2016,7 @@
 	onDiscard={discardAndContinue}
 	onSave={saveAndContinue}
 />
+<MetricLengthConfirmation bind:this={confirmacionLongitud} />
 
 <!--
 	Lo que no es métrico de una secuencia, repartido en las tres secciones que el raíl indexa:

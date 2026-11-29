@@ -129,6 +129,7 @@ export interface PublicFichaDesviacion {
 	v_ini: number;
 	v_fin: number;
 	observaciones: string | null;
+	notacion_rima_observada?: string | null;
 }
 
 export interface PublicFichaSecuencia {
@@ -164,6 +165,8 @@ export interface PublicFichaSecuencia {
 	metros: PublicFichaMetro[];
 	variedades: PublicFichaVariedad[];
 	desviaciones: PublicFichaDesviacion[];
+	/** Una disposición definitoria única, cuando hace falta dar contexto a una desviación. */
+	patron_rima_base?: string | null;
 }
 
 export interface PublicFichaSinopsisMetricaSecuencia {
