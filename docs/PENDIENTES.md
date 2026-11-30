@@ -280,9 +280,7 @@ endecha real.*
 duplica una arquitectura en vez de referenciarla, y `tipo_seccion` vale distinto en dos secciones
 idénticas. *Ninguna es un defecto.*
 
-**B10 · Completar la revisión de las desviaciones.** La extensión excepcional ya se usa en el
-cierre de la primera jornada de *El caballero de Olmedo*. Queda por conservar las unidades ya
-anotadas al confirmar extensiones excepcionales en otros casos y decidir cómo registrar las
+**B10 · Completar la revisión de las desviaciones.** Queda por decidir cómo registrar las
 desviaciones que requieren valores ausentes del catálogo, como ciertos metros observados.
 
 **B11 · El separador de las notaciones no es uniforme.** Once esquemas llevan `:` —`abCabC:cdeeDfF`,

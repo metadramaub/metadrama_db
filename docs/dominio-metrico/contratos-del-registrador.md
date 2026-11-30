@@ -62,11 +62,12 @@ La rejilla y el análisis aplican esa notación a los versos afectados.
 **La laguna de una fuente no autoriza un rango incompatible.** El cómputo incorpora la posición del
 verso ausente y la laguna se localiza en el registro correspondiente.
 
-**La extensión excepcional de una secuencia se confirma al guardar.** El aviso es común a
-las formas del catálogo y toma la longitud esperada de la arquitectura. La confirmación se
-aplica a toda la secuencia y conserva su forma, sus extremos y sus respuestas de secuencia.
-Si hay anotaciones de unidades, el aviso indica que se retirarán al guardar el conjunto sin
-reparto. Cuando se puede localizar el tramo excepcional dentro de una tirada, se acota en
+**La extensión excepcional se avisa al editar el rango y se confirma al guardar.** El aviso es
+común a las formas del catálogo y toma la longitud esperada de la arquitectura. La confirmación
+conserva la forma, el rango y las respuestas de secuencia. Si los límites ya anotados permiten
+conservar unidades completas con su reparto, el aviso indica cuáles se conservan y en qué versos
+se registra la desviación. Si los límites son inciertos, la excepción abarca toda la secuencia.
+Cuando el editor reconoce el tramo excepcional dentro de una tirada, puede acotarlo en
 **Registrar una desviación**, en **Estructura → Extensión fuera de la norma**. Cada tramo restante
 debe cumplir la regla aplicable. Una tirada de 25 versos con una quintilla suelta en 11–15 puede
 conservar dos coplas reales, en 1–10 y 16–25. El comentario interpretativo se consigna en la
