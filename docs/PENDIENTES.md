@@ -224,9 +224,9 @@ migrado quedan en el rastro; el formulario no admite nuevas notas en ella.
 para que confirme o cambie la respuesta en el editor. No proceden de una respuesta del Excel.
 
 **A13 · Revisar el corte entre espinelas en *El caballero de Olmedo*.** Las 46 secuencias están
-anotadas en V2. Los vv. 2364–2373 se registraron como espinela, conservando el límite con los
-vv. 2344–2363. Falta valorar si la acotación de entrada de la música justifica mantener ese
-límite o si conviene reunir las tres espinelas. Véanse las
+anotadas en V2. Isa confirma que la tercera décima (vv. 2364–2373) es una espinela, tal como
+figura en el editor. Queda decidir si la acotación de entrada de la música justifica el corte
+con los vv. 2344–2363 o si conviene registrar las tres espinelas en una sola secuencia. Véanse las
 [resoluciones del Excel](./dominio-metrico/migracion/respuestas/el-caballero-de-olmedo.resoluciones.json).
 
 **A14 · Completar en el editor *Valor, agravio y mujer*.** Hay 19 de 26 secuencias anotadas en V2.
