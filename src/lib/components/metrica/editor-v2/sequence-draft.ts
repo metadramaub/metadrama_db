@@ -3,13 +3,17 @@ import type {
 	MetricCatalogConfiguration,
 	MetricCatalogDomainRow,
 	MetricCatalogForEditor,
-	MetricCatalogForm
+	MetricCatalogForm,
+	MetricLengthRule
 } from '$lib/metrica/catalogo';
 import { seRespondeDentroDeLaUnidad } from '$lib/metrica/alcance';
+import { metricLengthError } from '$lib/metrica/metric-length';
 import {
 	metricAdditionCoordinates,
 	rangesOutsideCompleteUnits,
-	type MetricDeviationRange
+	structuralAdditionRanges,
+	type MetricDeviationRange,
+	type MetricVerseRange
 } from '$lib/metrica/structural-additions';
 import {
 	ensureRequiredMetricUnits,
@@ -360,6 +364,48 @@ export function normalizeStructuredUnits(
 		v_ini: coordinates.toEdition(unit.v_ini),
 		v_fin: coordinates.toEdition(unit.v_fin)
 	}));
+}
+
+/** Localiza la excepción a partir de límites ya conocidos, sin mover ni generar unidades. */
+export function planDeExtensionExcepcional(
+	catalog: MetricCatalogForEditor,
+	draft: MetricSequenceDraft,
+	rule: MetricLengthRule | null
+): { unidades: MetricUnitDraft[]; tramos: MetricVerseRange[]; completas: number } | null {
+	const { arquitectura_id, v_ini, v_fin, unidades, elecciones, desviaciones } = draft;
+	const raices = unidades
+		.filter((u) => !u.realizacion_padre_id && u.v_ini >= v_ini && u.v_fin <= v_fin)
+		.sort((a, b) => a.v_ini - b.v_ini);
+	if (!raices.length || raices.some((u, i) => u.v_fin < u.v_ini || (i > 0 && u.v_ini <= raices[i - 1].v_fin)))
+		return null;
+
+	const tramos: MetricVerseRange[] = [];
+	const cubiertos = [...raices, ...structuralAdditionRanges(v_ini, v_fin, desviaciones)]
+		.sort((a, b) => a.v_ini - b.v_ini);
+	let cursor = v_ini;
+	for (const rango of cubiertos) {
+		if (cursor < rango.v_ini) tramos.push({ v_ini: cursor, v_fin: rango.v_ini - 1 });
+		cursor = Math.max(cursor, rango.v_fin + 1);
+	}
+	if (cursor <= v_fin) tramos.push({ v_ini: cursor, v_fin });
+	if (!tramos.length) return null;
+
+	const excepciones = [...desviaciones, ...tramos.map((tramo) => ({
+		...tramo, dimension: 'estructura', relacion_norma: 'extension_excepcional'
+	}))];
+	if (metricLengthError(rule, v_ini, v_fin, '', '', false, excepciones)) return null;
+
+	const conservadas = unidades.filter((u) => raices.some((r) => r.v_ini <= u.v_ini && r.v_fin >= u.v_fin));
+	const porId = new Map(conservadas.map((u) => [u.realizacion_id, u]));
+	if (!draft.anotacion_id && !elecciones.some((e) => e.realizacion_id && porId.has(e.realizacion_id))) return null;
+	const normalizadas = normalizeStructuredUnits(catalog, conservadas, elecciones, arquitectura_id, v_ini, v_fin, excepciones);
+	if (conservadas.length !== normalizadas.length || normalizadas.some((u) => {
+		const anterior = porId.get(u.realizacion_id);
+		return anterior?.v_ini !== u.v_ini || anterior.v_fin !== u.v_fin ||
+			anterior.realizacion_padre_id !== u.realizacion_padre_id || anterior.seccion_id !== u.seccion_id;
+	})) return null;
+
+	return { unidades: normalizadas, tramos, completas: raices.length };
 }
 
 function normalizeUnits(

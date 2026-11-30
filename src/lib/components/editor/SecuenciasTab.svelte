@@ -941,6 +941,11 @@
 			}
 			editorMetrico.confirmarLongitudDeLaSecuencia();
 			await tick();
+			if (estadoMetrico?.error) {
+				pushToast('error', estadoMetrico.error);
+				sidebarSaving = false;
+				return false;
+			}
 		}
 		const currentId = editingId;
 		const endpoint = currentId

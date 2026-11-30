@@ -75,6 +75,7 @@
 		metricDeviationRelations,
 		applyProposedUnitAnswers,
 		normalizeStructuredUnits,
+		planDeExtensionExcepcional,
 		seccionesIntercalables,
 		unitPlanFor,
 		METRIC_DEVIATION_DIMENSIONS,
@@ -564,11 +565,20 @@
 		hayUnidadConArquitecturaPropia(draft.unidades),
 		draft.desviaciones
 	) : null);
-	const avisoDeLongitud = $derived(lengthError && !exceptions.length && !isEditorialOutput
-		? lengthError + (draft.unidades.length
-			? ' Si confirmas, la secuencia se guardará sin el reparto en unidades y sin las anotaciones de esas unidades.'
-			: '')
-		: null);
+	const requiereConfirmacion = $derived(Boolean(lengthError && !exceptions.length && !isEditorialOutput));
+	const planDeExtension = $derived(
+		requiereConfirmacion ? planDeExtensionExcepcional(props.catalog, draft, selectedLengthRule) : null
+	);
+	const avisoDeLongitud = $derived.by(() => {
+		if (!lengthError || !requiereConfirmacion) return null;
+		if (!planDeExtension) return lengthError + (draft.unidades.length
+			? ' Si confirmas, la secuencia se guardará sin el reparto en unidades.'
+			: '');
+		const { completas, tramos } = planDeExtension;
+		const rangos = tramos.map(({ v_ini, v_fin }) => v_ini === v_fin ? String(v_ini) : `${v_ini}–${v_fin}`);
+		const singular = tramos.length === 1 && tramos[0].v_ini === tramos[0].v_fin;
+		return `${lengthError} Si confirmas, se ${completas === 1 ? 'conservará 1 unidad completa con sus respuestas' : `conservarán ${completas} unidades completas con sus respuestas`}. ${singular ? `El v. ${rangos[0]} quedará` : `Los vv. ${rangos.join(', ')} quedarán`} fuera del reparto.`;
+	});
 	const unitPlanForDraft = $derived(
 		metricUnitPlan(selectedConfiguration, sectionsForDraft, selectedForm?.nivel_estructural, draft.unidades)
 	);
@@ -1124,13 +1134,20 @@
 
 	export function confirmarLongitudDeLaSecuencia() {
 		if (!avisoDeLongitud) return;
-		draft.desviaciones = [...draft.desviaciones, {
-			...emptyDeviation(draft.v_ini, draft.v_fin),
-			v_fin: draft.v_fin,
+		const plan = planDeExtension;
+		const tramos = plan?.tramos ?? [{ v_ini: draft.v_ini, v_fin: draft.v_fin }];
+		draft.desviaciones = [...draft.desviaciones, ...tramos.map(({ v_ini, v_fin }) => ({
+			...emptyDeviation(v_ini, v_fin), v_fin,
 			dimension: 'estructura',
 			relacion_norma: 'extension_excepcional'
-		}];
-		normalizeDraftUnits();
+		} as MetricDeviationDraft))];
+		if (!plan) {
+			normalizeDraftUnits();
+			return;
+		}
+		const conservadas = new Set(plan.unidades.map((u) => u.realizacion_id));
+		removeStructuredReferences(draft.unidades.filter((u) => !conservadas.has(u.realizacion_id)).map((u) => u.realizacion_id));
+		draft.unidades = plan.unidades;
 	}
 
 	// El valor observado de una desviación vive en `desviaciones.ts`: son funciones puras y
@@ -1368,9 +1385,10 @@
 	}
 
 	function validateDraft(): string | null {
-		const pendiente = avisoDeLongitud ? null : structureEditor?.validarDisposicionesPendientes();
+		const descartaUnidades = avisoDeLongitud && !planDeExtension;
+		const pendiente = descartaUnidades ? null : structureEditor?.validarDisposicionesPendientes();
 		if (pendiente) return pendiente;
-		const esquemaInvalido = avisoDeLongitud ? null : structureEditor?.validarEsquemasEscritos();
+		const esquemaInvalido = descartaUnidades ? null : structureEditor?.validarEsquemasEscritos();
 		if (esquemaInvalido) return esquemaInvalido;
 		if (!draft.forma_id) {
 			return 'Selecciona una forma o una salida editorial.';
@@ -1388,7 +1406,7 @@
 		// Con una arquitectura intercalada, el pasaje no se divide en unidades iguales y la
 		// congruencia deja de valer: gobierna la cobertura del rango. Ver `metric-length.ts`.
 		if (lengthError && !avisoDeLongitud) return lengthError;
-		const unidades = avisoDeLongitud ? [] : draft.unidades;
+		const unidades = planDeExtension?.unidades ?? (descartaUnidades ? [] : draft.unidades);
 		// El mismo recuento que pinta el recuadro de la cobertura, y dicho igual: los dos números con
 		// su nombre. Uno solo no basta —«rebasa el rango en 37 versos» no dice cuánto ocupa ni cuánto
 		// se declaró— y el editor llega aquí buscando cuál de los dos corregir.
@@ -1582,7 +1600,7 @@
 		}
 		// Dos rasgos de la secuencia no pueden decir lo contrario: sin rima y con pareados.
 		const incoherencia = errorDeCoherenciaDeRasgos(
-			avisoDeLongitud ? draft.elecciones.filter((choice) => !choice.realizacion_id) : draft.elecciones,
+			descartaUnidades ? draft.elecciones.filter((choice) => !choice.realizacion_id) : draft.elecciones,
 			props.catalog.domain.choiceOptions,
 			props.catalog.domain.traitValues,
 			props.catalog.domain.traits
@@ -1964,6 +1982,9 @@
 						Cambiar versos o forma
 					</button>
 				</div>
+			{/if}
+			{#if avisoDeLongitud}
+				<p class="mt-3 border-l-2 border-amber-500 bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-950" role="status">{avisoDeLongitud}</p>
 			{/if}
 			{#if selectedConfiguration && selectedForm}
 				<div class="mt-3">

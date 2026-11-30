@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MetricCatalogForEditor } from '$lib/metrica/catalogo';
-import { normalizeStructuredUnits } from './sequence-draft';
+import { normalizeStructuredUnits, planDeExtensionExcepcional, type MetricSequenceDraft } from './sequence-draft';
 import { metricStructureCoverage } from './structure-coverage';
 import { metricLengthError, normativeMetricLength } from '$lib/metrica/metric-length';
 import type { MetricLengthRule } from '$lib/metrica/catalogo';
@@ -52,6 +52,25 @@ describe('extensión excepcional de un tramo atestiguado', () => {
 		expect(normalizeStructuredUnits(coplas, units, [], 'octosilaba', 1, 25, deviations)).toEqual(units);
 		expect(metricLengthError(rule(10), 1, 25, '', '', false, [exception(9, 13)])).not.toBeNull();
 	});
+
+	it.each([[17, 4, 17], [15, 3, 13]])(
+		'conserva las unidades completas ya anotadas al cambiar el final a %i', (end, completas, inicioExcepcion) => {
+			const unidades = normalizeStructuredUnits(catalog, [], [], 'octosilaba', 1, 16);
+			unidades[0].observaciones = 'Cotejada';
+			const elecciones = unidades.map((u) => ({
+				realizacion_id: u.realizacion_id, grupo_eleccion_id: 'rima',
+				opcion_eleccion_id: 'abba', valor_texto: null, observaciones: null
+			}));
+			const draft: MetricSequenceDraft = {
+				anotacion_id: null, escenario_id: null, secuencia_id: null, orden: 1,
+				forma_id: 'redondilla', arquitectura_id: 'octosilaba', v_ini: 1, v_fin: end,
+				observaciones: '', unidades, elecciones, desviaciones: []
+			};
+			const plan = planDeExtensionExcepcional(catalog, draft, rule(4));
+			expect(plan).toEqual({ unidades: unidades.slice(0, completas), completas, tramos: [{ v_ini: inicioExcepcion, v_fin: end }] });
+			expect(normalizeStructuredUnits(catalog, plan!.unidades, elecciones, 'octosilaba', 1, end, [exception(inicioExcepcion, end)])).toEqual(plan!.unidades);
+			expect(planDeExtensionExcepcional(catalog, { ...draft, elecciones: [] }, rule(4))).toBeNull();
+		});
 });
 
 describe('reparto de unidades con adiciones estructurales', () => {

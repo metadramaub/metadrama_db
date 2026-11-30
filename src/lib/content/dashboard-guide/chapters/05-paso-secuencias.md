@@ -71,7 +71,7 @@ En **Final acentual predominante**, marca **Mayoría de finales agudos** o **May
 
 Pulsa **Registrar una desviación** para anotar una diferencia respecto al patrón de la arquitectura. Si la arquitectura admite lo que observas, anótalo en **Respuestas**. Por ejemplo, la copla real de base octosilábica admite un hexasílabo en su décimo verso.
 
-Si reconoces la forma y el editor te pide confirmar una extensión irregular, comprueba el rango completo y pulsa **Guardar igualmente**. Cuando quieras precisar dónde está la excepción o qué posiciones conserva un fragmento, usa **Estructura y número de versos → Extensión fuera de la norma**. Indica los versos que ocupa la excepción. Si conoces sus posiciones en el patrón, márcalas en **Posiciones que conserva el fragmento**.
+Si el rango se aparta de la extensión esperada, el editor avisa en **Identificación métrica**. Si puede conservar unidades completas ya anotadas, el aviso indica cuántas se conservarán y qué versos quedan fuera del reparto. Revisa los límites y, si reconoces la forma, pulsa **Guardar igualmente**. Para precisar el tramo o indicar qué posiciones conserva un fragmento, usa **Estructura y número de versos → Extensión fuera de la norma**. Si conoces sus posiciones en el patrón, márcalas en **Posiciones que conserva el fragmento**.
 
 Cada desviación declara:
 

@@ -285,9 +285,8 @@ endecha real.*
 duplica una arquitectura en vez de referenciarla, y `tipo_seccion` vale distinto en dos secciones
 idénticas. *Ninguna es un defecto.*
 
-**B10 · Las desviaciones no se han probado nunca.** Se puede abrir una desde el editor y no hay
-ninguna anotada, ni en pruebas. Hay que recorrerlas antes de pedirle a nadie que las use. Y decidir
-si es límite aceptable que **una desviación no pueda registrar algo que el catálogo no tenga**.
+**B10 · Completar la revisión de las desviaciones.** Queda por decidir cómo registrar las
+desviaciones que requieren valores ausentes del catálogo, como ciertos metros observados.
 
 **B11 · El separador de las notaciones no es uniforme.** Once esquemas llevan `:` —`abCabC:cdeeDfF`,
 `abba:accddc`, `ABBA:CDDC`— y quince llevan `|` —`abab|cddc`, `abcabc|defdef`—; el editor pinta
