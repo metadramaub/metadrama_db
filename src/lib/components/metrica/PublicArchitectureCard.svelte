@@ -33,7 +33,10 @@
 	 * Aquí cada hecho se dice una vez, en su dimensión, y la prosa del catálogo solo aparece
 	 * cuando dice algo que la figura no puede dibujar.
 	 */
-	const { arquitectura }: { arquitectura: PublicArchitecture } = $props();
+	const { arquitectura, nivelTitulo = 'h3' }: {
+		arquitectura: PublicArchitecture;
+		nivelTitulo?: 'h3' | 'h4';
+	} = $props();
 
 	/**
 	 * Los dos perfiles que **no** son una serie: lo que se repite en ellos es una parte con
@@ -324,7 +327,9 @@
 
 <section class="min-w-0 border border-[color:var(--border)] bg-white p-5 shadow-sm md:p-6">
 	<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-		<h3 class="font-display text-2xl text-[color:var(--gray-900)]">{arquitectura.nombre}</h3>
+		<svelte:element this={nivelTitulo} class="font-display text-2xl text-[color:var(--gray-900)]">
+			{arquitectura.nombre}
+		</svelte:element>
 		<div class="flex flex-wrap items-center gap-1.5">
 			{#if arquitectura.principal}
 				<Badge
@@ -501,9 +506,8 @@
 						{/if}
 
 						{#if !arquitectura.declaraNormaDeRima}
-							<p class="mt-2 text-[color:var(--danger)]">
-								El catálogo no dice cómo se comporta la rima de esta arquitectura: ni la acota
-								con restricciones, ni declara su densidad, ni recoge disposiciones concretas.
+							<p class="mt-2 text-[color:var(--muted-foreground)]">
+								Disposición de la rima sin especificar.
 							</p>
 						{/if}
 

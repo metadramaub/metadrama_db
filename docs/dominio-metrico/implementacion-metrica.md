@@ -547,13 +547,14 @@ en ambos bloques representa la misma rima. El editor ofrece esquemas documentado
 escribir otra disposición. La medida de base es el octosílabo y el pie quebrado se registra
 por posición, con el mismo control de elección que en la copla real. La coincidencia de un
 bloque con la redondilla o la sextilla depende de su rima y sus medidas. Por eso la
-arquitectura declara únicamente la extensión y el orden de los bloques.
+arquitectura declara la extensión y el orden de los bloques. La ficha agrupa los dos
+órdenes bajo «Décima antigua» y enlaza la Redondilla al describir el bloque de cuatro.
 
 Los ejemplos de `4 + 6` incluyen los vv. 1–10 y 89–98 de la [edición de *Visitação* del Centro de
 Estudos de Teatro](https://ceteatro.pt/wp-content/uploads/2018/01/visitacao-d8c.pdf) y los
-ejemplos de Navarro Tomás, *Métrica española*, §§ 66 y 68. Para `6 + 4`, véanse también la
-finida de Rodríguez del Padrón en Baehr, *Manual de versificación española*, «La estrofa de
-diez versos», y «Cabsa fue vuestra mudanca» de Fernando de la Torre en Paraíso, *La métrica
+ejemplos de Navarro Tomás, *Métrica española*, §§ 66 y 68. Para `6 + 4`, véanse también el
+cierre de *Los siete gozos de amor* de Rodríguez del Padrón en Baehr, *Manual de versificación
+española*, «La estrofa de diez versos», y «Cabsa fue vuestra mudanca» de Fernando de la Torre en Paraíso, *La métrica
 española en su contexto románico*, § 12.3.
 
 **Y un esquema que el catálogo no recoge tampoco lo es.** La desviación es para un fallo evidente
