@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { PublicFormDetail, PublicFormRelation } from '$lib/metrica/formas-publicas.types';
+	import type { PublicArchitecture, PublicFormDetail, PublicFormRelation } from '$lib/metrica/formas-publicas.types';
 	import { metricStructuralLevelLabel } from '$lib/metrica/catalogo';
 	import PublicArchitectureCard from '$lib/components/metrica/PublicArchitectureCard.svelte';
 	import PublicFormNavigation from '$lib/components/metrica/catalogo/PublicFormNavigation.svelte';
@@ -23,7 +23,12 @@
 	 * arquitectura en `PublicArchitectureCard`, que la lee dimensión a dimensión.
 	 */
 	const { data } = $props<{ data: { forma: PublicFormDetail } }>();
-	const forma = $derived(data.forma);
+	const forma: PublicFormDetail = $derived(data.forma);
+	const decimasAntiguas: PublicArchitecture[] = $derived(
+		forma.slug === 'decima'
+			? forma.arquitecturas_.filter(({ slug }) => slug === 'antigua_4_6' || slug === 'antigua_6_4')
+			: []
+	);
 	/**
 	 * El nombre con el nivel detrás **solo cuando otra forma se llama igual**.
 	 *
@@ -160,7 +165,16 @@
 
 					<div class="mt-6 space-y-8">
 						{#each forma.arquitecturas_ as arquitectura (arquitectura.slug)}
-							<PublicArchitectureCard {arquitectura} />
+							{#if decimasAntiguas.length > 1 && arquitectura.slug === decimasAntiguas[0].slug}
+								<section aria-labelledby="decima-antigua" class="space-y-4">
+									<h3 id="decima-antigua" class="font-display text-2xl">Décima antigua</h3>
+									{#each decimasAntiguas as antigua (antigua.slug)}
+										<PublicArchitectureCard arquitectura={antigua} nivelTitulo="h4" />
+									{/each}
+								</section>
+							{:else if decimasAntiguas.length < 2 || !decimasAntiguas.some(({ slug }) => slug === arquitectura.slug)}
+								<PublicArchitectureCard {arquitectura} />
+							{/if}
 						{/each}
 					</div>
 				</section>
