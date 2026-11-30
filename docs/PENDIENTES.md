@@ -223,12 +223,6 @@ migrado quedan en el rastro; el formulario no admite nuevas notas en ella.
 2621–2644 se migraron como «Predominantes» por indicación del IP. Este preguntará a Ana Vicente
 para que confirme o cambie la respuesta en el editor. No proceden de una respuesta del Excel.
 
-**A13 · Revisar el corte entre espinelas en *El caballero de Olmedo*.** Las 46 secuencias están
-anotadas en V2. Isa confirma que la tercera décima (vv. 2364–2373) es una espinela, tal como
-figura en el editor. Queda decidir si la acotación de entrada de la música justifica el corte
-con los vv. 2344–2363 o si conviene registrar las tres espinelas en una sola secuencia. Véanse las
-[resoluciones del Excel](./dominio-metrico/migracion/respuestas/el-caballero-de-olmedo.resoluciones.json).
-
 **A14 · Completar en el editor *Valor, agravio y mujer*.** Hay 19 de 26 secuencias anotadas en V2.
 El romance de 929–1183 está registrado con su arranque rimado y los dos desplazamientos de rima
 señalados por Isa. La numeración de la ficha incorpora la laguna contada después del v. 353 de
