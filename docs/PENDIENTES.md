@@ -223,29 +223,17 @@ migrado quedan en el rastro; el formulario no admite nuevas notas en ella.
 2621–2644 se migraron como «Predominantes» por indicación del IP. Este preguntará a Ana Vicente
 para que confirme o cambie la respuesta en el editor. No proceden de una respuesta del Excel.
 
-**A13 · Migrar el Excel de *El caballero de Olmedo*.** Hay 3 de 46 secuencias anotadas en V2.
-El cierre de la primera jornada está registrado como romance en *e-o* de 99 versos sin laguna
-(vv. 787–885), seguido por las posiciones 3 y 4 de la seguidilla simple (vv. 886–887). La
-seguidilla tiene una observación pública sobre el enlace sintáctico y de rima con el romance.
+**A13 · Revisar el corte entre espinelas en *El caballero de Olmedo*.** Las 46 secuencias están
+anotadas en V2. Los vv. 2364–2373 se registraron como espinela, conservando el límite con los
+vv. 2344–2363. Falta valorar si la acotación de entrada de la música justifica mantener ese
+límite o si conviene reunir las tres espinelas. Véanse las
+[resoluciones del Excel](./dominio-metrico/migracion/respuestas/el-caballero-de-olmedo.resoluciones.json).
 
-La simulación propone migrar las 43 secuencias restantes. Las
-[resoluciones](./dominio-metrico/migracion/respuestas/el-caballero-de-olmedo.resoluciones.json)
-clasifican los vv. 2364–2373 como espinela por el esquema `abbaaccddc` y la pausa tras el cuarto
-verso. El plan conserva el límite con las dos espinelas anteriores, pendiente de valorar si la
-acotación de entrada de la música lo justifica. Falta dar de alta el eneasílabo para consignar
-las 9 sílabas del v. 1170. El plan actual entrega la desviación de medida sin cifra.
+**A14 · Completar en el editor *Valor, agravio y mujer*.** Hay 19 de 26 secuencias anotadas en V2.
+El romance de 929–1183 está registrado con su arranque rimado y los dos desplazamientos de rima
+señalados por Isa. La numeración de la ficha incorpora la laguna contada después del v. 353 de
+Escabias en la primera pasada.
 
-Quedan cuatro marcas que el aplicador detecta en el romance guardado a mano. La rima adicional
-de los vv. 789 y 791 y el heptasílabo del 842 pasan a desviaciones. Las marcas de los vv. 800 y
-878 son rectificaciones de versos regulares.
-
-**A14 · Completar en el editor *Valor, agravio y mujer*.** Hay 18 de 26 secuencias anotadas en V2.
-La primera pasada contó la laguna después del v. 353 de Escabias. Los rangos siguientes usan la
-numeración de la ficha tras contar esa laguna.
-
-- **929–1183.** Quedan por registrar en V2 los 255 versos del romance en *á* con arranque rimado.
-  El editor ya admite la extensión excepcional y la rima observada por tramo. Se conserva el
-  inicio de la tirada sin añadir una laguna.
 - **1268–1302.** Isa debe confirmar la división en una espinela, cinco versos irregulares y dos
   espinelas, y revisar las marcas que atraviesan el corte.
 - **1597–1691, 1712–1715, 1736–1739, 1760–1763 y 1784–1839.** Quedan pendientes las respuestas
