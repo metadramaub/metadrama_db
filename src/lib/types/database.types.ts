@@ -161,6 +161,7 @@ export type Database = {
           v_fin: number
           v_ini: number
           valor_rasgo_observado_id: string | null
+          versos_adicionales: Json | null
         }
         ComputedFields: never
         Insert: {
@@ -186,6 +187,7 @@ export type Database = {
           v_fin: number
           v_ini: number
           valor_rasgo_observado_id?: string | null
+          versos_adicionales?: Json | null
         }
         Update: {
           anotacion_id?: string
@@ -210,6 +212,7 @@ export type Database = {
           v_fin?: number
           v_ini?: number
           valor_rasgo_observado_id?: string | null
+          versos_adicionales?: Json | null
         }
         Relationships: [
           {
@@ -4949,6 +4952,10 @@ export type Database = {
         Returns: number
       }
       destino_importacion_metrica: { Args: { p_obra: string }; Returns: Json }
+      detalle_adicional_valido: {
+        Args: { detalle: Json; fin: number; inicio: number }
+        Returns: boolean
+      }
       editar_metrica_ficha_basica: {
         Args: {
           p_actor: string

@@ -89,6 +89,7 @@ export type ObraAnalysisSequenceFact = {
 	desviaciones: PublicFichaDesviacion[];
 	patron_rima_base?: string | null;
 	patron_metro_base?: (number | null)[] | null;
+	unidades_rima?: import('$lib/metrica/structural-additions').MetricVerseRange[] | null;
 };
 
 export type StatisticalSummary = {

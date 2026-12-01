@@ -5,7 +5,7 @@ import { requireEditorProfile } from '$lib/server/auth';
 import { validationErrorResponse } from '$lib/server/http';
 import type { MetricLengthRule } from '$lib/metrica/catalogo';
 import { metricLengthError } from '$lib/metrica/metric-length';
-import { exceptionalLengthRanges, TRATAMIENTOS_EXTENSION } from '$lib/metrica/structural-additions';
+import { errorDeVersosAdicionales, exceptionalLengthRanges, TRATAMIENTOS_EXTENSION } from '$lib/metrica/structural-additions';
 import { componerEsquemaEscrito, leerEsquemaEscrito } from '$lib/metrica/esquema-rima-escrito';
 import { errorDeRimaObservada, limpiarRimaObservada } from '$lib/metrica/rima-observada';
 import { errorDePosicionesDelPatron } from '$lib/metrica/fragmentos';
@@ -100,6 +100,12 @@ const deviationSchema = z.object({
 	esquema_rima_del_tramo_id: nullableUuid.optional(),
 	notacion_rima_del_tramo: z.string().trim().max(540).nullable().optional().transform((value) => value === '' ? null : value),
 	rima_del_tramo_heredada: z.boolean().optional(),
+	versos_adicionales: z.array(z.object({
+		verso: z.number().int().positive(),
+		silabas: z.number().int().min(1).max(99).nullable(),
+		rima: z.string().regex(/^[A-Za-z-]$/u).nullable(),
+		unidad_rima: z.number().int().positive().nullable()
+	})).nullable().optional(),
 	seccion_observada_id: nullableUuid,
 	repeticion_observada_id: nullableUuid,
 	valor_rasgo_observado_id: nullableUuid,
@@ -314,6 +320,9 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 	if (rhymeError) return json({ error: 'validation_error', message: rhymeError }, { status: 422 });
 	const fragmentError = errorDePosicionesDelPatron(input.desviaciones);
 	if (fragmentError) return json({ error: 'validation_error', message: fragmentError }, { status: 422 });
+	const errorAdicionales = errorDeVersosAdicionales(input.desviaciones, rangeStart, rangeEnd,
+		input.unidades.filter((unidad) => !unidad.realizacion_padre_id));
+	if (errorAdicionales) return json({ error: 'validation_error', message: errorAdicionales }, { status: 422 });
 
 	const { data, error } = await db.rpc('guardar_anotacion_metrica', {
 		p_datos: { ...input, anotacion_id: anotacionId, v_ini: rangeStart, v_fin: rangeEnd }

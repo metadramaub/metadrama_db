@@ -9,11 +9,13 @@ import type {
 import { seRespondeDentroDeLaUnidad } from '$lib/metrica/alcance';
 import { metricLengthError } from '$lib/metrica/metric-length';
 import {
+	leerVersosAdicionales,
 	metricAdditionCoordinates,
 	rangesOutsideCompleteUnits,
 	structuralAdditionRanges,
 	TRATAMIENTOS_EXTENSION,
 	type TratamientoExtension,
+	type VersoAdicional,
 	type MetricDeviationRange,
 	type MetricVerseRange
 } from '$lib/metrica/structural-additions';
@@ -149,6 +151,7 @@ export type MetricDeviationDraft = {
 	esquema_rima_del_tramo_id?: string | null;
 	notacion_rima_del_tramo?: string | null;
 	rima_del_tramo_heredada?: boolean;
+	versos_adicionales?: VersoAdicional[] | null;
 	seccion_observada_id: string | null;
 	repeticion_observada_id: string | null;
 	valor_rasgo_observado_id: string | null;
@@ -606,6 +609,7 @@ export function draftFromRows(
 			esquema_rima_del_tramo_id: id(deviation.esquema_rima_del_tramo_id),
 			notacion_rima_del_tramo: typeof deviation.notacion_rima_del_tramo === 'string' ? deviation.notacion_rima_del_tramo : null,
 			rima_del_tramo_heredada: deviation.rima_del_tramo_heredada === true,
+			versos_adicionales: leerVersosAdicionales(deviation.versos_adicionales),
 			seccion_observada_id: id(deviation.seccion_observada_id),
 			repeticion_observada_id: id(deviation.repeticion_observada_id),
 			valor_rasgo_observado_id: id(deviation.valor_rasgo_observado_id),

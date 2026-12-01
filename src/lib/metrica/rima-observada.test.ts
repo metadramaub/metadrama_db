@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { errorDeRimaObservada, resolverRimaObservada, rimaAplicadaAlTramo, resumirRimaObservada } from './rima-observada';
+import { notacionConVersosAdicionales } from './medida-observada';
+import { errorDeVersosAdicionales, structuralAdditionCount, type TramoConVersosAdicionales } from './structural-additions';
 
 const cierre = { dimension: 'rima', v_ini: 379, v_fin: 381, notacion_rima_observada: 'a–a' };
 
@@ -12,6 +14,33 @@ it('proyecta abba sobre los cuatro versos del patrón aunque la edición repita 
 });
 
 describe('rima observada por tramo', () => {
+	it('lee cinco versos en Triunfos y conserva las cuatro posiciones del patrón de seguidilla', () => {
+		const adicional: TramoConVersosAdicionales = {
+			dimension: 'estructura', relacion_norma: 'extension_excepcional', tratamiento_extension: 'continuar_patron',
+			v_ini: 2901, v_fin: 2901, versos_adicionales: [{ verso: 2901, silabas: 5, rima: 'a', unidad_rima: 2897 }]
+		};
+		const unidad = { v_ini: 2897, v_fin: 2900 };
+		const rima = resolverRimaObservada(2897, 2901, '-a-a', [adicional], [unidad]);
+		expect(notacionConVersosAdicionales(2897, 2901, [7, 5, 7, 5], [adicional], [], (v) => rima.posicion(v).signo))
+			.toBe('7– 5a 7– 5a 5a');
+		expect(structuralAdditionCount(2897, 2901, [adicional])).toBe(1);
+		expect(resumirRimaObservada(rima, 2901)?.paresConsecutivos).toEqual([2901]);
+		expect(errorDeVersosAdicionales([adicional], 2897, 2901, [unidad])).toBeNull();
+	});
+
+	it('mantiene la letra elegida sin confundir dos estrofas que usan la misma', () => {
+		const unidades = [{ v_ini: 1, v_fin: 4, notacion: 'abba' }, { v_ini: 6, v_fin: 9, notacion: 'abba' }];
+		const versos = { verso: 5, silabas: 8, rima: 'a', unidad_rima: 6 };
+		const desviacion: TramoConVersosAdicionales = {
+			dimension: 'estructura', relacion_norma: 'extension_excepcional', tratamiento_extension: 'continuar_patron',
+			v_ini: 5, v_fin: 5, versos_adicionales: [versos]
+		};
+		const rima = resolverRimaObservada(1, 9, null, [desviacion], unidades);
+		expect(resumirRimaObservada(rima, 9)?.paresConsecutivos).toEqual([6]);
+		expect(errorDeVersosAdicionales([{ ...desviacion, versos_adicionales: [{ ...versos, unidad_rima: 4 }] }], 1, 9, unidades))
+			.toContain('estrofa');
+	});
+
 	it('aplica una corrección sobre la forma integrada y conserva sus clases locales', () => {
 		const quintilla = {
 			dimension: 'estructura', relacion_norma: 'extension_excepcional', v_ini: 11, v_fin: 15,

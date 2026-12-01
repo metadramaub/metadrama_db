@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { etiquetaFinal, finalPredominante } from '$lib/metrica/final-acentual';
-	import { continuaElPatron } from '$lib/metrica/structural-additions';
+	import { continuaElPatron, leerMedidaYRima, type VersoAdicional } from '$lib/metrica/structural-additions';
+	import { notacionConVersosAdicionales } from '$lib/metrica/medida-observada';
 	import { formatGenerosIntervinientes } from '$lib/utils/generos-intervinientes';
 	// Lectura editorial de una secuencia: identidad, construcción, observación y contexto.
 	import { ArrowLeft, ArrowRight, ChevronDown, X } from 'lucide-svelte';
@@ -10,7 +11,7 @@
 	import { esExtensionExcepcional, rimaDelPatron } from '$lib/metrica/fragmentos';
 	import { componerEsquemaEscrito, separarRegimen } from '$lib/metrica/esquema-rima-escrito';
 	import { resolverRimaObservada, rimaAplicadaAlTramo } from '$lib/metrica/rima-observada';
-	import { patronDeRimaDeFicha } from './ficha-metric-adapter';
+	import { patronDeRimaDeFicha, unidadesDeRimaDeFicha } from './ficha-metric-adapter';
 	import type {
 		PublicFichaCaracterizacionRango,
 		PublicFichaComentarioPublico,
@@ -231,7 +232,8 @@
 	const features = $derived(props.secuencia ? buildFeatureGroups(props.secuencia) : []);
 	const deviations = $derived(props.secuencia?.desviaciones ?? []);
 	const rimaDeLaSecuencia = $derived(props.secuencia
-		? resolverRimaObservada(props.secuencia.v_ini, props.secuencia.v_fin, patronDeRimaDeFicha(props.secuencia), deviations)
+		? resolverRimaObservada(props.secuencia.v_ini, props.secuencia.v_fin, patronDeRimaDeFicha(props.secuencia), deviations,
+			unidadesDeRimaDeFicha(props.secuencia))
 		: null);
 	const medidasObservadas = $derived(deviations.flatMap((tramo: PublicFichaDesviacion) => {
 		const silabas = tramo.metro_observado?.silabas;
@@ -239,6 +241,10 @@
 			? [{ v_ini: tramo.v_ini, v_fin: tramo.v_fin, silabas }]
 			: [];
 	}));
+	const lecturaConAdicionales = $derived(props.secuencia && rimaDeLaSecuencia
+		? notacionConVersosAdicionales(props.secuencia.v_ini, props.secuencia.v_fin, props.secuencia.patron_metro_base,
+			deviations, medidasObservadas, (verso) => rimaDeLaSecuencia?.posicion(verso).signo ?? null)
+		: null);
 	const enunciationRanges = $derived(
 		(props.secuencia?.caracterizaciones_rango ?? []).filter(
 			(item: PublicFichaCaracterizacionRango) =>
@@ -444,6 +450,13 @@
 													· <span class="font-mono">{esquema}</span>
 												{/if}
 											</p>
+										{/if}
+										{#if deviation.versos_adicionales?.length}
+											<p class="mt-1.5 font-mono">{deviation.versos_adicionales.map((dato: VersoAdicional) =>
+												leerMedidaYRima(dato.silabas ?? null, rimaDeLaSecuencia?.posicion(dato.verso).signo ?? dato.rima)).join(' ')}</p>
+											{#if lecturaConAdicionales}
+												<p class="mt-1 text-xs">Esquema observado <span class="font-mono">{lecturaConAdicionales}</span></p>
+											{/if}
 										{/if}
 										{#if deviation.metro_observado}
 											<p class="mt-1.5">

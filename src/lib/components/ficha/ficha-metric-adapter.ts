@@ -22,6 +22,15 @@ export function patronDeRimaDeFicha(secuencia: PublicFichaSecuencia): string | n
 		: secuencia.patron_rima_base ?? null;
 }
 
+export function unidadesDeRimaDeFicha(secuencia: PublicFichaSecuencia) {
+	return (secuencia.unidades_rima ?? []).map((unidad) => {
+		const esquemas = (secuencia.esquemas_rima ?? []).filter((esquema) =>
+			esquema.realizacion_v_ini === unidad.v_ini && esquema.realizacion_v_fin === unidad.v_fin &&
+			!esquema.realizacion_padre_id && !esquema.seccion_id && esquema.notacion);
+		return { ...unidad, notacion: esquemas.length === 1 ? separarRegimen(esquemas[0].notacion!).notacion : null };
+	});
+}
+
 /**
  * De la secuencia de la ficha a lo que el análisis necesita.
  *
@@ -31,7 +40,7 @@ export function patronDeRimaDeFicha(secuencia: PublicFichaSecuencia): string | n
 export function secuenciaToAnalizable(secuencia: PublicFichaSecuencia): SecuenciaAnalizable {
 	const desviaciones = secuencia.desviaciones ?? [];
 	const rima = resolverRimaObservada(
-		secuencia.v_ini, secuencia.v_fin, patronDeRimaDeFicha(secuencia), desviaciones
+		secuencia.v_ini, secuencia.v_fin, patronDeRimaDeFicha(secuencia), desviaciones, unidadesDeRimaDeFicha(secuencia)
 	);
 	return {
 		secuencia_id: secuencia.secuencia_id,

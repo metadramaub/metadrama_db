@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('$lib/server/auth', () => ({ requireEditorProfile: vi.fn().mockResolvedValue({}) }));
 import { POST } from './+server';
+import type { VersoAdicional } from '$lib/metrica/structural-additions';
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const deviation = {
@@ -26,6 +27,7 @@ async function save(
 		esquema_rima_del_tramo_id?: string;
 		notacion_rima_del_tramo?: string;
 		rima_del_tramo_heredada?: boolean;
+		versos_adicionales?: VersoAdicional[];
 	})[],
 	realSequence = false,
 	end = 2754,
@@ -83,6 +85,18 @@ async function save(
 }
 
 describe('guardado con adiciones estructurales', () => {
+	it('envía la medida y la clase de rima dentro de la desviación de extensión', async () => {
+		const tramo = { ...deviation, v_ini: 2901, v_fin: 2901, relacion_norma: 'extension_excepcional',
+			tratamiento_extension: 'continuar_patron' as const,
+			versos_adicionales: [{ verso: 2901, silabas: 5, rima: 'b', unidad_rima: null }] };
+		const { response, rpc } = await save([tramo], false, 2901, 2897);
+		expect(response.status).toBe(200);
+		expect(rpc.mock.calls[0][1].p_datos.desviaciones).toEqual([tramo]);
+		const fueraDelTramo = await save([{ ...tramo, versos_adicionales: [{ ...tramo.versos_adicionales[0], verso: 2900 }] }],
+			false, 2901, 2897);
+		expect(fueraDelTramo.response.status).toBe(422);
+	});
+
 	it('guarda el esquema observado normalizado y mantiene las posiciones del romance', async () => {
 		const rima = { ...deviation, dimension: 'rima', relacion_norma: 'otra', v_ini: 379, v_fin: 381,
 			notacion_rima_observada: 'a – a' };

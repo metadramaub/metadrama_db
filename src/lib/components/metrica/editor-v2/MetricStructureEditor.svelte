@@ -89,6 +89,7 @@
 		rejilla?: Rejilla | null;
 		rimaObservada?: ReturnType<typeof resolverRimaObservada>;
 		medidasObservadas?: TramoDeMedidaObservada[];
+		resumenConAdicionales?: string | null;
 		desviaciones?: Snippet;
 		fragmentos?: MetricDeviationDraft[];
 		resumenFragmento?: Snippet<[MetricDeviationDraft]>;
@@ -1374,6 +1375,11 @@
 		return lecturaDeLaUnidad(unit)?.notacion ?? null;
 	}
 
+	export function medidaYRimaEn(verso: number) {
+		const unidad = unidadesRaiz.find(({ unit }: { unit: MetricUnitDraft }) => unit.v_ini <= verso && verso <= unit.v_fin)?.unit;
+		return unidad ? lecturaDeLaUnidad(unidad)?.versos.get(verso) : undefined;
+	}
+
 	export function rimaComunParaElFragmento(posiciones: number[], longitud: number): string | null {
 		const completas = unidadesRaiz.filter(({ unit }: { unit: MetricUnitDraft }) =>
 			!unit.arquitectura_id && unit.v_fin - unit.v_ini + 1 === longitud &&
@@ -1607,6 +1613,7 @@
 		if (!hayRimaObservada && !medidasObservadas.length && letras.size === 0 && medidas.size === 0 && base === null) return null;
 
 		const piezas: string[] = [];
+		const lecturaPorVerso = new Map<number, { silabas: number | null; rima: string | null }>();
 		for (const posicion of posicionesDelPatron) {
 			if (cortes.has(posicion) && piezas.length > 0) piezas.push('|');
 			const verso = unit.v_ini + posicion - 1;
@@ -1616,6 +1623,8 @@
 				: medidaObservada;
 			const observada = hayRimaObservada ? rimaObservada?.posicion(verso) : null;
 			const letra = (observada?.desviacion ? observada.signo : letras.get(posicion)) ?? '';
+			const rimaDeclarada = observada?.desviacion ? observada.signo : letrasDeclaradas.get(posicion) ?? null;
+			lecturaPorVerso.set(verso, { silabas: silabas ?? null, rima: rimaDeclarada });
 			const simbolo =
 				letra && letra !== '-' && silabas !== null && silabas !== undefined
 					? normalizeRhymeSymbol(letra, silabas)
@@ -1623,7 +1632,7 @@
 			piezas.push(`${silabas ?? (medidaObservada === null ? '?' : pendientes.has(posicion) ? 'q' : '')}${simbolo}`);
 		}
 		const escrita = piezas.join(' ').replace(/\s\|\s/gu, ' | ').trim();
-		return { notacion: escrita ? [escrita, ...regimenes].join(' · ') : null, letrasDeclaradas };
+		return { notacion: escrita ? [escrita, ...regimenes].join(' · ') : null, letrasDeclaradas, versos: lecturaPorVerso };
 	}
 
 	/**
@@ -2950,6 +2959,9 @@
 			{:else if notacionDeLaSecuencia && !props.fragmentos?.length}
 				<p class="px-3 py-2.5 text-sm tabular-nums">{notacionDeLaSecuencia}</p>
 			{:else}
+				{#if props.resumenConAdicionales}
+					<p class="px-3 pt-2.5 text-sm tabular-nums">{props.resumenConAdicionales}</p>
+				{/if}
 				<ol class="space-y-1 px-3 py-2.5" aria-label="Tramos en orden de verso">
 					{#each filasDelResumen as fila}
 						{#if fila.tipo === 'fragmento'}

@@ -138,6 +138,7 @@ export interface PublicFichaDesviacion {
 	rasgo_observado?: (PublicValorObservado & { rasgo_id: string; rasgo_slug: string; rasgo_nombre: string }) | null;
 	notacion_rima_observada?: string | null;
 	notacion_rima_del_tramo?: string | null;
+	versos_adicionales?: import('$lib/metrica/structural-additions').VersoAdicional[] | null;
 	posiciones_del_patron?: number[] | null;
 	tratamiento_extension?: import('$lib/metrica/structural-additions').TratamientoExtension | null;
 	forma_del_tramo?: {
@@ -185,6 +186,7 @@ export interface PublicFichaSecuencia {
 	/** Una disposición definitoria única, cuando hace falta dar contexto a una desviación. */
 	patron_rima_base?: string | null;
 	patron_metro_base?: (number | null)[] | null;
+	unidades_rima?: import('$lib/metrica/structural-additions').MetricVerseRange[] | null;
 }
 
 export interface PublicFichaSinopsisMetricaSecuencia {

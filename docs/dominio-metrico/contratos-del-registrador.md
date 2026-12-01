@@ -117,6 +117,14 @@ la correspondencia entre las posiciones del patrón y la numeración de trabajo.
 solapados cuentan una sola vez. Las anotaciones antiguas `estructura / sobra` siguen siendo
 legibles por el importador.
 
+En la misma desviación se pueden precisar las sílabas y la rima de cada verso adicional.
+El atajo toma los datos conocidos del verso contiguo. La letra conserva la clase de rima
+de su estrofa, con las vocales que ya constan en la anotación. Entre dos estrofas se indica la
+que corresponde. El guion marca un verso suelto y el campo vacío deja la rima por determinar.
+La ficha y el análisis reciben `versos_adicionales` junto con el patrón y, si las hay, las
+unidades de referencia. Los versos adicionales conservan su numeración y quedan fuera de la
+comprobación del patrón.
+
 **Repetición** señala la aparición de uno o varios versos que recuperan otros versos de la obra.
 Es una caracterización por rango que puede coincidir con **Cantado**. La comprobación de la
 estrofa depende de la desviación de extensión y su lectura.

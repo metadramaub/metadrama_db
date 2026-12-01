@@ -6,14 +6,19 @@
 		structuralAdditionRanges,
 		rangesOutsideCompleteUnits,
 		exceptionalLengthRanges,
-		continuaElPatron
+		continuaElPatron,
+		errorDeVersosAdicionales,
+		leerMedidaYRima,
+		metricAdditionCoordinates,
+		unidadesParaRimaAdicional,
+		type VersoAdicional
 	} from '$lib/metrica/structural-additions';
 	import { errorDeCoherenciaDeRasgos } from './coherencia-rasgos';
 	import { disposicionesDeQuebrados, disposicionCompatible } from './disposiciones-quebrados';
 	import { preguntaAplica, tiposDeRimaAfirmados } from './regimen-respondido';
 	import { componerEsquemaEscrito, leerEsquemaEscrito, separarRegimen } from '$lib/metrica/esquema-rima-escrito';
 	import { errorDeRimaObservada, resolverRimaObservada, rimaAplicadaAlTramo } from '$lib/metrica/rima-observada';
-	import { medidaObservadaEn, type TramoDeMedidaObservada } from '$lib/metrica/medida-observada';
+	import { medidaObservadaEn, notacionConVersosAdicionales, type TramoDeMedidaObservada } from '$lib/metrica/medida-observada';
 	import ObservedRhymeGrid from '$lib/components/metrica/ObservedRhymeGrid.svelte';
 	import {
 		errorDePosicionesDelPatron,
@@ -191,6 +196,7 @@
 		validarEsquemasEscritos: () => string | null;
 		tieneResumenFinal: () => boolean;
 		rimaComunParaElFragmento: (posiciones: number[], longitud: number) => string | null;
+		medidaYRimaEn: (verso: number) => { silabas: number | null; rima: string | null } | undefined;
 	} | null>(null);
 	let identificationForced = $state(false);
 	let rangoExplicito = untrack(() => Boolean(props.initialDraft.secuencia_id || props.initialDraft.anotacion_id));
@@ -658,6 +664,7 @@
 
 	function elegirTratamiento(deviation: MetricDeviationDraft, tratamiento: MetricDeviationDraft['tratamiento_extension']) {
 		deviation.tratamiento_extension = tratamiento ?? null;
+		if (!continuaElPatron(deviation)) deviation.versos_adicionales = null;
 		if (tratamiento !== 'fragmento_patron') deviation.posiciones_del_patron = null;
 		if (tratamiento !== 'otra_forma') fijarArquitecturaDelTramo(deviation, '');
 	}
@@ -1281,6 +1288,11 @@
 			deviation.v_fin = fin;
 		}
 		deviation.posiciones_del_patron = null;
+		if (deviation.versos_adicionales?.length) {
+			deviation.versos_adicionales = deviation.versos_adicionales.filter(
+				({ verso }) => verso >= deviation.v_ini && verso <= deviation.v_fin
+			);
+		}
 		if (deviation.tratamiento_extension === 'fragmento_patron') deviation.notacion_rima_del_tramo = null;
 		if (deviation.arquitectura_del_tramo_id &&
 			!arquitecturasDelTramo(deviation).some((a) => a.arquitectura_id === deviation.arquitectura_del_tramo_id)) {
@@ -1359,11 +1371,44 @@
 			? { ...tramo, notacion_rima_del_tramo: esquema.notacion }
 			: { ...tramo, esquema_rima_observado: { notacion: esquema.notacion } };
 	}));
+	const unidadesDeRima = $derived(draft.unidades.filter((unidad) => !unidad.realizacion_padre_id)
+		.sort((a, b) => a.v_ini - b.v_ini));
 	const rimaObservada = $derived(resolverRimaObservada(
-		draft.v_ini, draft.v_fin, patronDeRimaDeSecuencia, desviacionesParaRima
+		draft.v_ini, draft.v_fin, patronDeRimaDeSecuencia, desviacionesParaRima, unidadesDeRima
 	));
+	const rangosAdicionales = $derived(structuralAdditionRanges(draft.v_ini, draft.v_fin, draft.desviaciones));
+	const coordenadasAdicionales = $derived(metricAdditionCoordinates(rangosAdicionales));
 	const rimaDelFragmento = $derived(rimaDelPatron(patronDeRimaDeSecuencia));
 	const medidasObservadas = $derived(tramosDeMedidaObservada(props.catalog.domain, draft.desviaciones));
+	const resumenConAdicionales = $derived(longitudDelPatron !== null && medidasDelPatron?.length === longitudDelPatron
+		? notacionConVersosAdicionales(draft.v_ini, draft.v_fin, medidasDelPatron, draft.desviaciones,
+			medidasObservadas, (verso) => rimaObservada.posicion(verso).signo)
+		: null);
+
+	function fijarDetalleAdicional(tramo: MetricDeviationDraft, verso: number, cambio: Partial<VersoAdicional>) {
+		const actuales = tramo.versos_adicionales ?? [];
+		const anterior = actuales.find((dato) => dato.verso === verso);
+		const dato = { verso, silabas: null, rima: null, unidad_rima: null, ...anterior, ...cambio };
+		if (!dato.rima || dato.rima === '-') dato.unidad_rima = null;
+		const restantes = actuales.filter((detalle) => detalle.verso !== verso);
+		tramo.versos_adicionales = dato.silabas === null && dato.rima === null
+			? restantes : [...restantes, dato].sort((a, b) => a.verso - b.verso);
+	}
+
+	function referenciaAdicional(tramo: MetricDeviationDraft) {
+		const verso = tramo.v_ini > draft.v_ini ? tramo.v_ini - 1 : tramo.v_fin + 1;
+		if (verso > draft.v_fin || rangosAdicionales.some((rango) => verso >= rango.v_ini && verso <= rango.v_fin)) return null;
+		const lectura = structureEditor?.medidaYRimaEn(verso);
+		const observada = medidaObservadaEn(medidasObservadas, verso);
+		const silabas = lectura?.silabas ?? (observada === undefined && longitudDelPatron !== null &&
+			normativeMetricLength(draft.v_ini, draft.v_fin, draft.desviaciones) === longitudDelPatron
+			? medidasDelPatron?.[coordenadasAdicionales.toNorm(verso) - draft.v_ini] ?? null : observada ?? null);
+		const rima = lectura?.rima ?? rimaObservada.posicion(verso).signo;
+		return silabas !== null || rima !== null ? {
+			verso, silabas, rima,
+			unidad_rima: unidadesDeRima.find((unidad) => unidad.v_ini <= verso && verso <= unidad.v_fin)?.v_ini ?? null
+		} : null;
+	}
 	const filasSinUnidades = $derived.by(() => {
 		const fueraDeFragmentos = (tramo: { v_ini: number; v_fin: number }) =>
 			!fragmentosDelPatron.some((fragmento) => fragmento.v_ini <= tramo.v_ini && fragmento.v_fin >= tramo.v_fin);
@@ -1778,6 +1823,8 @@
 		if (errorRima) return errorRima;
 		const errorFragmento = errorDePosicionesDelPatron(draft.desviaciones, longitudDelPatron);
 		if (errorFragmento) return errorFragmento;
+		const errorAdicionales = errorDeVersosAdicionales(draft.desviaciones, draft.v_ini, draft.v_fin, unidadesDeRima);
+		if (errorAdicionales) return errorAdicionales;
 
 		for (const group of sequenceChoiceGroups) {
 			const grupoId = String(group.grupo_eleccion_id);
@@ -2343,6 +2390,7 @@
 							rejilla={normGrid}
 							{rimaObservada}
 							{medidasObservadas}
+							{resumenConAdicionales}
 							desviaciones={bloqueDeDesviaciones}
 							fragmentos={fragmentosDelPatron}
 							{resumenFragmento}
@@ -2393,6 +2441,9 @@
 				{#if filasSinUnidades.length > 0}
 					<section id="metrica-resultado" aria-labelledby="metrica-resultado-titulo" class="border border-[color:var(--border)]">
 						<h3 id="metrica-resultado-titulo" class="form-grid-title border-b border-[color:var(--border)] bg-[color:var(--muted)] px-3 py-2">Qué se va a registrar</h3>
+						{#if resumenConAdicionales}
+							<p class="px-3 pt-2.5 text-sm tabular-nums">{resumenConAdicionales}</p>
+						{/if}
 						<ol class="space-y-1 px-3 py-2.5" aria-label="Tramos en orden de verso">
 							{#each filasSinUnidades as fila}
 								{#if fila.tipo === 'fragmento'}
@@ -2463,7 +2514,10 @@
 			{#if arquitectura}
 				<span class="text-xs text-[color:var(--muted-foreground)]">{arquitectura.nombre}</span>
 			{/if}
-			{#if notacion}
+			{#if adicionales && fragmento.versos_adicionales?.length}
+				<span class="font-mono text-xs">{fragmento.versos_adicionales.map((dato) =>
+					leerMedidaYRima(dato.silabas ?? null, rimaObservada.posicion(dato.verso).signo)).join(' ')}</span>
+			{:else if notacion}
 				<span class="font-mono text-xs">{String(notacion)}</span>
 			{/if}
 			{#if admitePosicionesDelPatron(fragmento) && !lectura?.rimaCompleta}
@@ -2717,7 +2771,63 @@
 								</select>
 							</label>
 							{#if continuaElPatron(deviation)}
+								{@const referencia = referenciaAdicional(deviation)}
 									<p class="form-help sm:col-span-2 xl:col-span-6">Elige esta opción si los demás versos forman una estrofa completa. El tramo marcado cuenta en el pasaje.</p>
+								<details class="col-span-full border-l border-[color:var(--border)] pl-3"
+									open={untrack(() => Boolean(deviation.versos_adicionales?.length))}>
+									<summary class="cursor-pointer text-sm">Medida y rima de los versos adicionales</summary>
+									<div class="mt-2 max-w-xl space-y-3">
+										{#each Array.from({ length: deviation.v_fin - deviation.v_ini + 1 }, (_, i) => deviation.v_ini + i) as verso (verso)}
+											{@const dato = deviation.versos_adicionales?.find((detalle) => detalle.verso === verso)}
+											{@const unidades = unidadesParaRimaAdicional(verso, unidadesDeRima)}
+											<div class="flex flex-wrap items-end gap-x-3 gap-y-2" role="group" aria-label={`Verso ${verso}`}>
+												<span class="self-center text-sm tabular-nums">v. {verso}</span>
+												<label class="form-field w-24">
+													<span class="form-label">Sílabas</span>
+													<input class="h-9 w-full border border-[color:var(--border)] px-2 text-sm" type="number" min="1" max="99"
+														value={dato?.silabas ?? ''} placeholder="—"
+														onchange={(event) => {
+															const silabas = event.currentTarget.valueAsNumber;
+															fijarDetalleAdicional(deviation, verso, { silabas: Number.isInteger(silabas) && silabas >= 1 && silabas <= 99 ? silabas : null });
+														}} />
+												</label>
+												<label class="form-field w-20">
+													<span class="form-label">Rima</span>
+													<input class="h-9 w-full border border-[color:var(--border)] px-2 text-sm" type="text" maxlength="1"
+														value={dato?.rima ?? ''} placeholder="—" aria-describedby={`ayuda-rima-adicional-${deviationIndex}`}
+														oninput={(event) => {
+															const texto = event.currentTarget.value.replace(/[–—]/gu, '-');
+															const rima = /^[A-Za-z-]$/u.test(texto) ? texto : null;
+															event.currentTarget.value = rima ?? '';
+															fijarDetalleAdicional(deviation, verso, { rima, unidad_rima: dato?.unidad_rima ?? (unidades.length === 1 ? unidades[0].v_ini : null) });
+														}} />
+												</label>
+												{#if dato?.rima && dato.rima !== '-' && (unidades.length > 1 ||
+													(dato.unidad_rima != null && !unidades.some((unidad) => unidad.v_ini === dato.unidad_rima)))}
+													<label class="form-field">
+														<span class="form-label">Rima de la estrofa</span>
+														<select class="h-9 border border-[color:var(--border)] bg-white px-2 text-sm" value={dato.unidad_rima ?? ''}
+															onchange={(event) => fijarDetalleAdicional(deviation, verso, { unidad_rima: Number(event.currentTarget.value) || null })}>
+															<option value="">Elige una estrofa</option>
+															{#each unidades as unidad}
+																<option value={unidad.v_ini}>Vv. {unidad.v_ini}–{unidad.v_fin}</option>
+															{/each}
+														</select>
+													</label>
+												{/if}
+												{#if referencia}
+													<button type="button" class="link-action my-1 text-xs"
+														onclick={() => fijarDetalleAdicional(deviation, verso, {
+															silabas: referencia.silabas ?? dato?.silabas ?? null,
+															rima: referencia.rima ?? dato?.rima ?? null,
+															unidad_rima: referencia.rima == null ? dato?.unidad_rima ?? null : referencia.unidad_rima
+														})}>Tomar del v. {referencia.verso}</button>
+												{/if}
+											</div>
+										{/each}
+										<p id={`ayuda-rima-adicional-${deviationIndex}`} class="form-help">Usa la letra de la estrofa. Un guion indica verso suelto. Puedes dejar los campos en blanco.</p>
+									</div>
+								</details>
 							{/if}
 						{/if}
 					{/if}
