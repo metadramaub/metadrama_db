@@ -31,6 +31,7 @@ export type Database = {
           tradicion_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           afirmacion_id?: string
           arquitectura_id?: string | null
@@ -161,6 +162,7 @@ export type Database = {
           v_ini: number
           valor_rasgo_observado_id: string | null
         }
+        ComputedFields: never
         Insert: {
           anotacion_id: string
           arquitectura_del_tramo_id?: string | null
@@ -222,6 +224,13 @@ export type Database = {
             columns: ["arquitectura_del_tramo_id"]
             isOneToOne: false
             referencedRelation: "arquitecturas_forma"
+            referencedColumns: ["arquitectura_id"]
+          },
+          {
+            foreignKeyName: "anotacion_desviaciones_arquitectura_del_tramo_id_fkey"
+            columns: ["arquitectura_del_tramo_id"]
+            isOneToOne: false
+            referencedRelation: "arquitecturas_reglas_longitud"
             referencedColumns: ["arquitectura_id"]
           },
           {
@@ -293,7 +302,9 @@ export type Database = {
           valor_rasgo_id: string | null
           valor_texto: string | null
           variedad_id: string | null
+          firma_de_eleccion: string | null
         }
+        ComputedFields: "firma_de_eleccion"
         Insert: {
           anotacion_id: string
           created_at?: string
@@ -413,6 +424,7 @@ export type Database = {
           updated_at: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -463,6 +475,7 @@ export type Database = {
           v_fin: number
           v_ini: number
         }
+        ComputedFields: never
         Insert: {
           anotacion_id: string
           arquitectura_id?: string | null
@@ -546,6 +559,7 @@ export type Database = {
           v_fin: number
           v_ini: number
         }
+        ComputedFields: never
         Insert: {
           anotacion_id?: string
           arquitectura_id?: string | null
@@ -655,6 +669,7 @@ export type Database = {
           updated_at: string
           valor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           arquitectura_id: string
           created_at?: string
@@ -728,6 +743,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           arquitectura_id?: string
@@ -822,18 +838,19 @@ export type Database = {
           contenido_cambiado_en: string
           entidad_id: string | null
           generado_en: string
-          payload: Json
+          payload: NonNullable<Json>
           sucio: boolean
           tipo: string
           version_esquema: number
         }
+        ComputedFields: never
         Insert: {
           alcance?: string
           clave: string
           contenido_cambiado_en?: string
           entidad_id?: string | null
           generado_en?: string
-          payload: Json
+          payload: NonNullable<Json>
           sucio?: boolean
           tipo: string
           version_esquema: number
@@ -844,7 +861,7 @@ export type Database = {
           contenido_cambiado_en?: string
           entidad_id?: string | null
           generado_en?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           sucio?: boolean
           tipo?: string
           version_esquema?: number
@@ -853,30 +870,31 @@ export type Database = {
       }
       asignaciones_historial: {
         Row: {
-          antes: Json
+          antes: NonNullable<Json>
           cambio_id: string
           created_at: string
-          despues: Json
+          despues: NonNullable<Json>
           lote_id: string
           obra_id: string
           operacion: string
           realizado_por: string
         }
+        ComputedFields: never
         Insert: {
-          antes: Json
+          antes: NonNullable<Json>
           cambio_id?: string
           created_at?: string
-          despues: Json
+          despues: NonNullable<Json>
           lote_id: string
           obra_id: string
           operacion: string
           realizado_por: string
         }
         Update: {
-          antes?: Json
+          antes?: NonNullable<Json>
           cambio_id?: string
           created_at?: string
-          despues?: Json
+          despues?: NonNullable<Json>
           lote_id?: string
           obra_id?: string
           operacion?: string
@@ -921,6 +939,7 @@ export type Database = {
           orden: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           atribucion_id: string
           autor_id: string
@@ -962,6 +981,7 @@ export type Database = {
           tipo_atribucion_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           atribucion_evidencia_id?: string
           atribucion_id: string
@@ -1011,6 +1031,7 @@ export type Database = {
           tipo_atribucion_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           atribucion_id?: string
           composicion_autoria_id?: string | null
@@ -1109,6 +1130,7 @@ export type Database = {
           viaf_id: string | null
           wikidata_id: string | null
         }
+        ComputedFields: never
         Insert: {
           autor_id?: string
           bnedatos_id?: string | null
@@ -1145,10 +1167,11 @@ export type Database = {
           n_obras_completas: number
           numero_efectivo_formas_agregado: number | null
           numero_efectivo_formas_medio: number | null
-          perfil_formas: Json
-          perfil_formas_hijos: Json
+          perfil_formas: NonNullable<Json>
+          perfil_formas_hijos: NonNullable<Json>
           total_versos_autor: number
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string
           alcance: string
@@ -1158,8 +1181,8 @@ export type Database = {
           n_obras_completas?: number
           numero_efectivo_formas_agregado?: number | null
           numero_efectivo_formas_medio?: number | null
-          perfil_formas?: Json
-          perfil_formas_hijos?: Json
+          perfil_formas?: NonNullable<Json>
+          perfil_formas_hijos?: NonNullable<Json>
           total_versos_autor?: number
         }
         Update: {
@@ -1171,8 +1194,8 @@ export type Database = {
           n_obras_completas?: number
           numero_efectivo_formas_agregado?: number | null
           numero_efectivo_formas_medio?: number | null
-          perfil_formas?: Json
-          perfil_formas_hijos?: Json
+          perfil_formas?: NonNullable<Json>
+          perfil_formas_hijos?: NonNullable<Json>
           total_versos_autor?: number
         }
         Relationships: [
@@ -1193,6 +1216,7 @@ export type Database = {
           modelo_version: number
           revision: number
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string
           actualizado_por?: string | null
@@ -1234,6 +1258,7 @@ export type Database = {
           user_id: string
           visible_publico: boolean
         }
+        ComputedFields: never
         Insert: {
           comentario: string
           comentario_id?: string
@@ -1355,6 +1380,7 @@ export type Database = {
           descripcion: string | null
           nombre: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           codigo: string
@@ -1381,10 +1407,11 @@ export type Database = {
           forma: string
           id: string
           literal: string
-          procedencia: Json
+          procedencia: NonNullable<Json>
           revisado_en: string | null
           revisado_por: string | null
         }
+        ComputedFields: never
         Insert: {
           arquitectura?: string | null
           creado_en?: string
@@ -1392,7 +1419,7 @@ export type Database = {
           forma: string
           id?: string
           literal: string
-          procedencia: Json
+          procedencia: NonNullable<Json>
           revisado_en?: string | null
           revisado_por?: string | null
         }
@@ -1403,7 +1430,7 @@ export type Database = {
           forma?: string
           id?: string
           literal?: string
-          procedencia?: Json
+          procedencia?: NonNullable<Json>
           revisado_en?: string | null
           revisado_por?: string | null
         }
@@ -1419,6 +1446,7 @@ export type Database = {
           v_fin: number
           v_ini: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           cuadro_id?: string
@@ -1454,6 +1482,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           last_seen_at?: string | null
@@ -1496,6 +1525,7 @@ export type Database = {
           updated_at: string
           variedad_id: string | null
         }
+        ComputedFields: never
         Insert: {
           alias_id?: string
           arquitectura_id?: string | null
@@ -1635,6 +1665,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean | null
           created_at?: string
@@ -1687,6 +1718,7 @@ export type Database = {
           valor_rasgo_id: string | null
           variedad_id: string | null
         }
+        ComputedFields: never
         Insert: {
           arquitectura_id: string
           created_at?: string
@@ -1800,6 +1832,7 @@ export type Database = {
           rol: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           esquema_metrico_id: string
@@ -1848,6 +1881,7 @@ export type Database = {
           posicion_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           alternativa?: number
           created_at?: string
@@ -1904,6 +1938,7 @@ export type Database = {
           ubicacion_origen: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bloque_destino?: number | null
           bloque_origen?: number
@@ -1957,6 +1992,7 @@ export type Database = {
           ubicacion: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bloque?: number
           clase_rima?: string | null
@@ -2007,6 +2043,7 @@ export type Database = {
           valor_numero: number | null
           valor_texto: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           descripcion?: string | null
@@ -2059,6 +2096,7 @@ export type Database = {
           tipo_secuencia: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           arquitectura_id: string
           created_at?: string
@@ -2123,6 +2161,7 @@ export type Database = {
           tipo_secuencia: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           arquitectura_id: string
           created_at?: string
@@ -2198,6 +2237,7 @@ export type Database = {
           metro_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           estrofa_tipo_id: string
@@ -2248,6 +2288,7 @@ export type Database = {
           versos_max: number | null
           versos_min: number | null
         }
+        ComputedFields: never
         Insert: {
           arquitectura_id: string
           arquitectura_referenciada_id?: string | null
@@ -2351,6 +2392,7 @@ export type Database = {
           fecha_asignacion: string | null
           fecha_cambio_estado: string | null
           fecha_publicacion: string | null
+          importacion_reutilizada: string | null
           inicio_elaboracion: string | null
           obra_id: string
           observaciones: string | null
@@ -2361,6 +2403,7 @@ export type Database = {
           updated_at: string
           visible_publico: boolean | null
         }
+        ComputedFields: never
         Insert: {
           autor_ficha_publico?: string | null
           bibliografia?: string | null
@@ -2371,6 +2414,7 @@ export type Database = {
           fecha_asignacion?: string | null
           fecha_cambio_estado?: string | null
           fecha_publicacion?: string | null
+          importacion_reutilizada?: string | null
           inicio_elaboracion?: string | null
           obra_id: string
           observaciones?: string | null
@@ -2391,6 +2435,7 @@ export type Database = {
           fecha_asignacion?: string | null
           fecha_cambio_estado?: string | null
           fecha_publicacion?: string | null
+          importacion_reutilizada?: string | null
           inicio_elaboracion?: string | null
           obra_id?: string
           observaciones?: string | null
@@ -2415,6 +2460,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "vocabularios"
             referencedColumns: ["termino_id"]
+          },
+          {
+            foreignKeyName: "fichas_completas_importacion_reutilizada_fkey"
+            columns: ["importacion_reutilizada"]
+            isOneToOne: false
+            referencedRelation: "importaciones_metricas"
+            referencedColumns: ["importacion_id"]
+          },
+          {
+            foreignKeyName: "fichas_completas_importacion_reutilizada_fkey"
+            columns: ["importacion_reutilizada"]
+            isOneToOne: false
+            referencedRelation: "obras_editoriales"
+            referencedColumns: ["importacion_id"]
           },
           {
             foreignKeyName: "fichas_completas_obra_id_fkey"
@@ -2452,6 +2511,7 @@ export type Database = {
           tipo_relacion: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cantidad_max?: number | null
           cantidad_min?: number | null
@@ -2522,6 +2582,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -2583,6 +2644,7 @@ export type Database = {
           tradicion_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           cronologia?: string | null
@@ -2638,6 +2700,7 @@ export type Database = {
           updated_at: string
           url: string | null
         }
+        ComputedFields: never
         Insert: {
           anio?: number | null
           autoria?: string | null
@@ -2676,6 +2739,7 @@ export type Database = {
           obra_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           grupo_atribucion_id?: string
@@ -2743,6 +2807,7 @@ export type Database = {
           tipo_control: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           alcance?: string
@@ -2832,10 +2897,10 @@ export type Database = {
       }
       importaciones_metricas: {
         Row: {
-          autor_id: string
+          autor_id: string | null
           coincidencias_revisadas: string[]
-          datos_confirmados: Json
-          entrada_original: Json
+          datos_confirmados: NonNullable<Json>
+          entrada_original: NonNullable<Json>
           genero_id: string
           importacion_id: string
           importado_en: string
@@ -2846,11 +2911,12 @@ export type Database = {
           sha256_jsonb: string
           usada_en_corpus: boolean
         }
+        ComputedFields: never
         Insert: {
-          autor_id: string
+          autor_id?: string | null
           coincidencias_revisadas?: string[]
-          datos_confirmados: Json
-          entrada_original: Json
+          datos_confirmados: NonNullable<Json>
+          entrada_original: NonNullable<Json>
           genero_id: string
           importacion_id?: string
           importado_en?: string
@@ -2862,10 +2928,10 @@ export type Database = {
           usada_en_corpus?: boolean
         }
         Update: {
-          autor_id?: string
+          autor_id?: string | null
           coincidencias_revisadas?: string[]
-          datos_confirmados?: Json
-          entrada_original?: Json
+          datos_confirmados?: NonNullable<Json>
+          entrada_original?: NonNullable<Json>
           genero_id?: string
           importacion_id?: string
           importado_en?: string
@@ -2931,6 +2997,7 @@ export type Database = {
           v_fin: number
           v_ini: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           jornada_id?: string
@@ -2976,16 +3043,17 @@ export type Database = {
       metrica_minima_secuencias: {
         Row: {
           arquitectura_id: string | null
-          datos_minimos: Json
+          datos_minimos: NonNullable<Json>
           forma_id: string | null
           importacion_id: string
           secuencia_id: string
           segmentacion: string
           segmento_ref: string
         }
+        ComputedFields: never
         Insert: {
           arquitectura_id?: string | null
-          datos_minimos: Json
+          datos_minimos: NonNullable<Json>
           forma_id?: string | null
           importacion_id: string
           secuencia_id: string
@@ -2994,7 +3062,7 @@ export type Database = {
         }
         Update: {
           arquitectura_id?: string | null
-          datos_minimos?: Json
+          datos_minimos?: NonNullable<Json>
           forma_id?: string | null
           importacion_id?: string
           secuencia_id?: string
@@ -3073,6 +3141,7 @@ export type Database = {
           silabas: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           alternativa?: number
           created_at?: string
@@ -3124,9 +3193,10 @@ export type Database = {
           tipo_cesura: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
-          arte?: string | null
+          arte?: never
           composicion?: string | null
           created_at?: string
           descripcion?: string | null
@@ -3142,7 +3212,7 @@ export type Database = {
         }
         Update: {
           activo?: boolean
-          arte?: string | null
+          arte?: never
           composicion?: string | null
           created_at?: string
           descripcion?: string | null
@@ -3169,39 +3239,40 @@ export type Database = {
       migracion_secuencias: {
         Row: {
           anotacion_id: string | null
-          correcciones: Json
+          correcciones: NonNullable<Json>
           migrada_en: string
           migrada_por: string | null
           notas: string | null
           obra_id: string
           origen_termino_id: string | null
-          respuestas: Json
+          respuestas: NonNullable<Json>
           resultado: string
           secuencia_id: string
           termino_legado: string | null
         }
+        ComputedFields: never
         Insert: {
           anotacion_id?: string | null
-          correcciones?: Json
+          correcciones?: NonNullable<Json>
           migrada_en?: string
           migrada_por?: string | null
           notas?: string | null
           obra_id: string
           origen_termino_id?: string | null
-          respuestas?: Json
+          respuestas?: NonNullable<Json>
           resultado: string
           secuencia_id: string
           termino_legado?: string | null
         }
         Update: {
           anotacion_id?: string | null
-          correcciones?: Json
+          correcciones?: NonNullable<Json>
           migrada_en?: string
           migrada_por?: string | null
           notas?: string | null
           obra_id?: string
           origen_termino_id?: string | null
-          respuestas?: Json
+          respuestas?: NonNullable<Json>
           resultado?: string
           secuencia_id?: string
           termino_legado?: string | null
@@ -3277,6 +3348,7 @@ export type Database = {
           updated_at: string
           variantes_titulo: string[] | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           genero_id?: string | null
@@ -3314,6 +3386,7 @@ export type Database = {
           corpus_id: string
           obra_id: string
         }
+        ComputedFields: never
         Insert: {
           corpus_id: string
           obra_id: string
@@ -3364,6 +3437,7 @@ export type Database = {
           inicio_inclusivo: boolean
           obra_id: string
         }
+        ComputedFields: never
         Insert: {
           aproximada?: boolean
           clase: string
@@ -3439,6 +3513,7 @@ export type Database = {
           tramos: Json | null
           variaciones_presentes: string[] | null
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string | null
           autores?: string[]
@@ -3531,6 +3606,7 @@ export type Database = {
           revisor_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           asignado_por: string
           created_at?: string
@@ -3577,6 +3653,7 @@ export type Database = {
           timestamp: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: number
@@ -3606,6 +3683,7 @@ export type Database = {
           updated_at: string
           valor_id: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -3662,6 +3740,7 @@ export type Database = {
           tipo_valor: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           created_at?: string
@@ -3705,6 +3784,7 @@ export type Database = {
           repeticion_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bloque?: number
           bloque_origen?: number | null
@@ -3753,6 +3833,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           arquitectura_id: string
           created_at?: string
@@ -3820,6 +3901,7 @@ export type Database = {
           seccion_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activa?: boolean
           descripcion?: string | null
@@ -3851,6 +3933,7 @@ export type Database = {
           v_fin: number
           v_ini: number
         }
+        ComputedFields: never
         Insert: {
           caracterizacion_rango_id?: string
           created_at?: string
@@ -3914,6 +3997,7 @@ export type Database = {
           v_ini: number
           versos_partidos: boolean | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           estrofa_tipo_id?: string | null
@@ -3991,6 +4075,7 @@ export type Database = {
           v_fin: number
           v_ini: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           secuencia_id: string
@@ -4049,6 +4134,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           ambito_geografico?: string | null
@@ -4101,15 +4187,16 @@ export type Database = {
           caracterizacion_rango_id: string
           comentario_id: string
           obra_id: string
-          origen: Json
+          origen: NonNullable<Json>
           trasladado_en: string
           trasladado_por: string
         }
+        ComputedFields: never
         Insert: {
           caracterizacion_rango_id: string
           comentario_id: string
           obra_id: string
-          origen: Json
+          origen: NonNullable<Json>
           trasladado_en?: string
           trasladado_por: string
         }
@@ -4117,7 +4204,7 @@ export type Database = {
           caracterizacion_rango_id?: string
           comentario_id?: string
           obra_id?: string
-          origen?: Json
+          origen?: NonNullable<Json>
           trasladado_en?: string
           trasladado_por?: string
         }
@@ -4168,6 +4255,7 @@ export type Database = {
           updated_at: string
           variedad_id: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean
           arquitectura_id: string
@@ -4260,6 +4348,7 @@ export type Database = {
           tipo_rima_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activo?: boolean | null
           arte_metrico?: string | null
@@ -4353,6 +4442,7 @@ export type Database = {
           valor_texto: string | null
           variedad_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "anotacion_elecciones_anotacion_id_fkey"
@@ -4437,6 +4527,7 @@ export type Database = {
           origen: string | null
           residuo_versos: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       grupos_eleccion_metrica_resueltos: {
@@ -4462,6 +4553,7 @@ export type Database = {
           tipo_control: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       obras_consulta_publica: {
@@ -4481,6 +4573,7 @@ export type Database = {
           updated_at: string | null
           visible_publico: boolean | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "fichas_completas_editor_asignado_fkey"
@@ -4543,6 +4636,81 @@ export type Database = {
           variantes_titulo: string[] | null
           visible_publico: boolean | null
         }
+        ComputedFields: never
+        Insert: {
+          autor_ficha_publico?: string | null
+          autores?: string[] | null
+          bibliografia?: string | null
+          corpus?: string[] | null
+          created_at?: string | null
+          dataciones?: Json | null
+          edicion?: string | null
+          editor_asignado?: string | null
+          estado?: string | null
+          fecha_asignacion?: string | null
+          fecha_cambio_estado?: string | null
+          fecha_fin_metadrama?: number | null
+          fecha_fin_trad?: number | null
+          fecha_inicio_metadrama?: number | null
+          fecha_inicio_trad?: number | null
+          fecha_publicacion?: string | null
+          fuente_fecha?: string | null
+          genero_id?: string | null
+          importacion_id?: string | null
+          importado_por?: string | null
+          inicio_elaboracion?: string | null
+          obra_id?: string | null
+          observaciones?: string | null
+          procedencia_registro?: string | null
+          sin_eventos_sobrenaturales?: boolean | null
+          sin_figuras_donaire?: boolean | null
+          sin_personajes_sobrenaturales?: boolean | null
+          slug?: string | null
+          tipo_ficha?: string | null
+          titulo?: string | null
+          titulo_normalizado?: string | null
+          total_versos?: number | null
+          updated_at?: string | null
+          variantes_titulo?: string[] | null
+          visible_publico?: boolean | null
+        }
+        Update: {
+          autor_ficha_publico?: string | null
+          autores?: string[] | null
+          bibliografia?: string | null
+          corpus?: string[] | null
+          created_at?: string | null
+          dataciones?: Json | null
+          edicion?: string | null
+          editor_asignado?: string | null
+          estado?: string | null
+          fecha_asignacion?: string | null
+          fecha_cambio_estado?: string | null
+          fecha_fin_metadrama?: number | null
+          fecha_fin_trad?: number | null
+          fecha_inicio_metadrama?: number | null
+          fecha_inicio_trad?: number | null
+          fecha_publicacion?: string | null
+          fuente_fecha?: string | null
+          genero_id?: string | null
+          importacion_id?: string | null
+          importado_por?: string | null
+          inicio_elaboracion?: string | null
+          obra_id?: string | null
+          observaciones?: string | null
+          procedencia_registro?: string | null
+          sin_eventos_sobrenaturales?: boolean | null
+          sin_figuras_donaire?: boolean | null
+          sin_personajes_sobrenaturales?: boolean | null
+          slug?: string | null
+          tipo_ficha?: string | null
+          titulo?: string | null
+          titulo_normalizado?: string | null
+          total_versos?: number | null
+          updated_at?: string | null
+          variantes_titulo?: string[] | null
+          visible_publico?: boolean | null
+        }
         Relationships: [
           {
             foreignKeyName: "fichas_completas_editor_asignado_fkey"
@@ -4590,6 +4758,7 @@ export type Database = {
           valor_rasgo_id: string | null
           variedad_id: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       preguntas_metricas: {
@@ -4615,6 +4784,7 @@ export type Database = {
           tipo_control: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
       propuesta_elecciones_secuencia: {
@@ -4629,6 +4799,7 @@ export type Database = {
           unidad_v_fin: number | null
           unidad_v_ini: number | null
         }
+        ComputedFields: never
         Relationships: []
       }
       propuesta_metrica_secuencia: {
@@ -4649,6 +4820,7 @@ export type Database = {
           v_ini: number | null
           via: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "secuencias_metricas_estrofa_tipo_id_fkey"
@@ -4702,14 +4874,20 @@ export type Database = {
         Args: { p_arquitectura_id: string }
         Returns: boolean
       }
-      auth_is_admin_or_ip: { Args: never; Returns: boolean }
+      auth_is_admin_or_ip: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       auth_obra_es_detallada: { Args: { p_obra: string }; Returns: boolean }
       auth_puede_consultar_importacion: {
         Args: { p_obra: string }
         Returns: boolean
       }
       auth_puede_editar_obra: { Args: { p_obra_id: string }; Returns: boolean }
-      auth_puede_importar_metrica: { Args: never; Returns: boolean }
+      auth_puede_importar_metrica: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       auth_puede_ver_obra: { Args: { p_obra_id: string }; Returns: boolean }
       auth_respeta_limite_minima: { Args: { p_obra: string }; Returns: boolean }
       autor_ficha_artefacto_json: {
@@ -4721,8 +4899,14 @@ export type Database = {
         Args: { p_include_hidden?: boolean; p_obra_id: string }
         Returns: boolean
       }
-      capacidades_importador_metrico: { Args: never; Returns: Json }
-      catalogo_metrico_publico: { Args: never; Returns: boolean }
+      capacidades_importador_metrico: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      catalogo_metrico_publico: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       coincidencias_importacion_metrica: {
         Args: { p_titulo: string }
         Returns: {
@@ -4748,6 +4932,10 @@ export type Database = {
         Args: { p_desplazamientos?: Json; p_fila: Json; p_original: Json }
         Returns: undefined
       }
+      comprobar_rima_de_copla_real: {
+        Args: { p_anotacion: string }
+        Returns: undefined
+      }
       consultar_importacion_metrica: {
         Args: { p_importacion: string }
         Returns: Json
@@ -4761,16 +4949,35 @@ export type Database = {
         Returns: number
       }
       destino_importacion_metrica: { Args: { p_obra: string }; Returns: Json }
+      editar_metrica_ficha_basica: {
+        Args: {
+          p_actor: string
+          p_datos: Json
+          p_importacion: string
+          p_modificado_en: string
+        }
+        Returns: undefined
+      }
       eliminar_ficha_basica: {
         Args: { p_confirmacion: string; p_importacion: string }
         Returns: Json
+      }
+      encargar_completa_desde_basica: {
+        Args: { p_editor: string; p_obra: string }
+        Returns: undefined
       }
       escribir_dataciones_obra: {
         Args: { p_dataciones: Json; p_obra: string }
         Returns: undefined
       }
-      esquema_documento_minimo: { Args: never; Returns: Json }
-      esquema_extraccion_minima: { Args: never; Returns: Json }
+      esquema_documento_minimo: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      esquema_extraccion_minima: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       establecer_permiso_importacion: {
         Args: { p_editor: string; p_permitir: boolean }
         Returns: undefined
@@ -4795,9 +5002,17 @@ export type Database = {
         Args: { p_anotacion: string }
         Returns: string
       }
-      finalizar_recompute_datos_publicos: { Args: never; Returns: number }
+      finalizar_recompute_datos_publicos: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       firma_de_eleccion: {
-        Args: { e: Database["public"]["Tables"]["anotacion_elecciones"]["Row"] }
+        Args: {
+          e: Omit<
+            Database["public"]["Tables"]["anotacion_elecciones"]["Row"],
+            Database["public"]["Tables"]["anotacion_elecciones"]["ComputedFields"]
+          >
+        }
         Returns: string
       }
       formas_de_la_obra: {
@@ -4837,9 +5052,15 @@ export type Database = {
         Returns: undefined
       }
       get_autor_publico: { Args: { p_slug: string }; Returns: Json }
-      get_autores_listado_publico: { Args: never; Returns: Json }
-      get_catalogo_formas_publicas: { Args: never; Returns: Json }
-      get_equipo_publico: { Args: never; Returns: Json }
+      get_autores_listado_publico: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_catalogo_formas_publicas: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_equipo_publico: { Args: Record<PropertyKey, never>; Returns: Json }
       get_forma_metrica_publica: { Args: { p_slug: string }; Returns: Json }
       get_forma_metrica_publica_jerarquica: {
         Args: { p_slug: string }
@@ -4873,6 +5094,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      guardar_autoria_global_previa: {
+        Args: { p_obra: string; p_propuestas: Json }
+        Returns: undefined
+      }
       guardar_ficha_basica: {
         Args: {
           p_autor: string
@@ -4884,7 +5109,15 @@ export type Database = {
         }
         Returns: Json
       }
+      iniciar_completa_desde_basica: {
+        Args: { p_edicion: string; p_obra: string; p_reutilizar: boolean }
+        Returns: undefined
+      }
       iniciar_ficha_completa: {
+        Args: { p_editor?: string; p_iniciar?: boolean; p_obra: string }
+        Returns: undefined
+      }
+      iniciar_ficha_completa_sin_basica: {
         Args: { p_editor?: string; p_iniciar?: boolean; p_obra: string }
         Returns: undefined
       }
@@ -4892,7 +5125,7 @@ export type Database = {
         Args: { valores: string[] }
         Returns: string
       }
-      listar_corpus_gestion: { Args: never; Returns: Json }
+      listar_corpus_gestion: { Args: Record<PropertyKey, never>; Returns: Json }
       listar_fichas_basicas: { Args: { p_desde?: number }; Returns: Json }
       localizar_importacion_metrica: {
         Args: { p_obra: string }
@@ -4940,9 +5173,12 @@ export type Database = {
         Args: { p_obra_id: string; p_user: string }
         Returns: boolean
       }
-      obtener_catalogo_demarcador: { Args: never; Returns: Json }
+      obtener_catalogo_demarcador: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       opciones_eleccion_derivadas: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           descripcion: string
           esquema_metrico_id: string
@@ -4982,7 +5218,7 @@ export type Database = {
         Returns: Json
       }
       perfil_metrico_unidades: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           autor_id: string
           jornada_id: string
@@ -4992,14 +5228,35 @@ export type Database = {
           scope: string
         }[]
       }
-      plan_recompute_datos_publicos: { Args: never; Returns: Json }
-      preguntas_que_ofrecen_una_definitoria: { Args: never; Returns: string }
-      recompute_all: { Args: never; Returns: undefined }
+      plan_recompute_datos_publicos: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      preguntas_que_ofrecen_una_definitoria: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      propuestas_metricas_de_basica: {
+        Args: { p_obra: string }
+        Returns: {
+          arquitectura: string
+          forma: string
+          secuencia_id: string
+        }[]
+      }
+      prosa_localizacion_valida: {
+        Args: { p_anterior: number; p_posterior: number; p_secuencia: string }
+        Returns: boolean
+      }
+      recompute_all: { Args: Record<PropertyKey, never>; Returns: undefined }
       recompute_artefactos_autor: {
         Args: { p_autor_id: string }
         Returns: undefined
       }
-      recompute_artefactos_globales: { Args: never; Returns: undefined }
+      recompute_artefactos_globales: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       recompute_artefactos_obra: {
         Args: { p_obra_id: string }
         Returns: undefined
@@ -5069,7 +5326,7 @@ export type Database = {
         Returns: undefined
       }
       vocabulario_metrico_publico: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           categoria: string
           etiqueta: string

@@ -190,8 +190,7 @@ que contienen esos tramos, incluidas las coplas contiguas, para fijar dónde se 
 quintillas y dónde queda una suelta. Una inversión o un cambio de esquema puede mantener la
 agrupación de dos en dos. Cuando el análisis identifica una quintilla suelta integrada en la
 tirada, registrar su forma y su rima como parte de la secuencia de coplas reales.
-El registro y su vista previa están implementados en local. Quedan la revisión antes del
-despliegue y la decisión sobre el recuento en el perfil métrico.
+Queda por decidir en la reunión qué recuento debe mostrar por defecto el perfil métrico.
 
 **A11 · Comprobar cómo se muestran las rimas al reunir partes.** Revisar el renombrado de letras
 entre partes y el aviso de rimas compartidas (A5), incluido el caso en que una respuesta cubre
