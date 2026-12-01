@@ -1,9 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { errorDeRimaObservada, resolverRimaObservada, resumirRimaObservada } from './rima-observada';
+import { errorDeRimaObservada, resolverRimaObservada, rimaAplicadaAlTramo, resumirRimaObservada } from './rima-observada';
 
 const cierre = { dimension: 'rima', v_ini: 379, v_fin: 381, notacion_rima_observada: 'a–a' };
 
+it('proyecta abba sobre los cuatro versos del patrón aunque la edición repita el segundo', () => {
+	const rima = resolverRimaObservada(1, 5, 'abba', [{
+		dimension: 'estructura', relacion_norma: 'extension_excepcional',
+		tratamiento_extension: 'continuar_patron', v_ini: 3, v_fin: 3
+	}]);
+	expect([1, 2, 3, 4, 5].map((posicion) => rima.posicion(posicion).signo)).toEqual(['a', 'b', null, 'b', 'a']);
+});
+
 describe('rima observada por tramo', () => {
+	it('aplica una corrección sobre la forma integrada y conserva sus clases locales', () => {
+		const quintilla = {
+			dimension: 'estructura', relacion_norma: 'extension_excepcional', v_ini: 11, v_fin: 15,
+			tratamiento_extension: 'otra_forma' as const, forma_del_tramo: { esquema: 'abbab' }
+		};
+		const rima = resolverRimaObservada(9, 17, '[-a]…', [
+			quintilla, { dimension: 'rima', v_ini: 11, v_fin: 12, notacion_rima_observada: 'aa' }
+		]);
+		expect(rimaAplicadaAlTramo(rima, quintilla)).toBe('aabab');
+		expect(rima.posicion(10).signo).toBe('a');
+		expect(resumirRimaObservada(rima, 17)?.paresConsecutivos).toEqual([12]);
+	});
+
+	it('recupera un esquema observado catalogado y respeta una forma integrada sin esquema', () => {
+		const tramo = { dimension: 'estructura', relacion_norma: 'extension_excepcional', v_ini: 11, v_fin: 15,
+			tratamiento_extension: 'otra_forma' as const };
+		const rima = resolverRimaObservada(9, 17, '[-a]…', [
+			tramo, { dimension: 'rima', v_ini: 12, v_fin: 12, esquema_rima_observado: { notacion: 'a' } }
+		]);
+		expect(rimaAplicadaAlTramo(rima, tramo)).toBe('?a???');
+		expect(rima.posicion(14).signo).toBeNull();
+	});
 	it('corrige el cierre del romance y encuentra el par rimado al cruzar el límite del tramo', () => {
 		const rima = resolverRimaObservada(343, 381, '[-a]…', [cierre]);
 		expect([378, 379, 380, 381].map((verso) => rima.posicion(verso).signo)).toEqual(['a', 'a', '-', 'a']);

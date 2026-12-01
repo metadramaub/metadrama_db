@@ -15,8 +15,22 @@ export function longitudFija(min: number | null | undefined, max: number | null 
 }
 
 export function rimaDelPatron(notacion: string | null | undefined): string | null {
-	const rima = notacion?.replace(/\s/gu, '').replace(/[–—]/gu, '-');
+	const rima = notacion?.replace(/[\s:|]/gu, '').replace(/[–—]/gu, '-');
 	return rima && /^[A-Za-z-]+$/u.test(rima) ? rima : null;
+}
+
+/** Aplica el patrón declarado a los versos conservados, manteniendo las posiciones sin resolver. */
+export function proyectarPatronDelFragmento(
+	tramo: Pick<TramoFragmentario, 'v_ini' | 'v_fin' | 'posiciones_del_patron'>,
+	medidas: readonly (number | null)[] | null | undefined,
+	rima: string | null
+) {
+	const posiciones = tramo.posiciones_del_patron;
+	if (!posiciones?.length || posiciones.length !== tramo.v_fin - tramo.v_ini + 1) return null;
+	return posiciones.map((posicion) => ({
+		silabas: medidas?.[posicion - 1] ?? null,
+		signo: rima?.[posicion - 1] ?? null
+	}));
 }
 
 export function errorDePosicionesDelPatron(

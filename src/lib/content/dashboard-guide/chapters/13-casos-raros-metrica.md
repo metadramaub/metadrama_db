@@ -1,17 +1,17 @@
 Al anotar una secuencia, partimos del rango de la edición y comprobamos el patrón de la forma. Pulsa una captura para ampliarla.
 
-## ¿Cuándo elijo Falta, Sobra o Guardar igualmente?
+## ¿Cómo registro una laguna o una diferencia de extensión?
 
 Abre **Registrar una desviación** y elige **Estructura y número de versos** si puedes señalar dónde está la excepción. Cuando la extensión del conjunto requiere confirmación, el editor ofrece **Guardar igualmente** al pulsar **Guardar**.
 
 | Caso | Opción del editor | Recuento |
 | --- | --- | --- |
-| La edición reserva o restituye una posición para un verso perdido. | **Falta**. Marca la posición de la laguna. | El rango incluye esa posición. Con tres versos conservados y una laguna, abarca cuatro. |
-| La edición numera un verso adicional, como una repetición cantada. | **Sobra**. Marca el verso adicional. | El verso cuenta en el total. El editor comprueba el patrón con los demás versos. |
+| Se conoce el lugar vacío de un verso. | **Laguna textual**. Marca la posición reservada en la numeración de trabajo. | El rango incluye esa posición. Con tres versos conservados y una laguna, abarca cuatro. |
+| Se reconoce el patrón de la estrofa al saltar un verso o varios, como en una repetición cantada. | **Número de versos distinto del esperado → Misma forma → La estrofa incluye versos adicionales**. | Los versos marcados cuentan en el pasaje. El editor comprueba el patrón con los demás. |
 | La secuencia tiene una extensión distinta de la habitual y reconocemos su forma. | **Guardar igualmente**, después de comprobar los límites de la secuencia. | El editor conserva el rango que has indicado. |
-| Puedes delimitar un fragmento o una excepción de extensión. | **Extensión fuera de la norma**. Marca el tramo. Si reconoces las posiciones del fragmento en el patrón, indícalas. | El rango incluye los versos observados. Si la excepción queda entre unidades completas, el editor las reparte a ambos lados. |
+| Puedes delimitar un fragmento o una forma integrada. | **Número de versos distinto del esperado**. Marca el tramo y elige su lectura si la conoces. | El rango incluye los versos observados. Si el tramo queda entre unidades completas, el editor las reparte a ambos lados. |
 
-Usa **Observación pública** para explicar la hipótesis de que un verso completaría el esquema. Si hay indicios de pérdida textual y la edición salta de un verso al siguiente, comprueba primero la numeración interna de la obra. [Cómo numerar una laguna](/dashboard/guia/paso-secuencias-metrica#desviaciones).
+Si la edición imprime versos recuperados de otro testimonio, se registran como versos presentes. Cuando se desconoce la extensión de una posible laguna, puedes dejar una **Observación pública**. [Cómo numerar una laguna](/dashboard/guia/paso-secuencias-metrica#desviaciones).
 
 Para un verso que tiene más o menos sílabas de las esperadas, elige **Medida del verso (sílabas)**.
 
@@ -31,7 +31,7 @@ El v. 885, que termina en *Castilla*, queda suelto dentro del romance. La frase 
 
 1. Registra el romance en *e-o* de los **vv. 787–885** con **Romance — Octosílabo**. Pulsa **Guardar** y confirma los 99 versos con **Guardar igualmente**.
 2. Abre otra secuencia para los **vv. 886–887**, elige **Seguidilla — Simple** y confirma el rango de dos versos con **Guardar igualmente**.
-3. Abre **Desviaciones**, busca **Extensión fuera de la norma** y marca **3** y **4** en **Posiciones que conserva el fragmento**. En **Qué se va a registrar**, comprueba que el v. 886 corresponde a la posición 3 y el 887 a la 4. Guarda de nuevo.
+3. Abre **Desviaciones**, busca **Número de versos distinto del esperado** y elige **Misma forma → Se conserva parte de la estrofa**. Marca **3** y **4** en **Posiciones que conserva el fragmento**. En **Qué se va a registrar**, el tramo de los vv. 886–887 se lee `7– 5a`. Guarda de nuevo.
 4. En **Comentarios**, añade una **Observación pública** a la seguidilla. La cita completa la frase de Fabia y enlaza con el romance por dos asonancias. *Castilla* (v. 885) asuena en *i-a* con *Medina* (v. 886), y *espero* (v. 884) asuena en *e-o* con *Olmedo* (v. 887).
 
 ![Confirmación de guardado para la seguidilla de dos versos de Olmedo](/guia-editorial/olmedo-seguidilla.png)
@@ -40,7 +40,9 @@ El v. 885, que termina en *Castilla*, queda suelto dentro del romance. La frase 
 
 Si ya has anotado unidades y el aviso indica que el editor guardará la secuencia sin ellas, pulsa **Seguir editando** y comprueba si puedes localizar la excepción por versos.
 
-Podemos reconocer la forma y dudar sobre qué parte queda. En una seguidilla, el par `7– 5a` encaja tanto al principio como al final. Si solo dispones de la medida y la rima de esos dos versos, deja vacías las posiciones y guarda el rango. El editor conserva los dos versos y deja por determinar su correspondencia con el patrón. En el romance de 99 versos podemos seguir el ciclo desde el inicio de la tirada y comprobar que el v. 885 queda suelto.
+Podemos reconocer la forma y dudar sobre qué parte queda. En una seguidilla, el par `7– 5a` encaja tanto al principio como al final. Con esos datos puedes elegir **Se conserva parte de la estrofa** y dejar las posiciones por determinar. Usa **La estrofa incluye versos adicionales** cuando los demás versos formen una estrofa completa. En el romance de 99 versos podemos seguir el ciclo desde el inicio de la tirada y comprobar que el v. 885 queda suelto.
+
+Si las unidades completas comparten un esquema en las posiciones que has marcado, el tramo lo hereda y el resumen muestra su rima. Si el tramo tiene un esquema propio, pulsa **Indicar otra rima**. Si las posiciones admiten varias rimas y el tramo sigue por precisar, puedes elegir un esquema de la lista o escribirlo.
 
 ## ¿Qué hago cuando la asonancia cambia de posición?
 
@@ -56,7 +58,7 @@ Hasta el v. 378, la asonancia cae en los versos pares. *Otro*, al final del 379,
 
 1. Mantén **Romance — Octosílabo** para los **vv. 343–381** y elige *o-o* en **Vocales de la asonancia**.
 2. En **Registrar una desviación**, elige **Rima** e indica los **vv. 379–381**. Escribe `a-a` en **Esquema de rima del tramo**. La `a` sigue representando *o-o* y el guion marca el verso suelto.
-3. Comprueba en **Rima observada por verso** la serie `a a - a` desde el 378. Si creas la secuencia, confirma los 39 versos al guardar. En **Observación pública**, indica de dónde vienen los tres versos restituidos y explica que un verso suelto entre el 378 y el 379 restablecería la alternancia.
+3. Comprueba en **Rima observada por verso** la serie `a a - a` desde el 378. Si creas la secuencia, confirma los 39 versos al guardar. Los tres versos recuperados cuentan como versos presentes. Si quieres explicar el cambio en **Observación pública**, puedes señalar que un verso suelto entre el 378 y el 379 restablecería la alternancia.
 
 ![Desviación de rima a-a en los vv. 379–381 y rejilla con la rima desde el v. 378](/guia-editorial/burlador-rima.png)
 
@@ -74,11 +76,11 @@ En el cuarto auto de *Los amantes*, Sigura lamenta la muerte de Marcilla. En las
 | 1352 | que, como doraba, **dore** |
 | 1353 | esta edad grave de **plomo**. |
 
-Mantén **Copla real** como forma de la tirada. En **Registrar una desviación**, elige **Estructura y número de versos** y **Extensión fuera de la norma**. Marca los **vv. 1349–1353** y escribe «Quintilla sin pareja, `abbab`» en **Descripción de la diferencia (solo datos)**. Deja **Observado** en **Sin precisar** y las posiciones sin marcar. Aquí la quintilla queda entre dos coplas completas y su lugar dentro de una posible copla queda abierto.
+Mantén **Copla real** como forma de la tirada. En **Registrar una desviación**, elige **Estructura y número de versos** y **Número de versos distinto del esperado**. Marca los **vv. 1349–1353**. Elige **Otra forma dentro de la tirada** y selecciona **Quintilla**, **Octosílaba consonante** y **`abbab`**.
 
-![Extensión fuera de la norma con el tramo 1349 a 1353 señalado en Desviaciones](/guia-editorial/amantes-quintilla.png)
+![Selección de Quintilla, Octosílaba consonante y esquema abbab en la desviación](/guia-editorial/amantes-quintilla.png)
 
-En la captura trabajamos con un tramo de **25 versos** para mostrar las dos coplas completas y la quintilla intercalada. Al editar la obra, conserva los límites de la tirada. El editor guarda el rango de la quintilla como desviación de extensión y recoge `abbab` en la descripción. Si dudas entre dos repartos, explica en **Observación pública** por qué has elegido este.
+En el ejemplo de **25 versos**, el resumen del editor muestra las dos coplas completas y el fragmento con su propia forma y rima. Al editar la obra, conserva los límites de la tirada. La ficha muestra la quintilla cuando abres el detalle de la secuencia. Si dudas entre dos repartos, explica en **Observación pública** por qué has elegido este.
 
 ## ¿Qué hago si el texto repite un verso cantado?
 
@@ -93,7 +95,7 @@ En *Triunfos de Amor y Fortuna*, Céfiro y Flora dicen sus nombres por separado 
 | 2901 | ¡Céfiro y Flora! | Los dos |
 
 1. Registra los **vv. 2897–2901** como **Seguidilla — Simple**.
-2. En **Registrar una desviación**, elige **Estructura y número de versos** y **Sobra**. Escribe **2901** en **V. inicial** y en **V. final** para señalar el verso adicional. En la descripción escribe «Repetición cantada del v. 2900».
-3. Guarda la secuencia con los cinco versos y añade la caracterización **Cantado** en los versos que se cantan. [Cómo registrar un tramo cantado](/dashboard/guia/paso-secuencias-metrica#caracterizaciones-por-rango).
+2. En **Registrar una desviación**, elige **Estructura y número de versos → Número de versos distinto del esperado**. Marca el v. **2901** y elige **Misma forma → La estrofa incluye versos adicionales**.
+3. Guarda los cinco versos y marca **Repetición** en el v. 2901. Usa **Cantado** en los versos que se cantan. [Caracterizaciones por rango](/dashboard/guia/paso-secuencias-metrica#caracterizaciones-por-rango).
 
-![Desviación Sobra en el v. 2901 con la descripción de qué verso cantado se repite](/guia-editorial/triunfos-repeticion.png)
+![Selección de Misma forma y La estrofa incluye versos adicionales para el v. 2901](/guia-editorial/triunfos-repeticion.png)

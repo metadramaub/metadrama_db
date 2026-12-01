@@ -12,6 +12,8 @@ import {
 	metricAdditionCoordinates,
 	rangesOutsideCompleteUnits,
 	structuralAdditionRanges,
+	TRATAMIENTOS_EXTENSION,
+	type TratamientoExtension,
 	type MetricDeviationRange,
 	type MetricVerseRange
 } from '$lib/metrica/structural-additions';
@@ -56,7 +58,7 @@ export const METRIC_DEVIATION_DIMENSIONS: { value: MetricDeviationDimension; lab
  * cualquier otra cosa, la que se explica escribiendo. Ahora lo dicen.
  */
 const DEVIATION_RELATION_LABELS: Record<MetricDeviationRelation, string> = {
-	extension_excepcional: 'Extensión fuera de la norma',
+	extension_excepcional: 'Número de versos distinto del esperado',
 	falta: 'Falta',
 	sobra: 'Sobra',
 	menor_que_norma: 'Menos sílabas de las esperadas',
@@ -84,7 +86,7 @@ const DEVIATION_RELATIONS_BY_DIMENSION: Record<
 > = {
 	metro: ['menor_que_norma', 'mayor_que_norma', 'otra'],
 	rima: ['otra'],
-	estructura: ['falta', 'sobra', 'extension_excepcional', 'otra'],
+	estructura: ['falta', 'extension_excepcional', 'otra'],
 	repeticion: ['falta', 'sobra', 'otra'],
 	rasgo: ['falta', 'sobra', 'otra']
 };
@@ -97,7 +99,9 @@ export function metricDeviationRelations(
 	if (!dimension) return [];
 	const options = DEVIATION_RELATIONS_BY_DIMENSION[dimension].map((value) => ({
 		value,
-		label: DEVIATION_RELATION_LABELS[value]
+		label: dimension === 'estructura' && value === 'falta'
+			? 'Laguna textual'
+			: DEVIATION_RELATION_LABELS[value]
 	}));
 	if (dimension === 'estructura' && (current === 'menor_que_norma' || current === 'mayor_que_norma')) {
 		options.unshift({
@@ -140,6 +144,11 @@ export type MetricDeviationDraft = {
 	esquema_rima_observado_id: string | null;
 	notacion_rima_observada?: string | null;
 	posiciones_del_patron?: number[] | null;
+	tratamiento_extension?: TratamientoExtension | null;
+	arquitectura_del_tramo_id?: string | null;
+	esquema_rima_del_tramo_id?: string | null;
+	notacion_rima_del_tramo?: string | null;
+	rima_del_tramo_heredada?: boolean;
 	seccion_observada_id: string | null;
 	repeticion_observada_id: string | null;
 	valor_rasgo_observado_id: string | null;
@@ -582,11 +591,21 @@ export function draftFromRows(
 			v_ini: Number(deviation.v_ini),
 			v_fin: Number(deviation.v_fin),
 			dimension: deviation.dimension as MetricDeviationDimension,
-			relacion_norma: deviation.relacion_norma as MetricDeviationRelation,
+			relacion_norma: (deviation.dimension === 'estructura' && deviation.relacion_norma === 'sobra'
+				? 'extension_excepcional' : deviation.relacion_norma) as MetricDeviationRelation,
 			metro_observado_id: id(deviation.metro_observado_id),
 			esquema_rima_observado_id: id(deviation.esquema_rima_observado_id),
 			notacion_rima_observada: deviation.notacion_rima_observada ? String(deviation.notacion_rima_observada) : null,
 			posiciones_del_patron: Array.isArray(deviation.posiciones_del_patron) ? [...deviation.posiciones_del_patron] as number[] : null,
+			tratamiento_extension: deviation.dimension === 'estructura' && deviation.relacion_norma === 'sobra'
+				? 'continuar_patron'
+				: deviation.arquitectura_del_tramo_id ? 'otra_forma'
+					: Array.isArray(deviation.posiciones_del_patron) ? 'fragmento_patron'
+						: TRATAMIENTOS_EXTENSION.find((value) => value === deviation.tratamiento_extension) ?? null,
+			arquitectura_del_tramo_id: id(deviation.arquitectura_del_tramo_id),
+			esquema_rima_del_tramo_id: id(deviation.esquema_rima_del_tramo_id),
+			notacion_rima_del_tramo: typeof deviation.notacion_rima_del_tramo === 'string' ? deviation.notacion_rima_del_tramo : null,
+			rima_del_tramo_heredada: deviation.rima_del_tramo_heredada === true,
 			seccion_observada_id: id(deviation.seccion_observada_id),
 			repeticion_observada_id: id(deviation.repeticion_observada_id),
 			valor_rasgo_observado_id: id(deviation.valor_rasgo_observado_id),

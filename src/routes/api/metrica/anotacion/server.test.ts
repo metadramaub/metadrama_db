@@ -9,7 +9,7 @@ const deviation = {
 	v_fin: 2666,
 	dimension: 'estructura',
 	relacion_norma: 'sobra',
-	metro_observado_id: null,
+	metro_observado_id: null as string | null,
 	esquema_rima_observado_id: null,
 	seccion_observada_id: null,
 	repeticion_observada_id: null,
@@ -18,10 +18,19 @@ const deviation = {
 };
 
 async function save(
-	desviaciones: (typeof deviation & { notacion_rima_observada?: string; posiciones_del_patron?: number[] })[],
+	desviaciones: (typeof deviation & {
+		notacion_rima_observada?: string;
+		posiciones_del_patron?: number[];
+		tratamiento_extension?: 'misma_forma' | 'fragmento_patron' | 'otra_forma' | 'continuar_patron';
+		arquitectura_del_tramo_id?: string;
+		esquema_rima_del_tramo_id?: string;
+		notacion_rima_del_tramo?: string;
+		rima_del_tramo_heredada?: boolean;
+	})[],
 	realSequence = false,
 	end = 2754,
-	start = 2622
+	start = 2622,
+	moduleLength = 4
 ) {
 	const rpc = vi.fn().mockResolvedValue({ data: uuid(5), error: null });
 	const input = {
@@ -48,9 +57,9 @@ async function save(
 					: table === 'anotaciones_metricas'
 						? null
 						: {
-								modulo_versos: 4,
+								modulo_versos: moduleLength,
 								residuo_versos: 0,
-								minimo_versos: 4,
+								minimo_versos: moduleLength,
 								desplazamientos: [0],
 								origen: 'unidad',
 								explicacion: 'unidades completas de 4 versos'
@@ -103,6 +112,66 @@ describe('guardado con adiciones estructurales', () => {
 		const invertido = await save([{ ...fragmento, posiciones_del_patron: [4, 3] }], false, 887, 886);
 		expect(invertido.response.status).toBe(422);
 		expect(invertido.rpc).not.toHaveBeenCalled();
+	});
+	it('guarda el esquema de la forma integrada y rechaza posiciones de la forma principal', async () => {
+		const tramo = { ...deviation, v_ini: 1349, v_fin: 1353, relacion_norma: 'extension_excepcional',
+			tratamiento_extension: 'otra_forma' as const,
+			arquitectura_del_tramo_id: uuid(6), esquema_rima_del_tramo_id: uuid(7) };
+		const { response, rpc } = await save([tramo], false, 1363, 1339, 10);
+		expect(response.status).toBe(200);
+		expect(rpc.mock.calls[0][1].p_datos).toMatchObject({ v_ini: 1339, v_fin: 1363, desviaciones: [tramo] });
+		const sinForma = await save([{ ...tramo, arquitectura_del_tramo_id: undefined }], false, 1363, 1339, 10);
+		expect(sinForma.response.status).toBe(422);
+		expect(sinForma.rpc).not.toHaveBeenCalled();
+		const conPosiciones = await save([{ ...tramo, posiciones_del_patron: [1, 2, 3, 4, 5] }], false, 1363, 1339, 10);
+		expect(conPosiciones.response.status).toBe(422);
+	});
+	it('normaliza la rima escrita del tramo y valida su número de posiciones', async () => {
+		const tramo = { ...deviation, v_ini: 1349, v_fin: 1353, relacion_norma: 'extension_excepcional',
+			tratamiento_extension: 'otra_forma' as const, arquitectura_del_tramo_id: uuid(6),
+			notacion_rima_del_tramo: 'b-b:aa' };
+		const { response, rpc } = await save([tramo], false, 1363, 1339, 10);
+		expect(response.status).toBe(200);
+		expect(rpc.mock.calls[0][1].p_datos.desviaciones[0].notacion_rima_del_tramo).toBe('a-abb');
+		const corta = await save([{ ...tramo, notacion_rima_del_tramo: 'abab' }], false, 1363, 1339, 10);
+		expect(corta.response.status).toBe(422);
+	});
+	it('guarda la rima de un fragmento con sus posiciones y la mantiene como dato de estructura', async () => {
+		const tramo = { ...deviation, v_ini: 11, v_fin: 15, relacion_norma: 'extension_excepcional',
+			tratamiento_extension: 'fragmento_patron' as const, posiciones_del_patron: [1, 2, 3, 4, 5],
+			notacion_rima_del_tramo: 'b a a b a' };
+		const { response, rpc } = await save([tramo], false, 25, 1, 10);
+		expect(response.status).toBe(200);
+		expect(rpc.mock.calls[0][1].p_datos.desviaciones).toEqual([{ ...tramo, notacion_rima_del_tramo: 'abbab' }]);
+		expect((await save([{ ...tramo, notacion_rima_del_tramo: 'abba' }], false, 25, 1, 10)).response.status).toBe(422);
+		expect((await save([{ ...tramo, tratamiento_extension: 'continuar_patron' }], false, 25, 1, 10)).response.status).toBe(422);
+	});
+	it('conserva qué rima del fragmento procede del esquema común', async () => {
+		const tramo = { ...deviation, v_ini: 11, v_fin: 15, relacion_norma: 'extension_excepcional',
+			tratamiento_extension: 'fragmento_patron' as const, posiciones_del_patron: [1, 2, 3, 4, 5],
+			notacion_rima_del_tramo: 'abbab', rima_del_tramo_heredada: true };
+		const { response, rpc } = await save([tramo], false, 25, 1, 10);
+		expect(response.status).toBe(200);
+		expect(rpc.mock.calls[0][1].p_datos.desviaciones).toEqual([tramo]);
+		expect((await save([{ ...tramo, posiciones_del_patron: undefined }], false, 25, 1, 10)).response.status).toBe(422);
+		expect((await save([{ ...tramo, notacion_rima_del_tramo: undefined }], false, 25, 1, 10)).response.status).toBe(422);
+	});
+	it('envía el metro observado de un solo verso junto con las demás desviaciones', async () => {
+		const corta = { ...deviation, v_ini: 4, v_fin: 4, dimension: 'metro',
+			relacion_norma: 'menor_que_norma', metro_observado_id: uuid(8) };
+		const fragmento = { ...deviation, v_ini: 11, v_fin: 15, relacion_norma: 'extension_excepcional',
+			tratamiento_extension: 'fragmento_patron' as const, posiciones_del_patron: [1, 2, 3, 4, 5] };
+		const { response, rpc } = await save([fragmento, corta], false, 25, 1, 10);
+		expect(response.status).toBe(200);
+		expect(rpc.mock.calls[0][1].p_datos.desviaciones).toEqual([fragmento, corta]);
+	});
+	it('comprueba una estrofa a ambos lados de un verso repetido', async () => {
+		const tramo = { ...deviation, v_ini: 3, v_fin: 3, relacion_norma: 'extension_excepcional',
+			tratamiento_extension: 'continuar_patron' as const };
+		const { response, rpc } = await save([tramo], false, 5, 1);
+		expect(response.status).toBe(200);
+		expect(rpc.mock.calls[0][1].p_datos).toMatchObject({ v_ini: 1, v_fin: 5, desviaciones: [tramo] });
+		expect((await save([{ ...tramo, tratamiento_extension: undefined }], false, 5, 1)).response.status).toBe(422);
 	});
 	it('pide revisar la confirmación si la secuencia real cambió de rango', async () => {
 		const { response, rpc } = await save([{ ...deviation, relacion_norma: 'extension_excepcional' }], true);

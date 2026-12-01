@@ -5,9 +5,11 @@ import {
 	medidaDeLaNorma,
 	notaDelMetroObservado,
 	opcionesObservadas,
+	tramosDeMedidaObservada,
 	valorObservado
 } from './desviaciones';
 import type { MetricCatalogDomainData } from '$lib/metrica/catalogo';
+import { medidaObservadaEn } from '$lib/metrica/medida-observada';
 import type { MetricDeviationDraft } from './sequence-draft';
 
 /**
@@ -116,6 +118,19 @@ describe('lo que se le enseña al editor', () => {
 		const d = desviacion({ dimension: 'rima', esquema_rima_observado_id: 'x' });
 		expect(notaDelMetroObservado(domain, d, norma)).toBe('');
 	});
+});
+
+it('aplica la medida observada al rango de la edición y no adivina entre dos valores distintos', () => {
+	const heptasilabo = desviacion({ v_ini: 4, v_fin: 5, metro_observado_id: HEPTASILABO });
+	const tramos = tramosDeMedidaObservada(dominio(), [
+		heptasilabo,
+		desviacion({ v_ini: 4, v_fin: 4, metro_observado_id: OCTOSILABO }),
+		desviacion({ v_ini: 6, v_fin: 6, relacion_norma: 'menor_que_norma' })
+	]);
+	expect(medidaObservadaEn(tramos, 3)).toBeUndefined();
+	expect(medidaObservadaEn(tramos, 4)).toBeNull();
+	expect(medidaObservadaEn(tramos, 5)).toBe(7);
+	expect(medidaObservadaEn(tramos, 6)).toBeUndefined();
 });
 
 describe('la contradicción entre lo declarado y lo observado', () => {

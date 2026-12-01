@@ -59,8 +59,11 @@ La desviación de rima permite escribir cómo suenan las posiciones de su rango,
 para cada clase de rima y un guion por verso suelto. Los tramos con notación observada no se solapan.
 La rejilla y el análisis aplican esa notación a los versos afectados.
 
-**La laguna de una fuente no autoriza un rango incompatible.** El cómputo incorpora la posición del
-verso ausente y la laguna se localiza en el registro correspondiente.
+**Laguna textual** señala posiciones vacías que cuentan en el patrón. Cuando se conoce la
+extensión de la pérdida, la numeración de trabajo reserva esa cantidad de posiciones, ya sea
+porque la edición las numera o mediante una renumeración editorial. Los versos restituidos e
+impresos se anotan como versos presentes. Si se desconoce cuántos faltan, se puede consignar
+la hipótesis en observación pública.
 
 **La extensión excepcional se avisa al editar el rango y se confirma al guardar.** El aviso es
 común a las formas del catálogo y toma la longitud esperada de la arquitectura. La confirmación
@@ -68,10 +71,18 @@ conserva la forma, el rango y las respuestas de secuencia. Si los límites ya an
 conservar unidades completas con su reparto, el aviso indica cuáles se conservan y en qué versos
 se registra la desviación. Si los límites son inciertos, la excepción abarca toda la secuencia.
 Cuando el editor reconoce el tramo excepcional dentro de una tirada, puede acotarlo en
-**Registrar una desviación**, en **Estructura → Extensión fuera de la norma**. Cada tramo restante
+**Registrar una desviación**, en **Estructura → Número de versos distinto del esperado**. Cada tramo restante
 debe cumplir la regla aplicable. Una tirada de 25 versos con una quintilla suelta en 11–15 puede
 conservar dos coplas reales, en 1–10 y 16–25. El comentario interpretativo se consigna en la
 observación pública.
+
+**Otra forma dentro de la tirada** identifica una estrofa integrada. La arquitectura y el
+esquema del catálogo se guardan en la desviación que delimita el tramo. También se puede
+escribir la rima observada o dejarla por precisar. Con **Misma forma**, **Se conserva parte
+de la estrofa** abre la selección de posiciones del patrón.
+La ficha muestra el tramo en el detalle de la secuencia. La tirada aporta una
+secuencia al recuento y a las transiciones. El perfil toma la forma principal y el análisis
+conserva el dato del tramo para consultarlo.
 
 **Un fragmento puede conservar su forma con las posiciones por determinar.** En una arquitectura
 de extensión fija, indicamos una posición del patrón por verso si contamos con una prueba que
@@ -86,18 +97,29 @@ variable puede admitir varios repartos. En ese caso podemos anotar la medida o l
 conocemos en los versos conservados y explicar la lectura en una observación.
 
 Los saltos entre posiciones indican qué partes del patrón no realiza ese fragmento. Una laguna
-requiere indicios de pérdida y su propia anotación. Si el texto se aparta de la rima o la medida de
-una posición identificada, anotamos la desviación correspondiente.
+requiere indicios de pérdida y su propia anotación. Se guardan las posiciones y se reconstruyen la
+medida y la rima que determina el patrón. En la seguidilla simple, las posiciones 3 y 4 dan
+`7– 5a`. En una copla real, las posiciones 1 a 5 identifican la primera mitad, que admite varias
+disposiciones de rima. Si por lo menos dos unidades completas comparables comparten el mismo
+esquema en esas posiciones y todas las comparables están de acuerdo, el tramo lo hereda.
+Puedes indicar un esquema propio en **Esquema de rima del tramo**. Las letras indican
+coincidencias dentro del fragmento.
+Si el texto se aparta de la rima o la medida de una posición identificada, anotamos la desviación
+correspondiente.
 
 Un verso suelto dentro de su secuencia puede asonar con un verso de la siguiente. Cuando la
 rima enlaza dos secuencias, indicamos en la **Observación pública** los versos y las asonancias
 que los unen. La rima por posición describe el patrón dentro de cada secuencia.
 
-**La adición estructural sí se descuenta al comprobar la norma.** Una desviación localizada
-`estructura / sobra` identifica posiciones añadidas: siguen contando en la extensión real del
-pasaje, pero no en su mínimo, módulo ni número de unidades normativas. El editor y la API usan
-el mismo cálculo; los rangos solapados de adición cuentan una sola vez y deben quedar dentro
-de la secuencia. Una desviación de metro o rima no cambia este recuento.
+**La estrofa incluye versos adicionales** se ofrece en **Misma forma**. Las posiciones señaladas
+cuentan en el pasaje. El editor y la API comprueban la estrofa con los demás versos y conservan
+la correspondencia entre las posiciones del patrón y la numeración de trabajo. Los rangos
+solapados cuentan una sola vez. Las anotaciones antiguas `estructura / sobra` siguen siendo
+legibles por el importador.
+
+**Repetición** señala la aparición de uno o varios versos que recuperan otros versos de la obra.
+Es una caracterización por rango que puede coincidir con **Cantado**. La comprobación de la
+estrofa depende de la desviación de extensión y su lectura.
 
 Por ejemplo, los vv. 2622–2754 de *Los locos de Valencia* abarcan 133 posiciones. Declarado el
 v. 2666 como adición estructural, quedan 132 de norma: 33 redondillas. El reparto conserva

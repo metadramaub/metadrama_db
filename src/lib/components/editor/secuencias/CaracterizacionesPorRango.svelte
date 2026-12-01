@@ -196,6 +196,9 @@
 		if (terminoElegido === 'evocacion_metrica') {
 			return 'Nace con la secuencia entera porque la evocación la afecta toda; acótala si empieza o acaba dentro.';
 		}
+		if (terminoElegido === 'repeticion') {
+			return 'Marca la aparición que repite uno o varios versos. Si se canta, puedes marcar también Cantado.';
+		}
 		if (terminoElegido === 'mayoria_agudas' || terminoElegido === 'mayoria_esdrujulas') {
 			return 'Marca el tramo donde predominan esos finales acentuales dentro de la secuencia.';
 		}

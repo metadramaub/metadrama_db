@@ -58,10 +58,7 @@ export function secuenciaToAnalizable(secuencia: PublicFichaSecuencia): Secuenci
 			v_ini: c.v_ini,
 			v_fin: c.v_fin
 		})),
-		desviaciones: desviaciones.map((d) => ({
-			dimension: d.dimension,
-			relacion_norma: d.relacion_norma
-		})),
+		desviaciones,
 		rimaObservada: resumirRimaObservada(rima, secuencia.v_fin),
 		versos_partidos: secuencia.versos_partidos,
 		inaugura_espacio: secuencia.inaugura_espacio

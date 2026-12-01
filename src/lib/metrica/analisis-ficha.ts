@@ -1,5 +1,6 @@
 import { enunciationType, type EnunciationType, type ProseLocation } from './enunciation';
 import type { ResumenDeRimaObservada } from './rima-observada';
+import type { PublicFichaDesviacion } from '$lib/types/public-ficha.types';
 
 /**
  * Lo que se puede decir de una obra **sin volver a preguntar a la base**.
@@ -35,7 +36,7 @@ export interface SecuenciaAnalizable {
 	esquemas: { nombre: string; unidades: number }[];
 	rasgos: { rasgo: string; valor: string }[];
 	caracterizaciones: { tipo: string; v_ini: number; v_fin: number }[];
-	desviaciones: { dimension: string; relacion_norma: string }[];
+	desviaciones: (Pick<PublicFichaDesviacion, 'dimension' | 'relacion_norma'> & Partial<PublicFichaDesviacion>)[];
 	rimaObservada?: ResumenDeRimaObservada | null;
 	versos_partidos: boolean | null;
 	inaugura_espacio: boolean | null;

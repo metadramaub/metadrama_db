@@ -5,7 +5,8 @@ import { requireEditorProfile } from '$lib/server/auth';
 import { validationErrorResponse } from '$lib/server/http';
 import type { MetricLengthRule } from '$lib/metrica/catalogo';
 import { metricLengthError } from '$lib/metrica/metric-length';
-import { exceptionalLengthRanges } from '$lib/metrica/structural-additions';
+import { exceptionalLengthRanges, TRATAMIENTOS_EXTENSION } from '$lib/metrica/structural-additions';
+import { componerEsquemaEscrito, leerEsquemaEscrito } from '$lib/metrica/esquema-rima-escrito';
 import { errorDeRimaObservada, limpiarRimaObservada } from '$lib/metrica/rima-observada';
 import { errorDePosicionesDelPatron } from '$lib/metrica/fragmentos';
 
@@ -94,11 +95,37 @@ const deviationSchema = z.object({
 	notacion_rima_observada: z.string().nullable().optional()
 		.transform((value) => value == null ? value : limpiarRimaObservada(value) || null),
 	posiciones_del_patron: z.array(z.number().int().positive().max(2_147_483_647)).nullable().optional(),
+	tratamiento_extension: z.enum(TRATAMIENTOS_EXTENSION).nullable().optional(),
+	arquitectura_del_tramo_id: nullableUuid.optional(),
+	esquema_rima_del_tramo_id: nullableUuid.optional(),
+	notacion_rima_del_tramo: z.string().trim().max(540).nullable().optional().transform((value) => value === '' ? null : value),
+	rima_del_tramo_heredada: z.boolean().optional(),
 	seccion_observada_id: nullableUuid,
 	repeticion_observada_id: nullableUuid,
 	valor_rasgo_observado_id: nullableUuid,
 	observaciones: z.string().trim().max(10_000).nullable()
-});
+}).refine((d) => {
+	const tratamiento = d.tratamiento_extension;
+	if (d.esquema_rima_del_tramo_id && !d.arquitectura_del_tramo_id) return false;
+	if (d.notacion_rima_del_tramo && !d.arquitectura_del_tramo_id && tratamiento !== 'fragmento_patron') return false;
+	if (d.esquema_rima_del_tramo_id && d.notacion_rima_del_tramo) return false;
+	if (tratamiento === 'otra_forma' && !d.arquitectura_del_tramo_id) return false;
+	if (d.arquitectura_del_tramo_id && (d.posiciones_del_patron || (tratamiento && tratamiento !== 'otra_forma'))) return false;
+	if (d.posiciones_del_patron && tratamiento && tratamiento !== 'misma_forma' && tratamiento !== 'fragmento_patron') return false;
+	if (d.rima_del_tramo_heredada && (tratamiento !== 'fragmento_patron' || !d.posiciones_del_patron?.length || !d.notacion_rima_del_tramo)) return false;
+	return !(d.arquitectura_del_tramo_id || tratamiento) ||
+		(d.dimension === 'estructura' && d.relacion_norma === 'extension_excepcional');
+}, { message: 'Revisa cómo se interpreta el tramo con un número de versos distinto del esperado.' })
+	.transform((d, ctx) => {
+		const lectura = leerEsquemaEscrito(d.notacion_rima_del_tramo, { versos: d.v_fin - d.v_ini + 1 });
+		if (lectura.estado === 'error') {
+			ctx.addIssue({ code: 'custom', message: lectura.mensaje, path: ['notacion_rima_del_tramo'] });
+			return z.NEVER;
+		}
+		return lectura.estado === 'ok'
+			? { ...d, notacion_rima_del_tramo: componerEsquemaEscrito(lectura.canonica, lectura.regimen) }
+			: d;
+	});
 
 const requestSchema = z.discriminatedUnion('action', [
 	z.object({

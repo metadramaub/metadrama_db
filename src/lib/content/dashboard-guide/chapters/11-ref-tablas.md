@@ -38,12 +38,14 @@ Autoría **disputada** = varias propuestas en el mismo ámbito (alternativas ent
 
 ## Caracterizaciones por rango: regla de v_ini / v_fin
 
-Hoy solo se pueden crear tres tipos: `cantado`, `prosa` y `evocación métrica`. Un verso hipométrico o hipermétrico, una rima defectuosa, un patrón alternativo o una laguna se declaran como **desviación** dentro del editor de la forma, no aquí. Ver [Paso 3 — Secuencias (forma y métrica)](/dashboard/guia/paso-secuencias-metrica#desviaciones).
+Se pueden registrar **Cantado**, **Prosa**, **Evocación métrica** y **Repetición**. Las diferencias respecto al metro, la rima o la estructura de la forma se registran en **Desviaciones**. Ver [Paso 3 — Secuencias (forma y métrica)](/dashboard/guia/paso-secuencias-metrica#desviaciones).
 
 - `cantado`: un solo verso o un rango.
+- `repeticion`: un solo verso o un rango. Puede coincidir con una marca de canto.
 - `evocación métrica`: nace con el rango completo de la secuencia; se puede acotar si empieza o acaba dentro.
 - `prosa`: `v_ini` y `v_fin` son los versos que delimitan el pasaje. Cuando la prosa cae entre dos secuencias contiguas, uno de los dos versos pertenece a la secuencia vecina. [Cómo anotar la prosa entre secuencias](/dashboard/guia/paso-secuencias-metrica#caracterizaciones-por-rango).
 - `fenómenos_enunciativos` es el tipo padre de `cantado` y `evocación métrica`: agrupador, **no se selecciona directamente**.
+- `fenomenos_textuales` agrupa `repeticion`.
 
 ## Roles y permisos (resumen)
 

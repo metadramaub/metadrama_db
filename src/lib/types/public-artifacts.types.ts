@@ -5,7 +5,7 @@ import type {
 	AutorResumen
 } from '$lib/autores/perfil-autor';
 import type { CatalogStructureTramo, CatalogTramo } from '$lib/catalogo/catalog-filters';
-import type { PublicObraFichaPayload } from '$lib/types/public-ficha.types';
+import type { PublicFichaDesviacion, PublicObraFichaPayload } from '$lib/types/public-ficha.types';
 import type { ProseLocation } from '$lib/metrica/enunciation';
 
 export type PublicArtifactScope = 'publico' | 'completo';
@@ -86,7 +86,9 @@ export type ObraAnalysisSequenceFact = {
 	esquemas: unknown[];
 	rasgos: unknown[];
 	variedades: unknown[];
-	desviaciones: unknown[];
+	desviaciones: PublicFichaDesviacion[];
+	patron_rima_base?: string | null;
+	patron_metro_base?: (number | null)[] | null;
 };
 
 export type StatisticalSummary = {
@@ -160,6 +162,7 @@ export type ObraAnalysisArtifactPayload = {
 	perfil_formas: Record<string, ObraFormProfileEntry>;
 	articulacion: ObraDramaticArticulation;
 	enunciacion: ObraEnunciation;
+	repeticion?: ObraEnunciationEntry | null;
 	secuencias: ObraAnalysisSequenceFact[];
 	transiciones: Array<{ de: string; a: string; veces: number }>;
 	fenomenos: Record<string, ObraPhenomenonEntry>;

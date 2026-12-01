@@ -123,14 +123,30 @@ export interface PublicFichaVariedad extends PublicFichaRespuestaMetricaContexto
 }
 
 /** Lo que se aparta de la norma: la laguna, el verso corto, la rima fuera del repertorio. */
+type PublicValorObservado = { id: string; slug: string | null; nombre: string | null };
+
 export interface PublicFichaDesviacion {
 	dimension: string;
 	relacion_norma: string;
 	v_ini: number;
 	v_fin: number;
 	observaciones: string | null;
+	metro_observado?: (PublicValorObservado & { silabas: number | null }) | null;
+	esquema_rima_observado?: (PublicValorObservado & { notacion: string | null }) | null;
+	seccion_observada?: PublicValorObservado | null;
+	repeticion_observada?: PublicValorObservado | null;
+	rasgo_observado?: (PublicValorObservado & { rasgo_id: string; rasgo_slug: string; rasgo_nombre: string }) | null;
 	notacion_rima_observada?: string | null;
+	notacion_rima_del_tramo?: string | null;
 	posiciones_del_patron?: number[] | null;
+	tratamiento_extension?: import('$lib/metrica/structural-additions').TratamientoExtension | null;
+	forma_del_tramo?: {
+		forma: string;
+		forma_slug: string;
+		arquitectura: string;
+		arquitectura_slug: string;
+		esquema: string | null;
+	} | null;
 }
 
 export interface PublicFichaSecuencia {

@@ -1,12 +1,20 @@
-/** Solo «estructura / sobra» identifica versos añadidos a la norma. */
+export const TRATAMIENTOS_EXTENSION = ['misma_forma', 'fragmento_patron', 'otra_forma', 'continuar_patron'] as const;
+export type TratamientoExtension = (typeof TRATAMIENTOS_EXTENSION)[number];
+
 export type MetricDeviationRange = {
 	v_ini: number;
 	v_fin: number;
 	dimension: string;
-	relacion_norma: string;
+	relacion_norma?: string;
+	tratamiento_extension?: TratamientoExtension | null;
 };
 
 export type MetricVerseRange = { v_ini: number; v_fin: number };
+
+export function continuaElPatron(tramo: Pick<MetricDeviationRange, 'dimension' | 'relacion_norma' | 'tratamiento_extension'>): boolean {
+	return tramo.dimension === 'estructura' && (tramo.relacion_norma === 'sobra' ||
+		(tramo.relacion_norma === 'extension_excepcional' && tramo.tratamiento_extension === 'continuar_patron'));
+}
 
 /** Unión de las adiciones válidas: una misma posición nunca se descuenta dos veces. */
 export function structuralAdditionRanges(
@@ -14,30 +22,33 @@ export function structuralAdditionRanges(
 	end: number,
 	deviations: readonly MetricDeviationRange[] = []
 ): MetricVerseRange[] {
-	return structuralRanges(start, end, deviations, ['sobra']);
+	return structuralRanges(start, end, deviations.filter(continuaElPatron));
 }
 
 /** Versos de la edición que no forman parte del reparto en unidades completas. */
 export function rangesOutsideCompleteUnits(
 	start: number, end: number, deviations: readonly MetricDeviationRange[]
 ): MetricVerseRange[] {
-	return structuralRanges(start, end, deviations, ['sobra', 'extension_excepcional']);
+	return structuralRanges(start, end, deviations.filter(
+		(d) => d.relacion_norma === 'extension_excepcional' || continuaElPatron(d)
+	));
 }
 
 export function exceptionalLengthRanges(
 	start: number, end: number, deviations: readonly MetricDeviationRange[]
 ): MetricVerseRange[] {
-	return structuralRanges(start, end, deviations, ['extension_excepcional']);
+	return structuralRanges(start, end, deviations.filter(
+		(d) => d.relacion_norma === 'extension_excepcional' && !continuaElPatron(d)
+	));
 }
 
 function structuralRanges(
-	start: number, end: number, deviations: readonly MetricDeviationRange[], relations: string[]
+	start: number, end: number, deviations: readonly MetricDeviationRange[]
 ): MetricVerseRange[] {
 	const ranges = deviations
 		.filter(
 			(d) =>
 				d.dimension === 'estructura' &&
-				relations.includes(d.relacion_norma) &&
 				Number.isInteger(d.v_ini) &&
 				Number.isInteger(d.v_fin) &&
 				d.v_ini >= start &&

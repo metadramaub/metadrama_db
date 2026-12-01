@@ -1,19 +1,27 @@
 <script lang="ts">
 	import { etiquetaFinal, finalPredominante, finalesPredominantes } from '$lib/metrica/final-acentual';
-	import { untrack } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import {
 		structuralAdditionCount,
+		structuralAdditionRanges,
 		rangesOutsideCompleteUnits,
-		exceptionalLengthRanges
+		exceptionalLengthRanges,
+		continuaElPatron
 	} from '$lib/metrica/structural-additions';
 	import { errorDeCoherenciaDeRasgos } from './coherencia-rasgos';
 	import { disposicionesDeQuebrados, disposicionCompatible } from './disposiciones-quebrados';
 	import { preguntaAplica, tiposDeRimaAfirmados } from './regimen-respondido';
-	import { leerEsquemaEscrito, separarRegimen } from '$lib/metrica/esquema-rima-escrito';
-	import { errorDeRimaObservada, resolverRimaObservada } from '$lib/metrica/rima-observada';
+	import { componerEsquemaEscrito, leerEsquemaEscrito, separarRegimen } from '$lib/metrica/esquema-rima-escrito';
+	import { errorDeRimaObservada, resolverRimaObservada, rimaAplicadaAlTramo } from '$lib/metrica/rima-observada';
+	import { medidaObservadaEn, type TramoDeMedidaObservada } from '$lib/metrica/medida-observada';
 	import ObservedRhymeGrid from '$lib/components/metrica/ObservedRhymeGrid.svelte';
-	import ResumenFragmento from '$lib/components/metrica/ResumenFragmento.svelte';
-	import { errorDePosicionesDelPatron, esExtensionExcepcional, longitudFija, rimaDelPatron } from '$lib/metrica/fragmentos';
+	import {
+		errorDePosicionesDelPatron,
+		esExtensionExcepcional,
+		longitudFija,
+		proyectarPatronDelFragmento,
+		rimaDelPatron
+	} from '$lib/metrica/fragmentos';
 	import FieldHelpTooltip from '$lib/components/ui/field-help-tooltip.svelte';
 	import CheckDropdown from '$lib/components/ui/check-dropdown.svelte';
 	import SegmentedChoice from '$lib/components/ui/segmented-choice.svelte';
@@ -39,6 +47,7 @@
 		medidaDominante,
 		notaDelMetroObservado,
 		opcionesObservadas,
+		tramosDeMedidaObservada,
 		valorObservado
 	} from './desviaciones';
 	import MetricChoiceField from './MetricChoiceField.svelte';
@@ -47,7 +56,7 @@
 	import MetricPanelSection from './MetricPanelSection.svelte';
 	import MetricStructureEditor from './MetricStructureEditor.svelte';
 	import { metricNormFacts, metricNormGrid } from './norm-summary';
-	import { compactRhymeNotation } from './rhyme-notation';
+	import { compactRhymeNotation, normalizeRhymeSymbol } from './rhyme-notation';
 	import { stripMarkdown } from '$lib/utils/markdown';
 	import { metricStructureCoverage } from './structure-coverage';
 	import {
@@ -146,6 +155,12 @@
 			const initial = structuredClone(
 				$state.snapshot(props.initialDraft)
 			) as MetricSequenceDraft;
+			for (const tramo of initial.desviaciones) {
+				if (!tramo.rima_del_tramo_heredada) continue;
+				// La nota guardada para la ficha se vuelve a deducir de las respuestas editables.
+				tramo.notacion_rima_del_tramo = null;
+				tramo.rima_del_tramo_heredada = false;
+			}
 			if (!initial.arquitectura_id) return initial;
 			initial.unidades = normalizeStructuredUnits(
 				props.catalog,
@@ -174,6 +189,8 @@
 	let structureEditor = $state<{
 		validarDisposicionesPendientes: () => string | null;
 		validarEsquemasEscritos: () => string | null;
+		tieneResumenFinal: () => boolean;
+		rimaComunParaElFragmento: (posiciones: number[], longitud: number) => string | null;
 	} | null>(null);
 	let identificationForced = $state(false);
 	let rangoExplicito = untrack(() => Boolean(props.initialDraft.secuencia_id || props.initialDraft.anotacion_id));
@@ -611,14 +628,150 @@
 	const longitudDelPatron = $derived(longitudFija(
 		selectedConfiguration?.unidad_versos_min, selectedConfiguration?.unidad_versos_max
 	));
-	const fragmentosDelPatron = $derived(draft.desviaciones.filter(admitePosicionesDelPatron));
-	const medidasDelPatron = $derived(normGrid?.celdas.map((celda) =>
-		celda.medida?.silabas ? Number(celda.medida.silabas) : null
-	));
+	const fragmentosDelPatron = $derived(draft.desviaciones
+		.filter((d) => esExtensionExcepcional(d) && Boolean(d.tratamiento_extension))
+		.sort((a, b) => a.v_ini - b.v_ini)
+	);
+	const medidasDelPatron = $derived.by(() => {
+		const admiteQuebrados = unitChoiceGroups.some(
+			(grupo: MetricCatalogDomainRow) => grupo.slug === 'posiciones_pie_quebrado' &&
+				!grupo.seccion_id && Number(grupo.selecciones_min) === 0
+		);
+		const base = admiteQuebrados && typeof dominantMetreSyllables === 'number' ? dominantMetreSyllables : null;
+		return normGrid?.celdas.map(({ medida }) => {
+			if (medida?.silabas) return Number(medida.silabas);
+			// Los quebrados se marcan. Sin esa marca, la celda se lee con la medida de base.
+			return base && medida?.alternativas.includes(String(base)) ? base : null;
+		});
+	});
 
 	function admitePosicionesDelPatron(deviation: MetricDeviationDraft) {
-		return esExtensionExcepcional(deviation) && longitudDelPatron !== null &&
+		return esExtensionExcepcional(deviation) && deviation.tratamiento_extension === 'fragmento_patron' && longitudDelPatron !== null &&
 			deviation.v_fin - deviation.v_ini + 1 < longitudDelPatron;
+	}
+
+	function puedeContinuarElPatron(deviation: MetricDeviationDraft): boolean {
+		const versosRestantes = draft.v_fin - draft.v_ini - (deviation.v_fin - deviation.v_ini);
+		return continuaElPatron(deviation) ||
+			versosRestantes >= (longitudDelPatron ?? selectedLengthRule?.minimo_versos ?? 1);
+	}
+
+	function elegirTratamiento(deviation: MetricDeviationDraft, tratamiento: MetricDeviationDraft['tratamiento_extension']) {
+		deviation.tratamiento_extension = tratamiento ?? null;
+		if (tratamiento !== 'fragmento_patron') deviation.posiciones_del_patron = null;
+		if (tratamiento !== 'otra_forma') fijarArquitecturaDelTramo(deviation, '');
+	}
+
+	function versosQueFormanElPatron(deviation: MetricDeviationDraft): string | null {
+		const unidad = draft.unidades.find((u: MetricUnitDraft) =>
+			!u.realizacion_padre_id && u.v_ini <= deviation.v_ini && u.v_fin >= deviation.v_fin);
+		const tramo = unidad ?? (longitudDelPatron !== null &&
+			normativeMetricLength(draft.v_ini, draft.v_fin, draft.desviaciones) === longitudDelPatron ? draft : null);
+		if (!tramo) return null;
+		const rangos = structuralAdditionRanges(tramo.v_ini, tramo.v_fin, draft.desviaciones);
+		let inicio = tramo.v_ini;
+		const versos: string[] = [];
+		for (const rango of rangos) {
+			if (inicio < rango.v_ini) versos.push(inicio === rango.v_ini - 1 ? String(inicio) : `${inicio}–${rango.v_ini - 1}`);
+			inicio = rango.v_fin + 1;
+		}
+		if (inicio <= tramo.v_fin) versos.push(inicio === tramo.v_fin ? String(inicio) : `${inicio}–${tramo.v_fin}`);
+		return versos.length ? new Intl.ListFormat('es').format(versos) : null;
+	}
+
+	function arquitecturasDelTramo(deviation: MetricDeviationDraft): MetricCatalogConfiguration[] {
+		const versos = deviation.v_fin - deviation.v_ini + 1;
+		return props.catalog.configurations.filter((architecture: MetricCatalogConfiguration) =>
+			architecture.activo && architecture.forma_id !== draft.forma_id &&
+			architecture.unidad_versos_min !== null && architecture.unidad_versos_min <= versos &&
+			architecture.unidad_versos_max !== null && versos <= architecture.unidad_versos_max
+		);
+	}
+
+	function esquemasDelTramo(deviation: MetricDeviationDraft): MetricCatalogDomainRow[] {
+		if (!deviation.arquitectura_del_tramo_id) return [];
+		const versos = deviation.v_fin - deviation.v_ini + 1;
+		return props.catalog.domain.rhymePatterns.filter((row: MetricCatalogDomainRow) =>
+			row.arquitectura_id === deviation.arquitectura_del_tramo_id && !row.seccion_id &&
+			typeof row.notacion === 'string' && leerEsquemaEscrito(row.notacion, { versos }).estado === 'ok'
+		);
+	}
+
+	function opcionesDeRimaDelFragmento(deviation: MetricDeviationDraft): { notacion: string; etiqueta: string }[] {
+		const posiciones = deviation.posiciones_del_patron;
+		const longitud = longitudDelPatron;
+		const versos = deviation.v_fin - deviation.v_ini + 1;
+		if (!longitud || posiciones?.length !== versos) return [];
+		const opciones = new Map<string, string>();
+		const grupos = new Map<string, { desde: number; hasta: number }>();
+		for (const grupo of unitChoiceGroups) {
+			if (grupo.dimension !== 'rima') continue;
+			const seccionId = grupo.seccion_tratada_id ?? grupo.seccion_id;
+			const seccion = sectionsForDraft.find((fila: MetricCatalogDomainRow) => fila.seccion_id === seccionId);
+			const bandas = seccion ? normGrid?.bandas.filter((banda) =>
+				banda.nombre === structuredSectionLabel(seccion) && !banda.repeticiones
+			) : [];
+			const rango = seccionId ? (bandas?.length === 1 ? bandas[0] : null) : { desde: 1, hasta: longitud };
+			if (rango && posiciones.every((posicion) => posicion >= rango.desde && posicion <= rango.hasta)) {
+				grupos.set(String(grupo.grupo_eleccion_id), rango);
+			}
+		}
+		for (const opcion of choiceOptionsForDraft) {
+			const rango = grupos.get(String(opcion.grupo_eleccion_id));
+			if (!rango || !opcion.esquema_rima_id) continue;
+			const esquema = props.catalog.domain.rhymePatterns.find(
+				(fila: MetricCatalogDomainRow) => fila.esquema_rima_id === opcion.esquema_rima_id
+			);
+			const notacion = rimaDelPatron(typeof esquema?.notacion === 'string' ? esquema.notacion : null);
+			if (notacion?.length !== rango.hasta - rango.desde + 1) continue;
+			const lectura = leerEsquemaEscrito(posiciones.map((posicion) => notacion[posicion - rango.desde]).join(''), { versos });
+			if (lectura.estado !== 'ok') continue;
+			const regimen = selectedConfiguration?.tipo_rima_id ? null : props.catalog.rhymeTypes?.find(
+				(tipo: MetricCatalogOption) => tipo.id === esquema?.tipo_rima_id
+			)?.slug ?? null;
+			const propuesta = componerEsquemaEscrito(lectura.canonica, regimen);
+			if (!opciones.has(propuesta)) opciones.set(propuesta, String(opcion.nombre ?? ''));
+		}
+		return [...opciones].map(([notacion, etiqueta]) => ({ notacion, etiqueta }));
+	}
+
+	function fijarArquitecturaDelTramo(deviation: MetricDeviationDraft, arquitecturaId: string) {
+		deviation.arquitectura_del_tramo_id = arquitecturaId || null;
+		deviation.esquema_rima_del_tramo_id = null;
+		deviation.notacion_rima_del_tramo = null;
+	}
+
+	function leerRimaDelTramo(deviation: MetricDeviationDraft) {
+		const arquitectura = props.catalog.configurations.find((fila: MetricCatalogConfiguration) =>
+			fila.arquitectura_id === deviation.arquitectura_del_tramo_id);
+		return leerEsquemaEscrito(deviation.notacion_rima_del_tramo, {
+			versos: deviation.v_fin - deviation.v_ini + 1,
+			catalogados: esquemasDelTramo(deviation).map((fila) => ({
+				esquemaRimaId: String(fila.esquema_rima_id),
+				notacion: String(fila.notacion),
+				regimen: props.catalog.rhymeTypes?.find((r: MetricCatalogOption) =>
+					r.id === (fila.tipo_rima_id ?? arquitectura?.tipo_rima_id))?.slug ?? null
+			}))
+		});
+	}
+
+	function regimenesDelTramo(deviation: MetricDeviationDraft): MetricCatalogOption[] {
+		const arquitectura = props.catalog.configurations.find((fila: MetricCatalogConfiguration) =>
+			fila.arquitectura_id === deviation.arquitectura_del_tramo_id);
+		if (!arquitectura || arquitectura.tipo_rima_id) return [];
+		const tipos = new Set(esquemasDelTramo(deviation).map((esquema) => esquema.tipo_rima_id));
+		return (props.catalog.rhymeTypes ?? []).filter((r: MetricCatalogOption) => r.slug && tipos.has(r.id));
+	}
+
+	function fijarRimaDelTramo(deviation: MetricDeviationDraft) {
+		const lectura = leerRimaDelTramo(deviation);
+		if (lectura.estado !== 'ok') return;
+		if (!lectura.regimen && lectura.esquemaCatalogadoId) {
+			deviation.esquema_rima_del_tramo_id = lectura.esquemaCatalogadoId;
+			deviation.notacion_rima_del_tramo = null;
+		} else {
+			deviation.notacion_rima_del_tramo = componerEsquemaEscrito(lectura.canonica, lectura.regimen);
+		}
 	}
 
 	function alternarPosicionDelPatron(deviation: MetricDeviationDraft, posicion: number) {
@@ -1118,18 +1271,35 @@
 		valor: number
 	) {
 		const dentro = Math.min(Math.max(Number.isFinite(valor) ? valor : draft.v_ini, draft.v_ini), draft.v_fin);
-		if (deviation[campo] !== dentro) deviation.posiciones_del_patron = null;
 		if (campo === 'v_ini') {
+			if (deviation.v_ini === dentro) return;
 			deviation.v_ini = dentro;
 			if (deviation.v_fin < dentro) deviation.v_fin = dentro;
-			return;
+		} else {
+			const fin = Math.max(dentro, deviation.v_ini);
+			if (deviation.v_fin === fin) return;
+			deviation.v_fin = fin;
 		}
-		deviation.v_fin = Math.max(dentro, deviation.v_ini);
+		deviation.posiciones_del_patron = null;
+		if (deviation.tratamiento_extension === 'fragmento_patron') deviation.notacion_rima_del_tramo = null;
+		if (deviation.arquitectura_del_tramo_id &&
+			!arquitecturasDelTramo(deviation).some((a) => a.arquitectura_id === deviation.arquitectura_del_tramo_id)) {
+			fijarArquitecturaDelTramo(deviation, '');
+		}
+		if (deviation.esquema_rima_del_tramo_id &&
+			!esquemasDelTramo(deviation).some((r) => r.esquema_rima_id === deviation.esquema_rima_del_tramo_id)) {
+			deviation.esquema_rima_del_tramo_id = null;
+		}
 	}
 
-	function addDeviation() {
+	async function addDeviation() {
+		const indice = draft.desviaciones.length;
 		draft.desviaciones = [...draft.desviaciones, emptyDeviation(draft.v_ini, draft.v_fin)];
 		desviacionesAbiertas = true;
+		await tick();
+		const bloque = document.getElementById(`desviacion-${indice}`);
+		bloque?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+		bloque?.querySelector('select')?.focus({ preventScroll: true });
 	}
 
 	export function confirmarLongitudDeLaSecuencia() {
@@ -1178,10 +1348,90 @@
 		);
 		return patrones.length === 1 ? String(patrones[0].notacion) : null;
 	});
+	const desviacionesParaRima = $derived(draft.desviaciones.map((tramo) => {
+		const id = tramo.esquema_rima_del_tramo_id ?? tramo.esquema_rima_observado_id;
+		if (!id) return tramo;
+		const esquema = props.catalog.domain.rhymePatterns.find(
+			(fila: MetricCatalogDomainRow) => fila.esquema_rima_id === id
+		);
+		if (typeof esquema?.notacion !== 'string') return tramo;
+		return tramo.esquema_rima_del_tramo_id
+			? { ...tramo, notacion_rima_del_tramo: esquema.notacion }
+			: { ...tramo, esquema_rima_observado: { notacion: esquema.notacion } };
+	}));
 	const rimaObservada = $derived(resolverRimaObservada(
-		draft.v_ini, draft.v_fin, patronDeRimaDeSecuencia, draft.desviaciones
+		draft.v_ini, draft.v_fin, patronDeRimaDeSecuencia, desviacionesParaRima
 	));
 	const rimaDelFragmento = $derived(rimaDelPatron(patronDeRimaDeSecuencia));
+	const medidasObservadas = $derived(tramosDeMedidaObservada(props.catalog.domain, draft.desviaciones));
+	const filasSinUnidades = $derived.by(() => {
+		const fueraDeFragmentos = (tramo: { v_ini: number; v_fin: number }) =>
+			!fragmentosDelPatron.some((fragmento) => fragmento.v_ini <= tramo.v_ini && fragmento.v_fin >= tramo.v_fin);
+		return [
+			...fragmentosDelPatron.map((tramo) => ({ tipo: 'fragmento' as const, tramo })),
+			...medidasObservadas.filter(fueraDeFragmentos).map((tramo) => ({ tipo: 'metro' as const, tramo })),
+			...rimaObservada.tramos.filter(fueraDeFragmentos).map((tramo) => ({ tipo: 'rima' as const, tramo }))
+		].sort((a, b) => a.tramo.v_ini - b.tramo.v_ini);
+	});
+
+	function elPatronDeterminaLaRima(fragmento: MetricDeviationDraft): boolean {
+		return Boolean(proyectarPatronDelFragmento(fragmento, undefined, rimaDelFragmento)
+			?.every(({ signo }) => signo !== null));
+	}
+
+	const rimaComunPorFragmento = $derived.by(() => {
+		const rimas = new Map<MetricDeviationDraft, string>();
+		const editor = structureEditor;
+		const longitud = longitudDelPatron;
+		if (!editor || !longitud) return rimas;
+		const porPosiciones = new Map<string, string | null>();
+		for (const tramo of fragmentosDelPatron) {
+			const posiciones = tramo.posiciones_del_patron;
+			if (!admitePosicionesDelPatron(tramo) || posiciones?.length !== tramo.v_fin - tramo.v_ini + 1 ||
+				elPatronDeterminaLaRima(tramo)) continue;
+			const clave = posiciones.join(',');
+			if (!porPosiciones.has(clave)) {
+				porPosiciones.set(clave, editor.rimaComunParaElFragmento(posiciones, longitud));
+			}
+			const esquema = porPosiciones.get(clave);
+			if (esquema) rimas.set(tramo, esquema);
+		}
+		return rimas;
+	});
+
+	let rimaFragmentariaEnEdicion = $state.raw<MetricDeviationDraft | null>(null);
+
+	async function irARimaDelFragmento(fragmento: MetricDeviationDraft) {
+		desviacionesAbiertas = true;
+		rimaFragmentariaEnEdicion = fragmento;
+		await tick();
+		const campo = document.getElementById(`rima-fragmento-${draft.desviaciones.indexOf(fragmento)}`);
+		campo?.closest('label')?.scrollIntoView({ block: 'center' });
+		campo?.focus({ preventScroll: true });
+	}
+
+	function lecturaDelFragmento(fragmento: MetricDeviationDraft) {
+		const patron = proyectarPatronDelFragmento(fragmento, medidasDelPatron, rimaDelFragmento);
+		const lectura = fragmento.tratamiento_extension === 'fragmento_patron' ? leerRimaDelTramo(fragmento) : null;
+		const local = lectura?.estado === 'ok' ? lectura.canonica : lectura?.estado === 'vacio'
+			? rimaComunPorFragmento.get(fragmento) ?? null
+			: null;
+		const versos = Array.from({ length: fragmento.v_fin - fragmento.v_ini + 1 }, (_, indice) => {
+			const verso = fragmento.v_ini + indice;
+			const observada = rimaObservada.posicion(verso);
+			const medidaObservada = medidaObservadaEn(medidasObservadas, verso);
+			const silabas = medidaObservada === undefined ? patron?.[indice].silabas ?? null : medidaObservada;
+			const signo = observada.desviacion ? observada.signo : local?.[indice] ?? patron?.[indice].signo ?? null;
+			const letra = signo === '-' ? '–' : signo ? normalizeRhymeSymbol(signo, silabas) : '';
+			return { signo, pieza: `${silabas ?? (medidaObservada === null ? '?' : '')}${letra}` };
+		});
+		return {
+			notacion: versos.some(({ pieza }) => pieza)
+				? componerEsquemaEscrito(versos.map(({ pieza }) => pieza || '?').join(' '), lectura?.estado === 'ok' ? lectura.regimen : null)
+				: null,
+			rimaCompleta: versos.every(({ signo }) => signo !== null)
+		};
+	}
 
 	function esFinalAcentual(id: string) {
 		const value = props.catalog.domain.traitValues.find((row: MetricCatalogDomainRow) => String(row.valor_id) === id);
@@ -1298,7 +1548,7 @@
 		if (Number.isFinite(value) && value !== draft[campo]) {
 			draft.desviaciones = draft.desviaciones.filter((d) =>
 				d.relacion_norma !== 'extension_excepcional' || d.v_ini !== draft.v_ini || d.v_fin !== draft.v_fin ||
-				d.seccion_observada_id || d.observaciones || d.posiciones_del_patron
+				d.seccion_observada_id || d.observaciones || d.tratamiento_extension
 			);
 			rangoExplicito = true;
 			if (campo === 'v_ini') updateSequenceStart(value);
@@ -1511,6 +1761,18 @@
 			if (deviation.v_ini < draft.v_ini || deviation.v_fin > draft.v_fin) {
 				return `Las desviaciones deben quedar dentro del rango de la secuencia (${draft.v_ini}–${draft.v_fin}).`;
 			}
+			if (deviation.arquitectura_del_tramo_id &&
+				!arquitecturasDelTramo(deviation).some((a) => a.arquitectura_id === deviation.arquitectura_del_tramo_id)) {
+				return `Revisa la forma elegida para el tramo ${deviation.v_ini}–${deviation.v_fin}.`;
+			}
+			if (deviation.tratamiento_extension === 'otra_forma' && !deviation.arquitectura_del_tramo_id) {
+				return `Elige la forma del tramo ${deviation.v_ini}–${deviation.v_fin}.`;
+			}
+			const rimaDelTramo = leerRimaDelTramo(deviation);
+			if (rimaDelTramo.estado === 'error') return rimaDelTramo.mensaje;
+			if (rimaDelTramo.estado === 'ok' && !rimaDelTramo.regimen && regimenesDelTramo(deviation).length > 1) {
+				return `Elige el tipo de rima del tramo ${deviation.v_ini}–${deviation.v_fin}.`;
+			}
 		}
 		const errorRima = errorDeRimaObservada(draft.desviaciones);
 		if (errorRima) return errorRima;
@@ -1613,7 +1875,16 @@
 	// motivo por el que todavía no se puede guardar.
 	$effect(() => {
 		props.onStateChange?.({
-			draft: { ...draft, final_acentual_predominante: finalAcentualVigente },
+			draft: {
+				...draft,
+				final_acentual_predominante: finalAcentualVigente,
+				desviaciones: draft.desviaciones.map((tramo) => {
+					const comun = rimaComunPorFragmento.get(tramo);
+					return comun && !tramo.notacion_rima_del_tramo?.trim()
+						? { ...tramo, notacion_rima_del_tramo: comun, rima_del_tramo_heredada: true }
+						: tramo;
+				})
+			},
 			rangoEnEdicion,
 			summary,
 			answered: questionProgress.answered,
@@ -1643,8 +1914,6 @@
 	 * «Estructura», que eran secciones de cuando las preguntas se repartían en dos sitios.
 	 */
 	const railItems = $derived.by(() => {
-		// La clave es el rótulo y no el destino: «Respuestas» y «Qué se va a registrar» llevan a la
-		// misma sección, y dos entradas con la misma clave rompen el `{#each}`.
 		const items: { id: string; label: string; detalle: string; state: 'done' | 'pending' }[] = [];
 		if (hasStructuredEditor || hasSequenceChoices) {
 			const total = questionProgress.total;
@@ -1655,16 +1924,6 @@
 				state: total > 0 && questionProgress.answered < total ? 'pending' : 'done'
 			});
 		}
-		if (hasStructuredEditor) {
-			items.push({
-				id: 'estructura',
-				label: 'Qué se va a registrar',
-				detalle: '',
-				state: 'done'
-			});
-		} else if (fragmentosDelPatron.length > 0) {
-			items.push({ id: 'fragmentos', label: 'Qué se va a registrar', detalle: '', state: 'done' });
-		}
 		// Lo que ya está en pantalla entra en el mapa, aunque se haya añadido a mano.
 		if (draft.desviaciones.length > 0) {
 			items.push({
@@ -1673,6 +1932,9 @@
 				detalle: String(draft.desviaciones.length),
 				state: 'done'
 			});
+		}
+		if (filasSinUnidades.length > 0 || structureEditor?.tieneResumenFinal()) {
+			items.push({ id: 'metrica-resultado', label: 'Qué se va a registrar', detalle: '', state: 'done' });
 		}
 		return items;
 	});
@@ -1744,14 +2006,12 @@
 								}`}
 								aria-hidden="true"
 							></span>
-							<span class="min-w-0 flex-1 truncate text-[color:var(--muted-foreground)]">
-								{item.label}
+							<span class="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-2 text-[color:var(--muted-foreground)]">
+								<span>{item.label}</span>
+								{#if item.detalle}
+									<span class="text-xs tabular-nums">{item.detalle}</span>
+								{/if}
 							</span>
-							{#if item.detalle}
-								<span class="shrink-0 text-xs tabular-nums text-[color:var(--muted-foreground)]">
-									{item.detalle}
-								</span>
-							{/if}
 						</button>
 					</li>
 				{/each}
@@ -2025,10 +2285,8 @@
 
 			{#if addedVerseCount > 0 && reparticionDelPasaje}
 				<p class="text-sm text-[color:var(--muted-foreground)]" role="status">
-					Longitud compatible: {draft.v_fin - draft.v_ini + 1} versos en el pasaje,
-					{addedVerseCount} {addedVerseCount === 1 ? 'declarado como adición estructural' : 'declarados como adiciones estructurales'}.
-					Los {normativeMetricLength(draft.v_ini, draft.v_fin, draft.desviaciones)} restantes cumplen
-					la regla de longitud de la arquitectura ({selectedLengthRule?.explicacion}).
+					El pasaje cuenta {draft.v_fin - draft.v_ini + 1} versos. El patrón se comprueba con
+					{normativeMetricLength(draft.v_ini, draft.v_fin, draft.desviaciones)}.
 				</p>
 			{/if}
 
@@ -2084,6 +2342,10 @@
 							schemes={props.catalog.domain.rhymePatterns}
 							rejilla={normGrid}
 							{rimaObservada}
+							{medidasObservadas}
+							desviaciones={bloqueDeDesviaciones}
+							fragmentos={fragmentosDelPatron}
+							{resumenFragmento}
 							units={draft.unidades}
 							choices={draft.elecciones}
 							unitLabel={selectedForm?.nombre}
@@ -2122,311 +2384,32 @@
 				</section>
 			{/if}
 
-			<!--
-				**Declarar una desviación es responder, no navegar.**
-
-				Vivía en el raíl, entre los destinos, y era la única entrada que en vez de llevar a un
-				sitio ejecutaba algo. Su lugar es el final de las respuestas: el recuadro de la norma
-				termina diciendo «lo que no encaje aquí se registra como desviación», y esto es
-				justamente aquí.
-			-->
 			{#if admiteFinalPredominante && (!draft.arquitectura_id || (!hasSequenceChoices && !hasStructuredEditor))}
 				<div class="mt-4 flex flex-wrap gap-2">{@render selectorFinalAcentual()}</div>
 			{/if}
 
-			{#if draft.arquitectura_id && !isEditorialOutput}
-				<p class="text-sm text-[color:var(--muted-foreground)]">
-					¿Hay algo que no encaja en la norma?
-					<button
-						type="button"
-						class="link-action ml-1"
-						onclick={() => {
-							addDeviation();
-							goTo('desviaciones');
-						}}
-					>
-						Registrar una desviación
-					</button>
-				</p>
-			{/if}
-
-
-			{#if fragmentosDelPatron.length > 0}
-				<section id="fragmentos" class="space-y-3 border-t border-[color:var(--border)] pt-4">
-					<h3 class="form-panel-title">{hasStructuredEditor ? 'Fragmentos que se van a registrar' : 'Qué se va a registrar'}</h3>
-					{#each fragmentosDelPatron as fragmento}
-						<p class="text-sm">Fragmento · vv. {fragmento.v_ini}–{fragmento.v_fin}</p>
-						<ResumenFragmento inicio={fragmento.v_ini} fin={fragmento.v_fin}
-							posiciones={fragmento.posiciones_del_patron} medidas={medidasDelPatron} rima={rimaDelFragmento} />
-					{/each}
-				</section>
-			{/if}
-
-			{#if draft.desviaciones.length > 0}
-				<MetricPanelSection
-					id="desviaciones"
-					titulo="Desviaciones"
-					abierta={desviacionesAbiertas}
-					alAlternar={() => (desviacionesAbiertas = !desviacionesAbiertas)}
-					resumen={`${draft.desviaciones.length}`}
-					sinContenedor={true}
-				>
-					<p class="form-help flex items-center gap-1">
-						Solo lo que no encaja en ninguna de las respuestas anteriores.
-						<FieldHelpTooltip
-							text="Que no haya ninguna desviación significa que la realización cumple la norma, no que falte revisarla."
-							label="Ayuda sobre las desviaciones"
-						/>
-					</p>
-					{#each draft.desviaciones as deviation, deviationIndex}
-						{@const relaciones = metricDeviationRelations(deviation.dimension, deviation.relacion_norma)}
-						{@const esRima = deviation.dimension === 'rima'}
-						<div class="space-y-3">
-							<!--
-								**Quitar es del bloque entero, así que va en su cabecera.**
-
-								Estaba en medio de la tarjeta, en rojo y pegado a «V. final», donde parecía que
-								quitaba el verso final. Aquí arriba, con el número de la desviación al lado, se
-								ve de qué se está deshaciendo uno. Y numeradas, porque los avisos de lo que
-								falta hablan de «la desviación 2» y hasta ahora no había ninguna que llevara ese
-								número escrito.
-							-->
-							<div class="flex flex-wrap items-baseline justify-between gap-3">
-								<span class="text-xs uppercase tracking-wide text-[color:var(--muted-foreground)]">
-									Desviación{draft.desviaciones.length > 1 ? ` ${deviationIndex + 1}` : ''}
-								</span>
-								<button
-									type="button"
-									class="link-action link-action--danger text-xs"
-									onclick={() => {
-										draft.desviaciones = draft.desviaciones.filter(
-											(_: MetricDeviationDraft, index: number) => index !== deviationIndex
-										);
-									}}
-								>
-									Quitar
-								</button>
-							</div>
-							<div class={`grid gap-3 ${esRima ? 'grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-6'}`}>
-							<label class={`form-field ${esRima ? 'col-span-2' : ''}`}>
-								<span class="form-label">Dimensión</span>
-								<select
-									class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
-									value={deviation.dimension}
-									onchange={(event) => {
-										const next = event.currentTarget.value as MetricDeviationDimension;
-										deviation.dimension = next;
-										// Al cambiar de dimensión, la relación se conserva si sigue
-										// aplicando y se vacía si no: elegirla por el editor es lo que
-										// hacía que la desviación afirmara algo que nadie ha dicho. Y el
-										// valor observado se va, porque pertenecía a la otra dimensión.
-										deviation.relacion_norma = defaultRelationFor(
-											next,
-											deviation.relacion_norma
-										);
-										setObserved(deviation, '');
-										deviation.notacion_rima_observada = null;
-										deviation.posiciones_del_patron = null;
-									}}
-								>
-									<option value="">De qué…</option>
-									{#each METRIC_DEVIATION_DIMENSIONS as option (option.value)}
-										<option value={option.value}>{option.label}</option>
-									{/each}
-								</select>
-							</label>
-							{#if !esRima}
-								<label class="form-field xl:col-span-2">
-									<span class="form-label">Relación con la norma</span>
-									<select
-										class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
-										value={deviation.relacion_norma}
-										onchange={(event) => {
-											deviation.relacion_norma = event.currentTarget
-												.value as MetricDeviationDraft['relacion_norma'];
-											// «Falta» no admite valor observado: no había nada que observar.
-											if (deviation.relacion_norma === 'falta') setObserved(deviation, '');
-											if (!esExtensionExcepcional(deviation)) deviation.posiciones_del_patron = null;
-										}}
-									>
-										<option value="">
-											{deviation.dimension ? 'Qué le pasa…' : 'Elige antes la dimensión'}
-										</option>
-										{#each relaciones as option (option.value)}
-											<option value={option.value}>{option.label}</option>
-										{/each}
-									</select>
-								</label>
-							{/if}
-							<!-- Lo observado: la precisión que hace analizable la desviación. Con
-							     «Falta» no hay nada que observar, y la base lo exige vacío. -->
-							{#if deviation.relacion_norma !== 'falta' && !esRima}
-								{@const opciones = observedOptions(deviation.dimension).filter((option) =>
-									option.id === observedValue(deviation) || !esFinalAcentual(option.id)
-								)}
-								{#if opciones.length > 0}
-									<label class="form-field sm:col-span-2 xl:col-span-3">
-										<span class="form-label">
-											{deviation.dimension === 'metro' ? 'Metro observado' : 'Observado'}
-										</span>
-										<select
-											class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
-											value={observedValue(deviation)}
-											onchange={(event) => setObserved(deviation, event.currentTarget.value)}
-										>
-											<option value="">Sin precisar</option>
-											<!--
-												**Agrupados por su rasgo.** Los treinta y cuatro valores salían
-												mezclados y en una sola lista: «a», «a-a», «Agudo»… Nadie puede saber
-												que «a-e» es una vocal de asonancia y «Agudo» un final acentual.
-											-->
-											{#if opciones.some((option) => option.grupo)}
-												{#each [...new Set(opciones.map((option) => option.grupo ?? '—'))] as grupo (grupo)}
-													<optgroup label={grupo}>
-														{#each opciones.filter((option) => (option.grupo ?? '—') === grupo) as option (option.id)}
-															<option value={option.id}>{option.label}</option>
-														{/each}
-													</optgroup>
-												{/each}
-											{:else}
-												{#each opciones as option (option.id)}
-													<option value={option.id}>{option.label}</option>
-												{/each}
-											{/if}
-										</select>
-										{#if observedMetreNote(deviation)}
-											<span
-												class={`form-help ${
-													observedContradiction(deviation)
-														? 'text-[color:var(--danger)]'
-														: ''
-												}`}
-											>
-												{observedMetreNote(deviation)}
-												{#if observedContradiction(deviation)}
-													— no concuerda con la relación elegida
-												{/if}
-											</span>
-										{/if}
-									</label>
+			{#if !hasStructuredEditor}
+				{@render bloqueDeDesviaciones()}
+				{#if filasSinUnidades.length > 0}
+					<section id="metrica-resultado" aria-labelledby="metrica-resultado-titulo" class="border border-[color:var(--border)]">
+						<h3 id="metrica-resultado-titulo" class="form-grid-title border-b border-[color:var(--border)] bg-[color:var(--muted)] px-3 py-2">Qué se va a registrar</h3>
+						<ol class="space-y-1 px-3 py-2.5" aria-label="Tramos en orden de verso">
+							{#each filasSinUnidades as fila}
+								{#if fila.tipo === 'fragmento'}
+									{@render resumenFragmento(fila.tramo)}
+								{:else if fila.tipo === 'metro'}
+									<li class="text-sm">{@render medidaEnElResumen(fila.tramo)}</li>
+								{:else}
+									<li class="text-sm">
+										{@render rangoEnElResumen(fila.tramo)}
+										<span class="text-[color:var(--muted-foreground)]">· Rima observada</span>
+										<span class="font-mono text-xs">{fila.tramo.notacion}</span>
+									</li>
 								{/if}
-							{/if}
-							<!--
-								**Lo que le falta se dice aquí, no en la cabecera.**
-
-								El aviso de arriba habla solo del rango, que es lo que está mal; esto es trabajo
-								a medias y se dice donde se está haciendo. Callado mientras no se haya elegido
-								dimensión: una desviación recién abierta está incompleta por definición y
-								decírselo al editor en el mismo instante en que pulsa el botón es regañarle por
-								no haber escrito todavía.
-							-->
-							{#if deviation.dimension && !deviation.relacion_norma}
-								<p class="text-xs text-[color:var(--primary)] sm:col-span-2 xl:col-span-6">
-									Falta decir qué le pasa.
-								</p>
-							{/if}
-							<!--
-								Acotados al rango de la secuencia: una desviación es de un pasaje suyo. Iban
-								sin `min` siquiera, así que admitían cero y negativos, y nadie los miraba al
-								guardar: lo paraba la base, con un error crudo en vez de con un aviso.
-							-->
-							<label class="form-field">
-								<span class="form-label">V. inicial</span>
-								<input
-									type="number"
-									min={draft.v_ini}
-									max={draft.v_fin}
-									class="h-10 w-full border border-[color:var(--border)] px-2"
-									value={deviation.v_ini}
-									onchange={(event) =>
-										fijarRangoDeDesviacion(deviation, 'v_ini', Number(event.currentTarget.value))}
-								/>
-							</label>
-							<label class="form-field">
-								<span class="form-label">V. final</span>
-								<input
-									type="number"
-									min={deviation.v_ini}
-									max={draft.v_fin}
-									class="h-10 w-full border border-[color:var(--border)] px-2"
-									value={deviation.v_fin}
-									onchange={(event) =>
-										fijarRangoDeDesviacion(deviation, 'v_fin', Number(event.currentTarget.value))}
-								/>
-							</label>
-							{#if longitudDelPatron && admitePosicionesDelPatron(deviation)}
-								{@const versos = deviation.v_fin - deviation.v_ini + 1}
-								{@const elegidas = deviation.posiciones_del_patron ?? []}
-								<fieldset class="space-y-2 sm:col-span-2 xl:col-span-6">
-									<legend class="form-label">Posiciones que conserva el fragmento</legend>
-									<p class="form-help">Si puedes identificarlas, marca {versos} {versos === 1 ? 'posición' : 'posiciones'} del patrón. Si tienes dudas, deja las casillas vacías.</p>
-									<div class="flex flex-wrap gap-2">
-										{#each Array.from({ length: longitudDelPatron }, (_, i) => i + 1) as posicion (posicion)}
-											{@const elegida = elegidas.includes(posicion)}
-											{@const silabas = medidasDelPatron?.[posicion - 1]}
-											{@const letra = rimaDelFragmento?.[posicion - 1]}
-										<button type="button" aria-pressed={elegida}
-												aria-label={[`Posición ${posicion}`, silabas == null ? null : `${silabas} sílabas`, letra === '-' ? 'suelto' : letra ? `rima ${letra}` : null].filter(Boolean).join(', ')}
-												disabled={!elegida && elegidas.length >= versos}
-												class="min-w-14 border border-[color:var(--border)] px-2 py-1.5 text-center text-sm aria-pressed:border-[color:var(--foreground)] aria-pressed:bg-[color:var(--foreground)] aria-pressed:text-[color:var(--background)] disabled:opacity-50"
-												onclick={() => alternarPosicionDelPatron(deviation, posicion)}>
-												<span class="block text-xs">Pos. {posicion}</span>
-												<span class="block font-mono">{silabas ?? ''}{letra === '-' ? '–' : letra ?? ''}</span>
-											</button>
-										{/each}
-									</div>
-									{#if elegidas.length > 0 && elegidas.length < versos}
-										<p class="form-help" aria-live="polite">{elegidas.length} de {versos} posiciones elegidas.</p>
-									{/if}
-								</fieldset>
-							{/if}
-							{#if esRima}
-								<label class="form-field col-span-2">
-									<span class="form-label">Esquema de rima del tramo</span>
-									<input
-										type="text"
-										class="h-10 w-full max-w-md border border-[color:var(--border)] px-2 font-mono"
-										value={deviation.notacion_rima_observada ?? ''}
-										oninput={(event) => {
-											const notacion = event.currentTarget.value;
-											deviation.notacion_rima_observada = notacion;
-											if (notacion.trim()) deviation.esquema_rima_observado_id = null;
-										}}
-									/>
-									<span class="form-help block">Opcional. Escribe una letra por verso rimado y un guion por verso suelto. Las letras conservan la rima que nombran en la secuencia.</span>
-								</label>
-								<div class="col-span-2">
-									<ObservedRhymeGrid
-										inicio={draft.v_ini}
-										fin={draft.v_fin}
-										patronBase={patronDeRimaDeSecuencia}
-										desviaciones={draft.desviaciones}
-										tramo={deviation}
-									/>
-								</div>
-							{/if}
-							<label class={`form-field ${esRima ? 'col-span-2' : 'sm:col-span-2 xl:col-span-6'}`}>
-								<span class="form-label">Descripción de la diferencia (solo datos)</span>
-								<textarea
-									class="min-h-20 w-full border border-[color:var(--border)] p-2"
-									placeholder="Describe el dato que no quede recogido en los campos anteriores"
-									bind:value={deviation.observaciones}
-								></textarea>
-								<p class="form-help">Describe el dato métrico que no quede recogido en los campos anteriores. La interpretación y el comentario crítico deben ir en «Comentarios» de esta secuencia, con el tipo «Observación pública».</p>
-							</label>
-							</div>
-						</div>
-					{/each}
-					<!--
-						**Añadir va después de lo que hay, no encima.**
-
-						Estaba arriba, junto al rótulo de la sección, así que se ofrecía añadir una segunda
-						antes de haber leído la primera. Se añade cuando se ha terminado con la anterior.
-					-->
-					<button type="button" class="link-action" onclick={addDeviation}>
-						Añadir otra desviación
-					</button>
-				</MetricPanelSection>
+							{/each}
+						</ol>
+					</section>
+				{/if}
 			{/if}
 
 			<!-- Aquí no hay observación libre, tampoco en un tramo sin forma: lo que el editor
@@ -2444,6 +2427,504 @@
 		{@render props.bodyExtra?.()}
 	</div>
 </div>
+
+{#snippet rangoEnElResumen(tramo: { v_ini: number; v_fin: number })}
+	<span class="tabular-nums">{tramo.v_ini === tramo.v_fin ? `v. ${tramo.v_ini}` : `vv. ${tramo.v_ini}–${tramo.v_fin}`}</span>
+{/snippet}
+
+{#snippet medidaEnElResumen(tramo: TramoDeMedidaObservada)}
+	{@render rangoEnElResumen(tramo)}
+	<span class="tabular-nums text-[color:var(--muted-foreground)]">· {tramo.silabas} {tramo.silabas === 1 ? 'sílaba' : 'sílabas'}</span>
+{/snippet}
+
+{#snippet resumenFragmento(fragmento: MetricDeviationDraft)}
+	{@const arquitectura = props.catalog.configurations.find((a: MetricCatalogConfiguration) => a.arquitectura_id === fragmento.arquitectura_del_tramo_id)}
+	{@const forma = props.catalog.forms.find((f: MetricCatalogForm) => f.forma_id === arquitectura?.forma_id)}
+	{@const esquema = esquemasDelTramo(fragmento).find((r) => r.esquema_rima_id === fragmento.esquema_rima_del_tramo_id)}
+	{@const adicionales = continuaElPatron(fragmento)}
+	{@const esFragmento = fragmento.tratamiento_extension === 'fragmento_patron'}
+	{@const versos = fragmento.v_fin - fragmento.v_ini + 1}
+	{@const lectura = adicionales ? null : lecturaDelFragmento(fragmento)}
+	{@const rimaAplicada = esFragmento ? null : rimaAplicadaAlTramo(rimaObservada, fragmento)}
+	{@const rimaEscrita = separarRegimen(fragmento.notacion_rima_del_tramo ?? '')}
+	{@const notacion = esFragmento ? lectura?.notacion : rimaAplicada
+		? componerEsquemaEscrito(rimaAplicada, rimaEscrita.regimen)
+		: esquema?.notacion ?? fragmento.notacion_rima_del_tramo ?? lectura?.notacion}
+	<li class="border-l-2 border-[color:var(--border)] pl-2 text-sm leading-relaxed">
+		<div class="flex flex-wrap items-baseline gap-x-3">
+			<span>
+				{forma?.nombre ?? (adicionales
+					? (versos === 1 ? 'Verso adicional' : 'Versos adicionales')
+					: 'Tramo')}
+				<span class="tabular-nums text-[color:var(--muted-foreground)]">
+					{versos === 1 ? `v. ${fragmento.v_ini}` : `vv. ${fragmento.v_ini}–${fragmento.v_fin}`}
+				</span>
+			</span>
+			{#if arquitectura}
+				<span class="text-xs text-[color:var(--muted-foreground)]">{arquitectura.nombre}</span>
+			{/if}
+			{#if notacion}
+				<span class="font-mono text-xs">{String(notacion)}</span>
+			{/if}
+			{#if admitePosicionesDelPatron(fragmento) && !lectura?.rimaCompleta}
+				<button type="button" class="link-action text-xs" onclick={() => irARimaDelFragmento(fragmento)}>
+					Precisar rima
+				</button>
+			{/if}
+		</div>
+		{#if adicionales}
+			{@const restantes = versosQueFormanElPatron(fragmento)}
+			{#if restantes}<p class="form-help">Para el patrón se usan los vv. {restantes}.</p>{/if}
+		{/if}
+		{#if !esFragmento}
+			{#each medidasObservadas as tramo}
+				{@const v_ini = Math.max(tramo.v_ini, fragmento.v_ini)}
+				{@const v_fin = Math.min(tramo.v_fin, fragmento.v_fin)}
+				{#if v_ini <= v_fin}
+					<p class="text-xs">{@render medidaEnElResumen({ ...tramo, v_ini, v_fin })}</p>
+				{/if}
+			{/each}
+		{/if}
+	</li>
+{/snippet}
+
+{#snippet bloqueDeDesviaciones()}
+	{#if draft.desviaciones.length > 0}
+		<MetricPanelSection
+			id="desviaciones"
+			titulo="Desviaciones"
+			abierta={desviacionesAbiertas}
+			alAlternar={() => (desviacionesAbiertas = !desviacionesAbiertas)}
+			resumen={`${draft.desviaciones.length}`}
+			sinContenedor={true}
+		>
+			<p class="form-help flex items-center gap-1">
+				Solo lo que no encaja en ninguna de las respuestas anteriores.
+				<FieldHelpTooltip
+					text="Que no haya ninguna desviación significa que la realización cumple la norma, no que falte revisarla."
+					label="Ayuda sobre las desviaciones"
+				/>
+			</p>
+			{#each draft.desviaciones as deviation, deviationIndex}
+				{@const relaciones = metricDeviationRelations(deviation.dimension, deviation.relacion_norma)}
+				{@const esRima = deviation.dimension === 'rima'}
+				{@const rimaComun = rimaComunPorFragmento.get(deviation)}
+				<div id={`desviacion-${deviationIndex}`} class="space-y-3 border-t border-[color:var(--border)] pt-3">
+					<!--
+						**Quitar es del bloque entero, así que va en su cabecera.**
+
+						Estaba en medio de la tarjeta, en rojo y pegado a «V. final», donde parecía que
+						quitaba el verso final. Aquí arriba, con el número de la desviación al lado, se
+						ve de qué se está deshaciendo uno. Y numeradas, porque los avisos de lo que
+						falta hablan de «la desviación 2» y hasta ahora no había ninguna que llevara ese
+						número escrito.
+					-->
+					<div class="flex flex-wrap items-baseline justify-between gap-3">
+						<span class="text-xs uppercase tracking-wide text-[color:var(--muted-foreground)]">
+							Desviación{draft.desviaciones.length > 1 ? ` ${deviationIndex + 1}` : ''}
+						</span>
+						<button
+							type="button"
+							class="link-action link-action--danger text-xs"
+							onclick={() => {
+								draft.desviaciones = draft.desviaciones.filter(
+									(_: MetricDeviationDraft, index: number) => index !== deviationIndex
+								);
+							}}
+						>
+							Quitar
+						</button>
+					</div>
+					<div class={`grid gap-3 ${esRima ? 'grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-6'}`}>
+					<label class={`form-field ${esRima ? 'col-span-2' : 'xl:col-span-2'}`}>
+						<span class="form-label">Dimensión</span>
+						<select
+							class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
+							value={deviation.dimension}
+							onchange={(event) => {
+								const next = event.currentTarget.value as MetricDeviationDimension;
+								deviation.dimension = next;
+								// Al cambiar de dimensión, la relación se conserva si sigue
+								// aplicando y se vacía si no: elegirla por el editor es lo que
+								// hacía que la desviación afirmara algo que nadie ha dicho. Y el
+								// valor observado se va, porque pertenecía a la otra dimensión.
+								deviation.relacion_norma = defaultRelationFor(
+									next,
+									deviation.relacion_norma
+								);
+								setObserved(deviation, '');
+								deviation.notacion_rima_observada = null;
+								elegirTratamiento(deviation, null);
+							}}
+						>
+							<option value="">De qué…</option>
+							{#each METRIC_DEVIATION_DIMENSIONS.filter((option) => option.value !== 'repeticion' || deviation.dimension === 'repeticion') as option (option.value)}
+								<option value={option.value}>{option.label}</option>
+							{/each}
+						</select>
+					</label>
+					{#if !esRima}
+						<label class="form-field xl:col-span-2">
+							<span class="form-label">Relación con la norma</span>
+							<select
+								class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
+								value={deviation.relacion_norma}
+								onchange={(event) => {
+									deviation.relacion_norma = event.currentTarget
+										.value as MetricDeviationDraft['relacion_norma'];
+									// «Falta» no admite valor observado: no había nada que observar.
+									if (deviation.relacion_norma === 'falta') setObserved(deviation, '');
+									if (!esExtensionExcepcional(deviation)) {
+										elegirTratamiento(deviation, null);
+									}
+								}}
+							>
+								<option value="">
+									{deviation.dimension ? 'Qué le pasa…' : 'Elige antes la dimensión'}
+								</option>
+								{#each relaciones as option (option.value)}
+									<option value={option.value}>{option.label}</option>
+								{/each}
+							</select>
+						</label>
+					{/if}
+					<!-- Lo observado: la precisión que hace analizable la desviación. Con
+					     «Falta» no hay nada que observar, y la base lo exige vacío. -->
+					{#if deviation.relacion_norma !== 'falta' && !esRima &&
+						(!esExtensionExcepcional(deviation) || deviation.seccion_observada_id)}
+						{@const opciones = observedOptions(deviation.dimension).filter((option) =>
+							option.id === observedValue(deviation) || !esFinalAcentual(option.id)
+						)}
+						{#if opciones.length > 0}
+							<label class="form-field sm:col-span-2 xl:col-span-3">
+								<span class="form-label">
+									{deviation.dimension === 'metro' ? 'Metro observado' : 'Observado'}
+								</span>
+								<select
+									class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
+									value={observedValue(deviation)}
+									onchange={(event) => setObserved(deviation, event.currentTarget.value)}
+								>
+									<option value="">Sin precisar</option>
+									<!--
+										**Agrupados por su rasgo.** Los treinta y cuatro valores salían
+										mezclados y en una sola lista: «a», «a-a», «Agudo»… Nadie puede saber
+										que «a-e» es una vocal de asonancia y «Agudo» un final acentual.
+									-->
+									{#if opciones.some((option) => option.grupo)}
+										{#each [...new Set(opciones.map((option) => option.grupo ?? '—'))] as grupo (grupo)}
+											<optgroup label={grupo}>
+												{#each opciones.filter((option) => (option.grupo ?? '—') === grupo) as option (option.id)}
+													<option value={option.id}>{option.label}</option>
+												{/each}
+											</optgroup>
+										{/each}
+									{:else}
+										{#each opciones as option (option.id)}
+											<option value={option.id}>{option.label}</option>
+										{/each}
+									{/if}
+								</select>
+								{#if observedMetreNote(deviation)}
+									<span
+										class={`form-help ${
+											observedContradiction(deviation)
+												? 'text-[color:var(--danger)]'
+												: ''
+										}`}
+									>
+										{observedMetreNote(deviation)}
+										{#if observedContradiction(deviation)}
+											— no concuerda con la relación elegida
+										{/if}
+									</span>
+								{/if}
+							</label>
+						{/if}
+					{/if}
+					<!--
+						**Lo que le falta se dice aquí, no en la cabecera.**
+
+						El aviso de arriba habla solo del rango, que es lo que está mal; esto es trabajo
+						a medias y se dice donde se está haciendo. Callado mientras no se haya elegido
+						dimensión: una desviación recién abierta está incompleta por definición y
+						decírselo al editor en el mismo instante en que pulsa el botón es regañarle por
+						no haber escrito todavía.
+					-->
+					{#if deviation.dimension && !deviation.relacion_norma}
+						<p class="text-xs text-[color:var(--primary)] sm:col-span-2 xl:col-span-6">
+							Falta decir qué le pasa.
+						</p>
+					{/if}
+					<!--
+						Acotados al rango de la secuencia: una desviación es de un pasaje suyo. Iban
+						sin `min` siquiera, así que admitían cero y negativos, y nadie los miraba al
+						guardar: lo paraba la base, con un error crudo en vez de con un aviso.
+					-->
+					<label class="form-field">
+						<span class="form-label">V. inicial</span>
+						<input
+							type="number"
+							min={draft.v_ini}
+							max={draft.v_fin}
+							class="h-10 w-full border border-[color:var(--border)] px-2"
+							value={deviation.v_ini}
+							onchange={(event) =>
+								fijarRangoDeDesviacion(deviation, 'v_ini', Number(event.currentTarget.value))}
+						/>
+					</label>
+					<label class="form-field">
+						<span class="form-label">V. final</span>
+						<input
+							type="number"
+							min={deviation.v_ini}
+							max={draft.v_fin}
+							class="h-10 w-full border border-[color:var(--border)] px-2"
+							value={deviation.v_fin}
+							onchange={(event) =>
+								fijarRangoDeDesviacion(deviation, 'v_fin', Number(event.currentTarget.value))}
+						/>
+					</label>
+					{#if deviation.dimension === 'estructura' && deviation.relacion_norma === 'falta'}
+						<div class="form-help space-y-1 sm:col-span-2 xl:col-span-6">
+							<p>Marca las posiciones de verso vacías. Cada una cuenta en el patrón.</p>
+							<p>Si sabes cuántos faltan, reserva primero esas posiciones en la numeración de trabajo. Si se desconoce la extensión, puedes indicarlo en una observación pública.</p>
+							<p>Si la edición imprime un verso recuperado de otro testimonio, anótalo como cualquier verso presente.</p>
+						</div>
+					{/if}
+					{#if esExtensionExcepcional(deviation)}
+						<label class="form-field sm:col-span-2 xl:col-span-3">
+							<span class="form-label">¿Cómo se interpreta este tramo?</span>
+							<select class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
+								value={deviation.tratamiento_extension === 'otra_forma' ? 'otra_forma' : deviation.tratamiento_extension ? 'misma_forma' : ''}
+								onchange={(event) => elegirTratamiento(deviation, (event.currentTarget.value || null) as MetricDeviationDraft['tratamiento_extension'])}>
+								<option value="">Por determinar</option>
+								<option value="misma_forma">Misma forma</option>
+								<option value="otra_forma">Otra forma dentro de la tirada</option>
+							</select>
+						</label>
+						{#if deviation.tratamiento_extension && deviation.tratamiento_extension !== 'otra_forma'}
+							<label class="form-field sm:col-span-2 xl:col-span-3">
+								<span class="form-label">¿Qué ocurre con el patrón?</span>
+								<select class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
+									value={deviation.tratamiento_extension}
+									onchange={(event) => elegirTratamiento(deviation, event.currentTarget.value as MetricDeviationDraft['tratamiento_extension'])}>
+									<option value="misma_forma">Por determinar</option>
+									<option value="fragmento_patron">Se conserva parte de la estrofa</option>
+									{#if puedeContinuarElPatron(deviation)}
+										<option value="continuar_patron">La estrofa incluye versos adicionales</option>
+									{/if}
+								</select>
+							</label>
+							{#if continuaElPatron(deviation)}
+									<p class="form-help sm:col-span-2 xl:col-span-6">Elige esta opción si los demás versos forman una estrofa completa. El tramo marcado cuenta en el pasaje.</p>
+							{/if}
+						{/if}
+					{/if}
+					{#if esExtensionExcepcional(deviation) && deviation.tratamiento_extension === 'otra_forma'}
+						{@const arquitecturas = arquitecturasDelTramo(deviation)}
+						{@const arquitectura = props.catalog.configurations.find((a: MetricCatalogConfiguration) => a.arquitectura_id === deviation.arquitectura_del_tramo_id)}
+						{@const formas = props.catalog.forms.filter((f: MetricCatalogForm) =>
+							f.activo && f.tipo_registro === 'forma' && arquitecturas.some((a) => a.forma_id === f.forma_id)
+						).sort((a: MetricCatalogForm, b: MetricCatalogForm) => a.nombre.localeCompare(b.nombre, 'es'))}
+						{@const candidatas = arquitecturas.filter((a) => a.forma_id === arquitectura?.forma_id)}
+						{@const esquemas = esquemasDelTramo(deviation)}
+						{#if formas.length}
+							<div class="grid gap-3 sm:col-span-2 sm:grid-cols-2 xl:col-span-6 xl:grid-cols-3">
+								<label class="form-field">
+									<span class="form-label">Forma de este tramo</span>
+									<select class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
+										value={arquitectura?.forma_id ?? ''}
+										onchange={(event) => {
+											const opciones = arquitecturas.filter((a) => a.forma_id === event.currentTarget.value);
+											fijarArquitecturaDelTramo(deviation, (opciones.find((a) => a.principal) ?? opciones[0])?.arquitectura_id ?? '');
+										}}>
+										<option value="">Selecciona una forma</option>
+										{#each formas as forma (forma.forma_id)}
+											<option value={forma.forma_id}>{forma.nombre}</option>
+										{/each}
+									</select>
+								</label>
+								{#if arquitectura && candidatas.length > 1}
+									<label class="form-field">
+										<span class="form-label">Arquitectura</span>
+										<select class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
+											value={arquitectura.arquitectura_id}
+											onchange={(event) => fijarArquitecturaDelTramo(deviation, event.currentTarget.value)}>
+											{#each candidatas as candidata (candidata.arquitectura_id)}
+												<option value={candidata.arquitectura_id}>{candidata.nombre}</option>
+											{/each}
+										</select>
+									</label>
+								{/if}
+								{#if arquitectura}
+									<label class="form-field">
+										<span class="form-label">Esquema de rima</span>
+										<select class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
+											value={deviation.notacion_rima_del_tramo != null ? 'escrito' : deviation.esquema_rima_del_tramo_id ?? ''}
+											onchange={(event) => {
+												const valor = event.currentTarget.value;
+												deviation.esquema_rima_del_tramo_id = valor && valor !== 'escrito' ? valor : null;
+												deviation.notacion_rima_del_tramo = valor === 'escrito' ? '' : null;
+											}}>
+											<option value="">Sin precisar</option>
+											{#each esquemas as esquema (String(esquema.esquema_rima_id))}
+												<option value={String(esquema.esquema_rima_id)}>{String(esquema.notacion)}</option>
+											{/each}
+											<option value="escrito">Rima de otra manera…</option>
+										</select>
+									</label>
+									{#if deviation.notacion_rima_del_tramo != null}
+										{@const escrita = separarRegimen(deviation.notacion_rima_del_tramo)}
+										{@const regimenes = regimenesDelTramo(deviation)}
+										<label class="form-field sm:col-span-2 xl:col-span-3">
+											<span class="form-label">Escribe el esquema de rima</span>
+											<input type="text" class="h-10 w-full max-w-md border border-[color:var(--border)] px-2 font-mono"
+												value={escrita.notacion}
+												oninput={(event) => deviation.notacion_rima_del_tramo = componerEsquemaEscrito(event.currentTarget.value, escrita.regimen)}
+												onblur={() => fijarRimaDelTramo(deviation)} />
+											<span class="form-help">Una letra por verso rimado y un guion por verso suelto.</span>
+										</label>
+										{#if regimenes.length > 1 && escrita.notacion}
+											<label class="form-field">
+												<span class="form-label">Tipo de rima</span>
+												<select class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
+													value={escrita.regimen ?? ''}
+													onchange={(event) => deviation.notacion_rima_del_tramo = componerEsquemaEscrito(escrita.notacion, event.currentTarget.value || null)}>
+													<option value="">Selecciona un tipo</option>
+													{#each regimenes as regimen (regimen.id)}
+														<option value={regimen.slug}>{regimen.label}</option>
+													{/each}
+												</select>
+											</label>
+										{/if}
+									{/if}
+								{/if}
+							</div>
+						{:else}
+							<p class="form-help sm:col-span-2 xl:col-span-6">Revisa el rango para elegir una forma del catálogo con ese número de versos.</p>
+						{/if}
+					{/if}
+					{#if longitudDelPatron && admitePosicionesDelPatron(deviation)}
+						{@const versos = deviation.v_fin - deviation.v_ini + 1}
+						{@const elegidas = deviation.posiciones_del_patron ?? []}
+						<fieldset class="space-y-2 sm:col-span-2 xl:col-span-6">
+							<legend class="form-label">Posiciones que conserva el fragmento</legend>
+							<p class="form-help">Si conoces la correspondencia, marca {versos} {versos === 1 ? 'posición' : 'posiciones'}. La estrofa se registra como incompleta aunque desconozcas qué posiciones conserva.</p>
+							<div class="flex flex-wrap gap-2">
+								{#each Array.from({ length: longitudDelPatron }, (_, i) => i + 1) as posicion (posicion)}
+									{@const elegida = elegidas.includes(posicion)}
+									{@const silabas = medidasDelPatron?.[posicion - 1]}
+									{@const letra = rimaDelFragmento?.[posicion - 1]}
+								<button type="button" aria-pressed={elegida}
+										aria-label={[`Posición ${posicion}`, silabas == null ? null : `${silabas} sílabas`, letra === '-' ? 'suelto' : letra ? `rima ${letra}` : null].filter(Boolean).join(', ')}
+										disabled={!elegida && elegidas.length >= versos}
+										class="min-w-14 border border-[color:var(--border)] px-2 py-1.5 text-center text-sm aria-pressed:border-[color:var(--foreground)] aria-pressed:bg-[color:var(--foreground)] aria-pressed:text-[color:var(--background)] disabled:opacity-50"
+										onclick={() => alternarPosicionDelPatron(deviation, posicion)}>
+										<span class="block text-xs">Pos. {posicion}</span>
+										<span class="block font-mono">{silabas ?? ''}{letra === '-' ? '–' : letra ?? ''}</span>
+									</button>
+								{/each}
+							</div>
+							{#if elegidas.length > 0 && elegidas.length < versos}
+								<p class="form-help" aria-live="polite">{elegidas.length} de {versos} posiciones elegidas.</p>
+							{/if}
+						</fieldset>
+					{/if}
+					{#if rimaComun && !deviation.notacion_rima_del_tramo && rimaFragmentariaEnEdicion !== deviation}
+						<div class="flex flex-wrap items-baseline gap-x-3 text-sm sm:col-span-2 xl:col-span-6">
+							<span>Rima común de las unidades completas <span class="font-mono">{rimaComun}</span></span>
+							<button type="button" class="link-action" onclick={() => irARimaDelFragmento(deviation)}>
+								Indicar otra rima
+							</button>
+						</div>
+					{:else if admitePosicionesDelPatron(deviation) && (!elPatronDeterminaLaRima(deviation) || deviation.notacion_rima_del_tramo)}
+						{@const opciones = opcionesDeRimaDelFragmento(deviation)}
+						{@const lista = `esquemas-fragmento-${deviationIndex}`}
+						<label class="form-field sm:col-span-2 xl:col-span-6">
+							<span class="form-label">Esquema de rima del tramo</span>
+							<input
+								id={`rima-fragmento-${deviationIndex}`}
+								type="text"
+								class="h-10 w-full max-w-sm border border-[color:var(--border)] bg-white px-2 font-mono"
+								list={opciones.length ? lista : undefined}
+								placeholder={rimaComun}
+								aria-describedby={`ayuda-${lista}`}
+								bind:value={deviation.notacion_rima_del_tramo}
+								onblur={() => fijarRimaDelTramo(deviation)}
+							/>
+							{#if opciones.length}
+								<datalist id={lista}>
+									{#each opciones as opcion (opcion.notacion)}
+										<option value={opcion.notacion} label={opcion.etiqueta}></option>
+									{/each}
+								</datalist>
+							{/if}
+							<span id={`ayuda-${lista}`} class="form-help block">
+								{#if rimaComun}Si dejas el campo vacío, se aplica la rima común.
+								{:else if opciones.length}Elige un esquema de la lista o escríbelo.
+								{:else}Una letra por verso que rima y un guion por verso suelto.{/if}
+							</span>
+						</label>
+					{/if}
+					{#if esRima}
+						<label class="form-field col-span-2">
+							<span class="form-label">Esquema de rima del tramo</span>
+							<input
+								type="text"
+								class="h-10 w-full max-w-md border border-[color:var(--border)] px-2 font-mono"
+								value={deviation.notacion_rima_observada ?? ''}
+								oninput={(event) => {
+									const notacion = event.currentTarget.value;
+									deviation.notacion_rima_observada = notacion;
+									if (notacion.trim()) deviation.esquema_rima_observado_id = null;
+								}}
+							/>
+							<span class="form-help block">Opcional. Escribe una letra por verso rimado y un guion por verso suelto. Usa las letras del esquema de la secuencia o, si el verso pertenece a una forma integrada, las del esquema de esa forma.</span>
+						</label>
+						<div class="col-span-2">
+							<ObservedRhymeGrid
+								inicio={draft.v_ini}
+								fin={draft.v_fin}
+								patronBase={patronDeRimaDeSecuencia}
+								desviaciones={desviacionesParaRima}
+								tramo={deviation}
+							/>
+						</div>
+					{/if}
+					{#snippet detalleMetrico()}
+						<label class="form-field">
+							<span class="form-label">Descripción de la diferencia</span>
+							<textarea class="min-h-20 w-full border border-[color:var(--border)] p-2"
+								bind:value={deviation.observaciones}></textarea>
+							<span class="form-help">Añade solo el dato métrico que falte. Para una interpretación, usa Observación pública.</span>
+						</label>
+					{/snippet}
+					{#if deviation.relacion_norma === 'otra' && (!esRima || !deviation.notacion_rima_observada?.trim())}
+						<div class="col-span-full">{@render detalleMetrico()}</div>
+					{:else}
+						<details class="col-span-full" open={Boolean(deviation.observaciones.trim())}>
+							<summary class="cursor-pointer text-sm">{deviation.observaciones.trim() ? 'Detalle métrico' : 'Añadir detalle métrico'}</summary>
+							<div class="mt-2">{@render detalleMetrico()}</div>
+						</details>
+					{/if}
+					</div>
+				</div>
+			{/each}
+			<!--
+				**Añadir va después de lo que hay, no encima.**
+
+				Estaba arriba, junto al rótulo de la sección, así que se ofrecía añadir una segunda
+				antes de haber leído la primera. Se añade cuando se ha terminado con la anterior.
+			-->
+			<button type="button" class="link-action" onclick={addDeviation}>
+				Añadir otra desviación
+			</button>
+		</MetricPanelSection>
+	{:else if draft.arquitectura_id && !isEditorialOutput}
+		<p><button type="button" class="link-action" onclick={addDeviation}>Registrar una desviación</button></p>
+	{/if}
+{/snippet}
 
 <!-- La medida común de arquitecturas no cíclicas con varias secciones. -->
 {#snippet compositionMeasure()}

@@ -139,18 +139,23 @@ export type Database = {
       anotacion_desviaciones: {
         Row: {
           anotacion_id: string
+          arquitectura_del_tramo_id: string | null
           created_at: string
           desviacion_id: string
           dimension: string
+          esquema_rima_del_tramo_id: string | null
           esquema_rima_observado_id: string | null
           metro_observado_id: string | null
+          notacion_rima_del_tramo: string | null
           notacion_rima_observada: string | null
           observaciones: string | null
           posiciones_del_patron: number[] | null
           realizacion_id: string | null
           relacion_norma: string
           repeticion_observada_id: string | null
+          rima_del_tramo_heredada: boolean
           seccion_observada_id: string | null
+          tratamiento_extension: string | null
           updated_at: string
           v_fin: number
           v_ini: number
@@ -158,18 +163,23 @@ export type Database = {
         }
         Insert: {
           anotacion_id: string
+          arquitectura_del_tramo_id?: string | null
           created_at?: string
           desviacion_id?: string
           dimension: string
+          esquema_rima_del_tramo_id?: string | null
           esquema_rima_observado_id?: string | null
           metro_observado_id?: string | null
+          notacion_rima_del_tramo?: string | null
           notacion_rima_observada?: string | null
           observaciones?: string | null
           posiciones_del_patron?: number[] | null
           realizacion_id?: string | null
           relacion_norma: string
           repeticion_observada_id?: string | null
+          rima_del_tramo_heredada?: boolean
           seccion_observada_id?: string | null
+          tratamiento_extension?: string | null
           updated_at?: string
           v_fin: number
           v_ini: number
@@ -177,18 +187,23 @@ export type Database = {
         }
         Update: {
           anotacion_id?: string
+          arquitectura_del_tramo_id?: string | null
           created_at?: string
           desviacion_id?: string
           dimension?: string
+          esquema_rima_del_tramo_id?: string | null
           esquema_rima_observado_id?: string | null
           metro_observado_id?: string | null
+          notacion_rima_del_tramo?: string | null
           notacion_rima_observada?: string | null
           observaciones?: string | null
           posiciones_del_patron?: number[] | null
           realizacion_id?: string | null
           relacion_norma?: string
           repeticion_observada_id?: string | null
+          rima_del_tramo_heredada?: boolean
           seccion_observada_id?: string | null
+          tratamiento_extension?: string | null
           updated_at?: string
           v_fin?: number
           v_ini?: number
@@ -201,6 +216,20 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "anotaciones_metricas"
             referencedColumns: ["anotacion_id"]
+          },
+          {
+            foreignKeyName: "anotacion_desviaciones_arquitectura_del_tramo_id_fkey"
+            columns: ["arquitectura_del_tramo_id"]
+            isOneToOne: false
+            referencedRelation: "arquitecturas_forma"
+            referencedColumns: ["arquitectura_id"]
+          },
+          {
+            foreignKeyName: "anotacion_desviaciones_esquema_rima_del_tramo_id_fkey"
+            columns: ["esquema_rima_del_tramo_id"]
+            isOneToOne: false
+            referencedRelation: "esquemas_rima"
+            referencedColumns: ["esquema_rima_id"]
           },
           {
             foreignKeyName: "anotacion_desviaciones_esquema_rima_observado_id_fkey"

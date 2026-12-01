@@ -68,7 +68,7 @@ describe('vocabulario de las desviaciones', () => {
 	});
 
 	it('conserva la relación al cambiar de dimensión si sigue aplicando', () => {
-		expect(defaultRelationFor('estructura', 'sobra')).toBe('sobra');
+		expect(defaultRelationFor('estructura', 'sobra')).toBe('');
 	});
 
 	it('vacía la relación que deja de aplicar, en vez de elegir otra por el editor', () => {

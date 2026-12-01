@@ -61,7 +61,7 @@ Si una pregunta de rima ofrece un esquema común, elígelo para las unidades que
 
 En la **seguidilla compuesta**, responde a la rima y a las vocales de la asonancia por separado en las partes que las pidan. La cuarteta puede llevar rima cruzada consonante. En el **soneto**, el esquema escrito se introduce en el bloque que describe, por ejemplo, en los tercetos.
 
-Consulta **Qué se va a registrar** para comprobar el reparto y el esquema de cada unidad antes de guardar. Puedes pulsar las capturas de este capítulo para ampliarlas.
+Consulta **Qué se va a registrar** para comprobar el reparto y el esquema de cada unidad antes de guardar. El resumen aplica el **Metro observado** y la **Rima observada** a los versos marcados. En un romance, el resumen muestra el rango y la rima de la desviación. Puedes pulsar las capturas de este capítulo para ampliarlas.
 
 ![Respuestas de rima de las coplas reales y esquemas por copla en Qué se va a registrar](/guia-editorial/respuestas-copla-real.png)
 
@@ -71,7 +71,7 @@ En **Final acentual predominante**, marca **Mayoría de finales agudos** o **May
 
 Pulsa **Registrar una desviación** para anotar una diferencia respecto al patrón de la arquitectura. Si la arquitectura admite lo que observas, anótalo en **Respuestas**. Por ejemplo, la copla real de base octosilábica admite un hexasílabo en su décimo verso.
 
-Si el rango se aparta de la extensión esperada, el editor avisa en **Identificación métrica**. Si puede conservar unidades completas ya anotadas, el aviso indica cuántas se conservarán y qué versos quedan fuera del reparto. Revisa los límites y, si reconoces la forma, pulsa **Guardar igualmente**. Para precisar el tramo o indicar qué posiciones conserva un fragmento, usa **Estructura y número de versos → Extensión fuera de la norma**. Si conoces sus posiciones en el patrón, márcalas en **Posiciones que conserva el fragmento**.
+Si el rango se aparta de la extensión esperada, el editor avisa en **Identificación métrica**. Si puede conservar unidades completas ya anotadas, el aviso indica cuántas se conservarán y qué versos quedan fuera del reparto. Revisa los límites y, si reconoces la forma, pulsa **Guardar igualmente**. Para precisar el tramo, usa **Estructura y número de versos → Número de versos distinto del esperado**. En **Misma forma**, elige si se conserva parte de la estrofa o si la estrofa incluye versos adicionales.
 
 Cada desviación declara:
 
@@ -79,13 +79,9 @@ Cada desviación declara:
 - **Relación con la norma**: qué le pasa. Si un verso es más corto o largo de lo esperado, elige **Menos sílabas de las esperadas** o **Más sílabas de las esperadas**.
 - Lo observado, cuando aplica (por ejemplo, qué metro tiene realmente el verso).
 - El rango de versos al que afecta, dentro del rango de la secuencia.
-- **Descripción de la diferencia (solo datos)**: completa lo que no quede recogido en los selectores. Si has seleccionado el metro observado, no hace falta repetirlo en texto. La interpretación y el comentario crítico van en **Comentarios** de la secuencia, con el tipo **Observación pública**.
+- **Añadir detalle métrico** permite indicar un dato que no recogen los campos anteriores. La interpretación y el comentario crítico van en **Comentarios** de la secuencia, con el tipo **Observación pública**.
 
-En **Estructura y número de versos**, usa **Falta** para localizar una laguna textual documentada, incluidas las posiciones restituidas por la edición. Usa **Sobra** para un verso adicional que figura en la numeración, como una repetición cantada. Ambos se anotan sobre las posiciones del rango. [Ejemplos y reglas de recuento](/dashboard/guia/casos-raros-metrica#cuando-elijo-falta-sobra-o-guardar-igualmente).
-
-Si consta que se han perdido versos, marca solo las posiciones que puedas justificar. Por ejemplo, si la edición señala la pérdida de dos versos de una quintilla, marca esas dos posiciones. La posible pérdida de otra estrofa se puede comentar en una **Observación pública**.
-
-Cómo numerarla depende de si la edición reserva posiciones para la pérdida. Si las reserva, marca la laguna en ese rango. Si hay pérdida y la edición no reserva posiciones, resuelve la correspondencia con la numeración interna de la obra. Una quintilla con un verso perdido puede ocupar cinco posiciones, una de ellas marcada como laguna.
+Usa **Laguna textual** para marcar lugares de verso que quedan vacíos. Cada lugar cuenta como una posición del patrón. Si conoces cuántos faltan, reserva primero esas posiciones en la numeración de trabajo y luego márcalas. Si la edición imprime un verso recuperado de otro testimonio, anótalo como cualquier verso presente. Si se desconoce cuántos faltan, puedes indicarlo en una **Observación pública**. [Ejemplos y reglas de recuento](/dashboard/guia/casos-raros-metrica#como-registro-una-laguna-o-una-diferencia-de-extension).
 
 > [!NOTE]
 > Cuando confirmas una extensión irregular, el editor conserva el rango y la forma que elegiste. Las desviaciones sirven para precisar los casos que puedes localizar o describir.
@@ -99,19 +95,20 @@ Una media seguidilla, una laguna y un verso cantado que se repite requieren anot
 
 ## Caracterizaciones por rango
 
-A veces una secuencia contiene un fenómeno que afecta a cómo se usa la voz dentro del pasaje —se canta, se habla en prosa, un personaje adopta la voz de otro— y que no requiere crear una nueva secuencia ni encaja en ninguna de las preguntas anteriores. Eso se declara con las **caracterizaciones por rango**, más abajo en el mismo panel, una vez que la secuencia está guardada.
+Puedes localizar un tramo cantado, un pasaje en prosa, una evocación métrica o una repetición con las **caracterizaciones por rango**. Aparecen más abajo en el mismo panel, una vez guardada la secuencia.
 
 > [!IMPORTANT]
 > Para poder añadir caracterizaciones por rango (tantas como necesites), debes guardar al menos una vez la secuencia en edición.
 
-Hoy se pueden crear caracterizaciones de tres tipos:
+Puedes elegir entre estas caracterizaciones:
 
 - **Cantado**: versos cantados dentro de la secuencia.
 - **Prosa**: un tramo en prosa dentro de una secuencia métrica.
 - **Evocación métrica**: el cambio de metro se debe a que un personaje adopta, imita o reproduce la voz de otro personaje.
+- **Repetición**: señala la aparición de uno o varios versos que recuperan otros versos de la obra. Puede coincidir con **Cantado**.
 
 > [!IMPORTANT]
-> Un verso hipométrico o hipermétrico, una rima defectuosa, un patrón alternativo o una laguna no se anotan aquí: se declaran como desviación, arriba. Si ves alguna fila con un tipo distinto de estos tres, es de antes del cambio: puedes corregirla o borrarla, pero no crear una nueva igual.
+> Las diferencias de medida, rima o estructura se declaran en **Desviaciones**. Puedes corregir o borrar las caracterizaciones antiguas desde su fila.
 
 Cada caracterización incluye tipo, verso inicial y verso final (que puede ser el mismo, si se trata de un solo verso). Para explicar o comentar el pasaje, utiliza **Comentarios** de la secuencia. Si debe aparecer en la ficha pública, elige el tipo **Observación pública** y marca **Visible en ficha pública**.
 

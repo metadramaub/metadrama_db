@@ -567,12 +567,24 @@ rima admite `anotacion_desviaciones.notacion_rima_observada`. Guarda una letra o
 del rango, con las clases de la secuencia o unidad. El editor y la ficha superponen esas posiciones
 sobre el esquema que se conoce. Los análisis de rima observada usan esa misma lectura y cuentan
 pares consecutivos que incluyen algún verso anotado y cierres observados que riman o quedan sueltos.
+Si una corrección cae dentro de una forma integrada, se aplica sobre su esquema local. Una letra
+del tramo se compara con las de ese tramo. La compatibilidad con las clases de la tirada
+requiere una indicación aparte.
+
+La ficha y el análisis compacto incluyen, con el rango de cada desviación, el valor de catálogo
+elegido para el metro, la rima, la sección, la repetición o el rasgo. La medida observada lleva el
+número de sílabas. El análisis compacto también recibe los patrones de base cuando la ficha los
+proyecta. Así conserva los datos para calcular sobre los versos observados.
 
 En `estructura / extension_excepcional`, `anotacion_desviaciones.posiciones_del_patron` puede
 guardar una posición de la unidad normativa por cada verso del fragmento. La base exige una
 arquitectura de extensión fija, posiciones dentro de la unidad y en orden creciente. Un valor
 nulo deja por determinar la correspondencia. El editor y el detalle de la ficha muestran la
-medida y la rima que fija el patrón en las posiciones elegidas. Una desviación de rima escrita
+medida y la rima que fija el patrón en las posiciones elegidas. Si la rima queda abierta, el
+fragmento puede guardar un esquema en `notacion_rima_del_tramo`, con un signo por verso
+conservado. La ficha recibe ese campo como parte del tramo. `rima_del_tramo_heredada` distingue
+la notación calculada a partir de las unidades completas, que se vuelve a deducir al editar.
+Una desviación de rima escrita
 prevalece al resolver la rima por verso. Los agregados de rima observada siguen usando las
 desviaciones de rima explícitas. [Criterio para reconocer las posiciones](./contratos-del-registrador.md).
 

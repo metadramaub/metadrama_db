@@ -1,16 +1,20 @@
 <script lang="ts">
 	import { etiquetaFinal, finalPredominante } from '$lib/metrica/final-acentual';
+	import { continuaElPatron } from '$lib/metrica/structural-additions';
 	import { formatGenerosIntervinientes } from '$lib/utils/generos-intervinientes';
 	// Lectura editorial de una secuencia: identidad, construcción, observación y contexto.
 	import { ArrowLeft, ArrowRight, ChevronDown, X } from 'lucide-svelte';
 	import { portal } from '$lib/actions/portal';
 	import ObservedRhymeGrid from '$lib/components/metrica/ObservedRhymeGrid.svelte';
 	import ResumenFragmento from '$lib/components/metrica/ResumenFragmento.svelte';
-	import { rimaDelPatron } from '$lib/metrica/fragmentos';
+	import { esExtensionExcepcional, rimaDelPatron } from '$lib/metrica/fragmentos';
+	import { componerEsquemaEscrito, separarRegimen } from '$lib/metrica/esquema-rima-escrito';
+	import { resolverRimaObservada, rimaAplicadaAlTramo } from '$lib/metrica/rima-observada';
 	import { patronDeRimaDeFicha } from './ficha-metric-adapter';
 	import type {
 		PublicFichaCaracterizacionRango,
 		PublicFichaComentarioPublico,
+		PublicFichaDesviacion,
 		PublicFichaEsquemaRima,
 		PublicFichaVariedad,
 		SequenceModalPayload
@@ -226,6 +230,15 @@
 	const metricParts = $derived(props.secuencia ? buildMetricParts(props.secuencia) : []);
 	const features = $derived(props.secuencia ? buildFeatureGroups(props.secuencia) : []);
 	const deviations = $derived(props.secuencia?.desviaciones ?? []);
+	const rimaDeLaSecuencia = $derived(props.secuencia
+		? resolverRimaObservada(props.secuencia.v_ini, props.secuencia.v_fin, patronDeRimaDeFicha(props.secuencia), deviations)
+		: null);
+	const medidasObservadas = $derived(deviations.flatMap((tramo: PublicFichaDesviacion) => {
+		const silabas = tramo.metro_observado?.silabas;
+		return tramo.dimension === 'metro' && typeof silabas === 'number' && silabas > 0
+			? [{ v_ini: tramo.v_ini, v_fin: tramo.v_fin, silabas }]
+			: [];
+	}));
 	const enunciationRanges = $derived(
 		(props.secuencia?.caracterizaciones_rango ?? []).filter(
 			(item: PublicFichaCaracterizacionRango) =>
@@ -392,17 +405,62 @@
 						{#if deviations.length > 0}
 							<ul class:mt-5={features.length > 0} class="space-y-3">
 								{#each deviations as deviation, deviationIndex (`${deviation.v_ini}:${deviation.v_fin}:${deviation.dimension}:${deviationIndex}`)}
+									{@const rimaAplicada = rimaDeLaSecuencia && esExtensionExcepcional(deviation) &&
+										(deviation.forma_del_tramo || deviation.notacion_rima_del_tramo || deviation.posiciones_del_patron?.length)
+										? rimaAplicadaAlTramo(rimaDeLaSecuencia, deviation) : null}
+									{@const rimaDelTramo = deviation.forma_del_tramo?.esquema ?? deviation.notacion_rima_del_tramo}
+									{@const esquema = rimaAplicada
+										? componerEsquemaEscrito(rimaAplicada, separarRegimen(rimaDelTramo ?? '').regimen)
+										: rimaDelTramo}
 									<li class="border-l-2 border-[color:var(--orange)] pl-3 text-sm">
 										<div class="flex flex-wrap items-start justify-between gap-2">
 											<div>
 												<p class="text-xs uppercase tracking-[0.05em] text-[color:var(--muted-foreground)]">
 													Desviación — {humanize(deviation.dimension)}
 												</p>
-												<p class="font-semibold">{deviation.notacion_rima_observada ? 'Esquema observado' : humanize(deviation.relacion_norma)}</p>
+												<p class="font-semibold">
+													{#if deviation.forma_del_tramo}Forma dentro de la tirada
+													{:else if deviation.notacion_rima_observada || deviation.esquema_rima_observado}Esquema observado
+													{:else if deviation.dimension === 'metro' && deviation.relacion_norma === 'menor_que_norma'}Menos sílabas de las esperadas
+													{:else if deviation.dimension === 'metro' && deviation.relacion_norma === 'mayor_que_norma'}Más sílabas de las esperadas
+													{:else if deviation.dimension === 'estructura' && deviation.relacion_norma === 'falta'}Laguna textual
+													{:else if continuaElPatron(deviation)}Versos adicionales en la estrofa
+													{:else if deviation.relacion_norma === 'extension_excepcional'}Número de versos distinto del esperado
+													{:else}{humanize(deviation.relacion_norma)}{/if}
+												</p>
 											</div>
-											<span class="text-xs text-[color:var(--muted-foreground)]">vv. {deviation.v_ini}–{deviation.v_fin}</span>
+											<span class="text-xs text-[color:var(--muted-foreground)]">
+												{#if deviation.v_ini === deviation.v_fin}
+													v. {deviation.v_ini}
+												{:else}
+													vv. {deviation.v_ini}–{deviation.v_fin}
+												{/if}
+											</span>
 										</div>
-										{#if props.secuencia && deviation.notacion_rima_observada}
+										{#if deviation.forma_del_tramo}
+											<p class="mt-1.5">
+												{deviation.forma_del_tramo.forma} · {deviation.forma_del_tramo.arquitectura}
+												{#if esquema}
+													· <span class="font-mono">{esquema}</span>
+												{/if}
+											</p>
+										{/if}
+										{#if deviation.metro_observado}
+											<p class="mt-1.5">
+												{deviation.metro_observado.nombre}
+												{#if deviation.metro_observado.silabas != null}
+													{deviation.metro_observado.nombre ? ' · ' : ''}{deviation.metro_observado.silabas}
+													{deviation.metro_observado.silabas === 1 ? 'sílaba' : 'sílabas'}
+												{/if}
+											</p>
+										{:else if deviation.rasgo_observado}
+											<p class="mt-1.5">{deviation.rasgo_observado.rasgo_nombre} · {deviation.rasgo_observado.nombre}</p>
+										{:else if deviation.seccion_observada || deviation.repeticion_observada}
+											<p class="mt-1.5">{deviation.seccion_observada?.nombre ?? deviation.repeticion_observada?.nombre}</p>
+										{:else if deviation.esquema_rima_observado}
+											<p class="mt-1.5">{deviation.esquema_rima_observado.nombre ?? deviation.esquema_rima_observado.notacion}</p>
+										{/if}
+										{#if props.secuencia && (deviation.notacion_rima_observada || deviation.esquema_rima_observado?.notacion)}
 											<div class="mt-2">
 												<ObservedRhymeGrid
 													inicio={props.secuencia.v_ini}
@@ -418,8 +476,13 @@
 												<ResumenFragmento inicio={deviation.v_ini} fin={deviation.v_fin}
 													posiciones={deviation.posiciones_del_patron}
 													medidas={props.secuencia.patron_metro_base}
+													{medidasObservadas}
+													rimaDelTramo={rimaAplicada ?? rimaDelPatron(separarRegimen(rimaDelTramo ?? '').notacion)}
 													rima={rimaDelPatron(patronDeRimaDeFicha(props.secuencia))} />
 											</div>
+										{/if}
+										{#if deviation.notacion_rima_del_tramo}
+											<p class="mt-1.5">Esquema de rima del tramo <span class="font-mono">{esquema}</span></p>
 										{/if}
 										{#if deviation.observaciones?.trim()}
 											<p class="mt-1.5 text-[color:var(--muted-foreground)]">{deviation.observaciones}</p>

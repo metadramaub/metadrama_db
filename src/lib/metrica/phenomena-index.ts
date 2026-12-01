@@ -2,7 +2,7 @@ import {
 	GENEROS_INTERVINIENTES,
 	formatGenerosIntervinientes
 } from '$lib/utils/generos-intervinientes';
-import { enunciationType, type EnunciationType } from './enunciation';
+import { enunciationType } from './enunciation';
 
 export interface PhenomenonSequence {
 	secuencia_id: string;
@@ -120,7 +120,7 @@ interface GroupSpec {
 }
 
 /**
- * Los ocho fenómenos que la ficha sabe localizar.
+ * Los fenómenos que la ficha sabe localizar.
  *
  * **La intervención de personajes es un solo grupo con tres tipos dentro**, como en el editor:
  * tres chips con nombres que no rimaban entre sí eran tres respuestas del mismo campo separadas
@@ -133,6 +133,10 @@ const GROUPS: GroupSpec[] = [
 		id: 'evocacion_metrica',
 		label: 'Evocación métrica',
 		ramas: [{ id: 'evocacion_metrica', label: null, facetas: PRESENCIA }]
+	},
+	{
+		id: 'repeticion', label: 'Repetición',
+		ramas: [{ id: 'repeticion', label: null, facetas: PRESENCIA }]
 	},
 	{
 		id: 'desviaciones',
@@ -284,7 +288,9 @@ export function buildPhenomenaIndex(
 
 	for (const sequence of sequences) {
 		for (const range of sequence.caracterizaciones_rango ?? []) {
-			const type: EnunciationType | null = enunciationType(range.tipo_caracterizacion_rango_term);
+			const term = range.tipo_caracterizacion_rango_term;
+			const type = term.localeCompare('repeticion', 'es', { sensitivity: 'base' }) === 0
+				? 'repeticion' : enunciationType(term);
 			if (!type) continue;
 			add(type, type, 'presente', true, sequence, {
 				id: range.caracterizacion_rango_id,

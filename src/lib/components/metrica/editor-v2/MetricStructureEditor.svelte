@@ -1,13 +1,16 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import type { MetricDeviationDraft } from './sequence-draft';
 	import FieldHelpTooltip from '$lib/components/ui/field-help-tooltip.svelte';
 	import SegmentedChoice from '$lib/components/ui/segmented-choice.svelte';
 	import type { MetricCatalogDomainRow } from '$lib/metrica/catalogo';
 	import type { FilaDeRima, Rejilla } from '$lib/metrica/rejilla';
 	import type { resolverRimaObservada, TramoDeRimaObservada } from '$lib/metrica/rima-observada';
+	import { structuralAdditionRanges } from '$lib/metrica/structural-additions';
 	import { normalizeRhymeSymbol, normalizarRimaEscrita, repartirNotacion } from './rhyme-notation';
 	import { leerEsquemaEscrito, separarRegimen } from '$lib/metrica/esquema-rima-escrito';
 	import { disposicionesDeOpciones, medidasDeLosQuebrados } from './disposiciones-quebrados';
+	import { medidaObservadaEn, type TramoDeMedidaObservada } from '$lib/metrica/medida-observada';
 	import MetricChoiceField from './MetricChoiceField.svelte';
 	import MetricFamilyControl from './MetricFamilyControl.svelte';
 	import MetricGridRow from './MetricGridRow.svelte';
@@ -85,6 +88,10 @@
 		/** La norma dibujada verso a verso, para anotar también lo que no se pregunta. */
 		rejilla?: Rejilla | null;
 		rimaObservada?: ReturnType<typeof resolverRimaObservada>;
+		medidasObservadas?: TramoDeMedidaObservada[];
+		desviaciones?: Snippet;
+		fragmentos?: MetricDeviationDraft[];
+		resumenFragmento?: Snippet<[MetricDeviationDraft]>;
 		units: MetricUnitDraft[];
 		choices: MetricChoiceDraft[];
 		unitPlan: MetricUnitPlan | null;
@@ -188,7 +195,7 @@
 
 	/** Por qué el número de versos no se puede tocar cuando la forma lo fija. */
 	const EXTENT_HELP =
-		'La forma fija esta extensión, así que no se cambia aquí. Si al texto le falta o le sobra un verso, regístralo como desviación.';
+		'La forma fija esta extensión. Si el tramo tiene un número de versos distinto del esperado, regístralo como desviación.';
 
 	const context = $derived<GridRowContext>({
 		sections: props.sections,
@@ -893,12 +900,11 @@
 	 * respuestas, la pantalla tiene dos renglones, no cuarenta. Medido sobre el corpus, es siempre
 	 * así: el máximo de variedad son cuatro esquemas en 43 unidades, y siempre hay uno dominante.
 	 */
-	function excepcionesDe(pregunta: PreguntaFormulario, mayoritaria: string | null) {
-		if (!mayoritaria) return [];
+	function respuestasPorUnidad(pregunta: PreguntaFormulario, mayoritaria: string | null) {
 		const porFirma = new Map<string, MetricUnitDraft[]>();
 		for (const { group, owner: unit } of pregunta.destinatarias) {
 			const firma = firmaComun(group, unit);
-			if (firma === mayoritaria) continue;
+			if (firma === (mayoritaria ?? '')) continue;
 			const actuales = porFirma.get(firma) ?? [];
 			actuales.push(unit);
 			porFirma.set(firma, actuales);
@@ -919,10 +925,13 @@
 		if (escrito) return escrito;
 		if (slugs.length === 0) return 'sin responder';
 		const opciones = comunOptions(pregunta);
+		const esquemas = pregunta.groups[0].dimension === 'rima' ? normaEsquemaComun(pregunta)?.catalogados : undefined;
 		const nombres = slugs.map((slug) => {
 			const opcion = opciones.find(
 				(candidata: MetricCatalogDomainRow) => optionSlugOf(String(candidata.opcion_eleccion_id)) === slug
 			);
+			const esquema = esquemas?.find((candidato) => candidato.esquemaRimaId === opcion?.opcion_eleccion_id);
+			if (esquema?.notacion) return esquema.notacion;
 			return opcion?.nombre ? String(opcion.nombre) : slug;
 		});
 		return nombres.join(' — ');
@@ -1153,6 +1162,29 @@
 	 * esquema de letras. Un bloque que solo repite el rango no se pinta.
 	 */
 	const listadoSinNadaQueDecir = $derived(sinNadaQuePreguntar && !notacionDeLaSecuencia);
+	const lecturaCompacta = $derived(listaCompacta || Boolean(notacionDeLaSecuencia));
+
+	export function tieneResumenFinal(): boolean {
+		return Boolean(props.fragmentos?.length || props.medidasObservadas?.length || props.rimaObservada?.tramos.length) ||
+			(!respondePorPartes && lecturaCompacta);
+	}
+
+	const filasDelResumen = $derived.by(() => {
+		const unidades: { unit: MetricUnitDraft; rotulo: string }[] = unidadesRaiz.length > 0
+			? unidadesRaiz
+			: props.units
+				.filter((unit: MetricUnitDraft) => !unit.realizacion_padre_id)
+				.map((unit: MetricUnitDraft) => {
+					const seccion = props.sections.find((section: MetricCatalogDomainRow) => section.seccion_id === unit.seccion_id);
+					return { unit, rotulo: nodeLabel(context, seccion ?? null) };
+				});
+		return [
+			...unidades.map((entrada) => ({ tipo: 'unidad' as const, inicio: entrada.unit.v_ini, entrada })),
+			...(props.fragmentos ?? []).map((fragmento: MetricDeviationDraft) => ({
+				tipo: 'fragmento' as const, inicio: fragmento.v_ini, fragmento
+			}))
+		].sort((a, b) => a.inicio - b.inicio);
+	});
 
 	function unidadAbierta(): boolean {
 		return mostrarUnidades;
@@ -1339,9 +1371,36 @@
 	}
 
 	function notacionDeLaUnidad(unit: MetricUnitDraft): string | null {
+		return lecturaDeLaUnidad(unit)?.notacion ?? null;
+	}
+
+	export function rimaComunParaElFragmento(posiciones: number[], longitud: number): string | null {
+		const completas = unidadesRaiz.filter(({ unit }: { unit: MetricUnitDraft }) =>
+			!unit.arquitectura_id && unit.v_fin - unit.v_ini + 1 === longitud &&
+			!structuralAdditionRanges(unit.v_ini, unit.v_fin, props.fragmentos).length
+		);
+		if (!posiciones.length || completas.length < 2) return null;
+		let comun: string | null = null;
+		for (const { unit } of completas) {
+			const letras = lecturaDeLaUnidad(unit)?.letrasDeclaradas;
+			const signos = posiciones.map((posicion) => letras?.get(posicion));
+			if (signos.some((signo) => !signo)) return null;
+			const lectura = leerEsquemaEscrito(signos.join(''), { versos: posiciones.length });
+			if (lectura.estado !== 'ok' || (comun !== null && comun !== lectura.canonica)) return null;
+			comun = lectura.canonica;
+		}
+		return comun;
+	}
+
+	function lecturaDeLaUnidad(unit: MetricUnitDraft) {
 		const versos = unit.v_fin - unit.v_ini + 1;
 		if (versos <= 0) return null;
 
+		const adicionales = structuralAdditionRanges(unit.v_ini, unit.v_fin, props.fragmentos);
+		const esVersoDelPatron = (posicion: number) => !adicionales.some(
+			(tramo) => tramo.v_ini <= unit.v_ini + posicion - 1 && tramo.v_fin >= unit.v_ini + posicion - 1
+		);
+		const posicionesDelPatron = Array.from({ length: versos }, (_, i) => i + 1).filter(esVersoDelPatron);
 		const { medidas, base, pendientes } = medidasDeLaUnidad(unit);
 		const letras = new Map<number, string>();
 		const cortes = new Set<number>();
@@ -1443,7 +1502,7 @@
 							{ length: tramo.v_fin - tramo.v_ini + 1 },
 							(_, indice) => tramo.v_ini - unit.v_ini + 1 + indice
 						)
-				);
+				).filter(esVersoDelPatron);
 				// Una notación que no case verso a verso no se puede repartir por posiciones; los
 				// separadores que trae —`|`, `:`, el espacio— también cortan.
 				const lectura = escrito ? leerEsquemaEscrito(escrito, { versos: destino.length }) : null;
@@ -1458,7 +1517,7 @@
 				if (regimen) {
 					const inicio = unit.v_ini + destino[0] - 1;
 					const fin = unit.v_ini + destino.at(-1)! - 1;
-					regimenes.push(destino.length === versos ? regimen : 'vv. ' + inicio + '–' + fin + ' ' + regimen);
+					regimenes.push(destino.length === posicionesDelPatron.length ? regimen : 'vv. ' + inicio + '–' + fin + ' ' + regimen);
 				}
 				for (const corte of reparto.cortes) cortes.add(corte);
 				const renombre = new Map<string, string>();
@@ -1504,8 +1563,9 @@
 			}
 		}
 
+		const letrasDeclaradas = new Map(letras);
 		const rejilla = props.rejilla;
-		if (rejilla && !unit.realizacion_padre_id && rejilla.celdas.length === versos) {
+		if (rejilla && !unit.realizacion_padre_id && rejilla.celdas.length === posicionesDelPatron.length) {
 			// De todas las disposiciones que dibuja la arquitectura, la que da el esqueleto; y si no
 			// lo declara, la que la norma fija o la corriente.
 			const filas: FilaDeRima[] = rejilla.filasDeRima ?? [];
@@ -1524,11 +1584,14 @@
 				 */
 				esqueleto.clases.forEach(
 					(clase: { clase: string | null; suelto?: boolean }, indice: number) => {
-						const posicion = esqueleto.desde + indice;
+						const posicion = posicionesDelPatron[esqueleto.desde + indice - 1];
+						if (posicion === undefined) return;
 						if (letras.has(posicion)) return;
 						if (rimaPendiente.has(posicion)) return;
-						if (clase.clase) letras.set(posicion, clase.clase);
-						else if (clase.suelto) letras.set(posicion, '-');
+						const signo = clase.clase ?? (clase.suelto ? '-' : null);
+						if (signo === null) return;
+						letras.set(posicion, signo);
+						if (esqueleto.modalidad === 'definitoria') letrasDeclaradas.set(posicion, signo);
 					}
 				);
 			}
@@ -1538,22 +1601,29 @@
 		const hayRimaObservada = rimaObservada?.tramos.some(
 			(tramo: Pick<TramoDeRimaObservada, 'v_ini' | 'v_fin'>) => tramo.v_ini <= unit.v_fin && tramo.v_fin >= unit.v_ini
 		);
-		if (!hayRimaObservada && letras.size === 0 && medidas.size === 0 && base === null) return null;
+		const medidasObservadas = (props.medidasObservadas ?? []).filter(
+			(tramo: TramoDeMedidaObservada) => tramo.v_ini <= unit.v_fin && tramo.v_fin >= unit.v_ini
+		);
+		if (!hayRimaObservada && !medidasObservadas.length && letras.size === 0 && medidas.size === 0 && base === null) return null;
 
 		const piezas: string[] = [];
-		for (let posicion = 1; posicion <= versos; posicion += 1) {
+		for (const posicion of posicionesDelPatron) {
 			if (cortes.has(posicion) && piezas.length > 0) piezas.push('|');
-			const silabas = pendientes.has(posicion) ? null : (medidas.get(posicion) ?? base);
-			const observada = hayRimaObservada ? rimaObservada?.posicion(unit.v_ini + posicion - 1) : null;
+			const verso = unit.v_ini + posicion - 1;
+			const medidaObservada = medidaObservadaEn(medidasObservadas, verso);
+			const silabas = medidaObservada === undefined
+				? (pendientes.has(posicion) ? null : medidas.get(posicion) ?? base)
+				: medidaObservada;
+			const observada = hayRimaObservada ? rimaObservada?.posicion(verso) : null;
 			const letra = (observada?.desviacion ? observada.signo : letras.get(posicion)) ?? '';
 			const simbolo =
 				letra && letra !== '-' && silabas !== null && silabas !== undefined
 					? normalizeRhymeSymbol(letra, silabas)
 					: letra;
-			piezas.push(`${silabas ?? (pendientes.has(posicion) ? 'q' : '')}${simbolo}`);
+			piezas.push(`${silabas ?? (medidaObservada === null ? '?' : pendientes.has(posicion) ? 'q' : '')}${simbolo}`);
 		}
 		const escrita = piezas.join(' ').replace(/\s\|\s/gu, ' | ').trim();
-		return escrita ? [escrita, ...regimenes].join(' · ') : null;
+		return { notacion: escrita ? [escrita, ...regimenes].join(' · ') : null, letrasDeclaradas };
 	}
 
 	/**
@@ -1816,10 +1886,8 @@
 		// Así retirar una unidad de la excepción no la deja con la respuesta antigua.
 		if (excepcionOriginal) {
 			const state = comunState(pregunta);
-			if (state.mayoritaria) {
-				const [slugsGenerales, textoGeneral] = leerFirma(state.mayoritaria);
-				escribir(slugsGenerales, textoGeneral, new Set(excepcionOriginal.unidades));
-			}
+			const [slugsGenerales, textoGeneral] = leerFirma(state.mayoritaria ?? '');
+			escribir(slugsGenerales, textoGeneral, new Set(excepcionOriginal.unidades));
 		}
 
 		escribir(excepcionSlugs, excepcionTexto, new Set(excepcionUnidades));
@@ -1829,15 +1897,11 @@
 	}
 
 	/**
-	 * Quitar una excepción es devolver esas unidades a lo que responde la norma, no vaciarlas.
-	 *
-	 * Vaciarlas dejaría la pregunta sin responder en dos coplas de cincuenta, que no es lo que
-	 * significa «quitar» aquí: significa que también responden lo de todas.
+	 * Al quitar una respuesta individual, la unidad vuelve a la respuesta común si existe.
 	 */
 	function quitarExcepcion(pregunta: PreguntaFormulario, unidades: MetricUnitDraft[]) {
 		const state = comunState(pregunta);
-		if (!state.mayoritaria) return;
-		const [slugs, escrito] = leerFirma(state.mayoritaria);
+		const [slugs, escrito] = leerFirma(state.mayoritaria ?? '');
 		const ids = new Set(unidades.map((unidad) => unidad.realizacion_id));
 		if (escrito) aplicarComunTexto(pregunta, escrito, ids);
 		else aplicarComun(pregunta, slugs, ids);
@@ -2870,8 +2934,48 @@
 		**Donde la forma crece por ciclos, esto vive dentro de las respuestas.**
 		Ver el bloque de arriba: allí se explica por qué.
 	-->
-	{#if !listadoSinNadaQueDecir && !respondePorPartes}
+	{#if !listadoSinNadaQueDecir && !respondePorPartes && !lecturaCompacta}
 		{@render repartoOLectura(false)}
+	{/if}
+	{@render props.desviaciones?.()}
+	{#if tieneResumenFinal()}
+		<section id="metrica-resultado" aria-labelledby="metrica-resultado-titulo" class="border border-[color:var(--border)]">
+			<h3 id="metrica-resultado-titulo" class="form-grid-title border-b border-[color:var(--border)] bg-[color:var(--muted)] px-3 py-2">
+				Qué se va a registrar
+			</h3>
+			{#if props.rangoSinCuadrar}
+				<p class="px-3 py-2.5 text-sm text-[color:var(--muted-foreground)]">
+					Cuando el rango cuadre, aquí se lee lo que va a quedar guardado.
+				</p>
+			{:else if notacionDeLaSecuencia && !props.fragmentos?.length}
+				<p class="px-3 py-2.5 text-sm tabular-nums">{notacionDeLaSecuencia}</p>
+			{:else}
+				<ol class="space-y-1 px-3 py-2.5" aria-label="Tramos en orden de verso">
+					{#each filasDelResumen as fila}
+						{#if fila.tipo === 'fragmento'}
+							{@render props.resumenFragmento?.(fila.fragmento)}
+						{:else}
+							{@const entrada = fila.entrada}
+							{@const notacion = notacionDeLaUnidad(entrada.unit)}
+							{@const marca = marcaDeUnidadEnLectura.get(entrada.unit.realizacion_id)}
+							<li class={`border-l-2 pl-2 text-sm leading-relaxed ${marca ?? 'border-transparent'}`}>
+								<div class="flex flex-wrap items-baseline gap-x-3">
+									<span>
+										{entrada.rotulo}
+										<span class="tabular-nums text-[color:var(--muted-foreground)]">
+											vv. {entrada.unit.v_ini}–{entrada.unit.v_fin}
+										</span>
+									</span>
+									{#if notacion}
+										<span class="text-xs tabular-nums text-[color:var(--muted-foreground)]">{notacion}</span>
+									{/if}
+								</div>
+							</li>
+						{/if}
+					{/each}
+				</ol>
+			{/if}
+		</section>
 	{/if}
 </div>
 
@@ -3041,72 +3145,11 @@
 			? 'mt-6 border border-[color:var(--border)]'
 			: 'border border-[color:var(--border)]'}
 >
-	<!-- Dentro de las respuestas el rótulo ya lo pone la zona: aquí sería decirlo dos veces. -->
 	{#if rows.length > 0 && !dentro}
-		<!--
-			**El rótulo dice lo que hay debajo, y debajo no siempre hay lo mismo.**
-
-			Donde la forma se lee entera en versos, esto es lo que va a quedar guardado. Donde crece
-			por partes —villancico, zéjel, canción— aquí abajo ya no se responde nada: **las
-			preguntas subieron todas a la zona de respuestas** y lo que queda es cómo se reparte el
-			pasaje —cuántos versos lleva la cabeza, cuántos ciclos hay, dónde acaba cada estancia—.
-			Se llamaba «la secuencia, parte por parte», que era su nombre cuando ahí se anotaba.
-		-->
 		<p class="form-grid-title border-b border-[color:var(--border)] bg-[color:var(--muted)] px-3 py-2">
-			{listaCompacta || notacionDeLaSecuencia
-				? 'Qué se va a registrar'
-				: 'Cómo se reparte el pasaje'}
+			Cómo se reparte el pasaje
 		</p>
 	{/if}
-
-	<!--
-		**Y si no se puede guardar, aquí no se enumera nada.**
-
-		«Qué se va a registrar» es una promesa, y con el rango sin cuadrar era falsa dos veces: el
-		guardado iba a fallar, y lo que enumeraba eran solo las unidades materializadas —una de
-		doce versos en la quintilla— como si fueran la lectura entera.
-
-		**Sin repetir el motivo**, que ya está dicho arriba en la cabecera y no se va de la
-		pantalla. Aquí solo hace falta saber por qué está vacío esto.
-	-->
-	{#if props.rangoSinCuadrar && (listaCompacta || notacionDeLaSecuencia)}
-		<p class="px-3 py-2.5 text-sm text-[color:var(--muted-foreground)]">
-			Cuando el rango cuadre, aquí se lee lo que va a quedar guardado.
-		</p>
-	{/if}
-
-	{#if props.rangoSinCuadrar && (listaCompacta || notacionDeLaSecuencia)}
-		<!-- Nada: lo que hubiera aquí sería una lectura incompleta presentada como definitiva. -->
-	{:else if notacionDeLaSecuencia}
-		<p class="px-3 py-2.5 text-sm tabular-nums">{notacionDeLaSecuencia}</p>
-	{:else if listaCompacta}
-		<!-- Una debajo de otra: en fila corrida no se distingue dónde acaba una copla y empieza la siguiente. -->
-		<ul class="px-3 py-2.5">
-			<!-- Solo las unidades de primer nivel: sus partes ya van dentro de su anotación. -->
-			{#each unidadesRaiz as entrada (entrada.unit.realizacion_id)}
-				{@const notacion = notacionDeLaUnidad(entrada.unit)}
-				{@const marca = marcaDeUnidadEnLectura.get(entrada.unit.realizacion_id)}
-				<li
-					class={`flex flex-wrap items-baseline gap-x-3 text-sm leading-relaxed ${
-						marca ? `border-l-2 pl-2 ${marca}` : ''
-					}`}
-				>
-					<span>
-						{entrada.rotulo}
-						<span class="tabular-nums text-[color:var(--muted-foreground)]">
-							vv. {entrada.unit.v_ini}–{entrada.unit.v_fin}
-						</span>
-					</span>
-					<!-- La anotación va al lado y en pequeño: informa sin ocupar otra línea. -->
-					{#if notacion}
-						<span class="text-xs tabular-nums text-[color:var(--muted-foreground)]">
-							{notacion}
-						</span>
-					{/if}
-				</li>
-			{/each}
-		</ul>
-	{:else}
 	{#each rows as row, indiceDeFila (row.key)}
 		{#if !esParteIntegrada(row) && !filaOculta(row)}
 		<!--
@@ -3508,7 +3551,6 @@
 		{/if}
 		{/if}
 	{/each}
-	{/if}
 </div>
 {/snippet}
 
@@ -3519,7 +3561,7 @@
 -->
 {#snippet bloqueDePregunta(pregunta: PreguntaFormulario, dentroDeSuParte = false)}
 	{@const state = comunState(pregunta)}
-	{@const apartadas = state.hayComun ? excepcionesDe(pregunta, state.mayoritaria) : []}
+	{@const apartadas = respuestasPorUnidad(pregunta, state.mayoritaria)}
 	{@const licenciaOpcional = esLicenciaOpcional(pregunta)}
 	{@const porUnidades = pregunta.alcance === 'unidad'}
 	<div class="space-y-1.5 border-b border-[color:var(--border)] px-3 py-3 last:border-b-0">
@@ -3603,11 +3645,7 @@
 		<div class="border-l-2 border-[color:var(--primary)] pl-3">
 			{#if apartadas.length === 0}
 				<p class="text-sm text-[color:var(--muted-foreground)]">
-					{#if state.answered > 0 && !state.hayComun}
-						Cada unidad responde una cosa distinta.
-					{:else}
-						Sin excepciones.
-					{/if}
+					Sin excepciones.
 					{#if excepcionAbierta !== pregunta.key}
 						<button
 							type="button"
@@ -3620,7 +3658,7 @@
 				</p>
 			{:else}
 				<p class="text-xs uppercase tracking-wide text-[color:var(--muted-foreground)]">
-					Salvo {state.excepciones} de {state.total}
+					{state.hayComun ? `Salvo ${state.excepciones} de ${state.total}` : 'Respuestas por unidad'}
 				</p>
 				{#each apartadas as grupo (grupo.firma)}
 					<p class="text-sm leading-6">
@@ -3675,7 +3713,6 @@
 				filas
 					.filter((fila) =>
 						Boolean(
-							state.mayoritaria &&
 							fila.firma &&
 							fila.firma !== state.mayoritaria &&
 							!unidadesDeLaEditada.has(fila.unit.realizacion_id)
@@ -3688,7 +3725,7 @@
 					<span
 						class="shrink-0 text-xs uppercase tracking-wide text-[color:var(--muted-foreground)]"
 					>
-						{excepcionOriginal ? 'Editar excepción' : 'Respuesta distinta'}
+						{excepcionOriginal ? 'Editar respuesta' : 'Respuesta por unidad'}
 					</span>
 					{#if pregunta.admiteEscrito}
 						<div class="min-w-0 flex-1">
@@ -3752,10 +3789,10 @@
 								}`}
 								aria-pressed={marcada}
 								aria-label={`Unidad ${fila.numero}, versos ${fila.unit.v_ini} a ${fila.unit.v_fin}${
-									ocupada ? ', ya tiene otra excepción; al elegirla se sustituirá' : ''
+									ocupada ? ', ya tiene otra respuesta; al elegirla se sustituirá' : ''
 								}`}
 								title={`Unidad ${fila.numero} — vv. ${fila.unit.v_ini}–${fila.unit.v_fin}${
-									ocupada ? ' — ya tiene otra excepción; al elegirla se sustituirá' : ''
+									ocupada ? ' — ya tiene otra respuesta; al elegirla se sustituirá' : ''
 								}`}
 								onclick={() => alternarUnidadDeExcepcion(fila.unit.realizacion_id)}
 							>
@@ -3766,7 +3803,7 @@
 				</div>
 				{#if ocupadasPorOtraExcepcion.size > 0}
 					<p class="mt-1.5 text-xs text-amber-800">
-						Las unidades con borde ámbar ya tienen otra excepción. Si las eliges, se sustituirá.
+						Las unidades con borde ámbar ya tienen otra respuesta. Si las eliges, se sustituirá.
 					</p>
 				{/if}
 
@@ -3777,7 +3814,7 @@
 						disabled={!excepcionCompleta}
 						onclick={() => guardarExcepcion(pregunta)}
 					>
-						{excepcionOriginal ? 'Guardar cambios' : 'Añadir la excepción'}
+						{excepcionOriginal ? 'Guardar cambios' : 'Añadir la respuesta'}
 					</button>
 					<button type="button" class="link-action text-xs" onclick={cancelarExcepcion}>
 						Cancelar

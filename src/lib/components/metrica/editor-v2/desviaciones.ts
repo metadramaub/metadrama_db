@@ -11,6 +11,7 @@
  * leyendo un formulario de mil cuatrocientas líneas.
  */
 import type { MetricCatalogDomainData, MetricCatalogDomainRow } from '$lib/metrica/catalogo';
+import type { TramoDeMedidaObservada } from '$lib/metrica/medida-observada';
 import type { MetricDeviationDimension, MetricDeviationDraft } from './sequence-draft';
 
 /** Qué columna guarda lo observado en cada dimensión. */
@@ -209,6 +210,18 @@ function metroObservado(
 	return domain.verseModels.find(
 		(row: MetricCatalogDomainRow) => String(row.metro_id) === deviation.metro_observado_id
 	);
+}
+
+/** Reúne las medidas expresas en las coordenadas de la edición. */
+export function tramosDeMedidaObservada(
+	domain: MetricCatalogDomainData,
+	desviaciones: readonly MetricDeviationDraft[]
+): TramoDeMedidaObservada[] {
+	return desviaciones.flatMap((desviacion) => {
+		const silabas = Number(metroObservado(domain, desviacion)?.silabas);
+		if (!Number.isInteger(silabas) || silabas < 1 || desviacion.v_ini > desviacion.v_fin) return [];
+		return [{ v_ini: desviacion.v_ini, v_fin: desviacion.v_fin, silabas }];
+	});
 }
 
 /** «Una sílaba menos que la norma (octosílabo)», calculado en el momento. */
