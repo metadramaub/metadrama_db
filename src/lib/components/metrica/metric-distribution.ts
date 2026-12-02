@@ -110,6 +110,14 @@ export function formatMetricCount(value: Pick<MetricDistributionValue, 'cantidad
 	return `${value.cantidad} ${pluralizeMetricUnit(value.unidad, value.cantidad)}`;
 }
 
+export function mostrarNombreDeArquitectura(
+	forma: string,
+	arquitectura: string,
+	numeroDeArquitecturas?: number
+): boolean {
+	return arquitectura !== forma && numeroDeArquitecturas !== 1;
+}
+
 const sequenceKey = (sequence: MetricDistributionSequence) =>
 	sequence.secuencia_id ?? `${sequence.forma_nombre}:${sequence.v_ini ?? ''}:${sequence.v_fin ?? ''}`;
 

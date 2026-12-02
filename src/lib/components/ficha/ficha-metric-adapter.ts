@@ -1,16 +1,22 @@
 // Adapta los datos de la ficha pública (PublicFichaSecuencia) a los tipos de
 // presentación genéricos de los componentes métricos reutilizables.
-import type { PublicFichaSecuencia } from '$lib/types/public-ficha.types';
+import type {
+	PublicFichaEsquemaRima,
+	PublicFichaRespuestaMetricaSeccion,
+	PublicFichaSecuencia
+} from '$lib/types/public-ficha.types';
 import type {
 	MetricBarSegment,
-	MetricSchemeEntry
+	MetricSchemeEntry,
+	RimaDelEsquema
 } from '$lib/components/metrica/metric-display.types';
 import type { SecuenciaAnalizable } from '$lib/metrica/analisis-ficha';
+import { enunciationType } from '$lib/metrica/enunciation';
 import { separarRegimen } from '$lib/metrica/esquema-rima-escrito';
 import { resolverRimaObservada, resumirRimaObservada } from '$lib/metrica/rima-observada';
 import {
 	buildSequenceRhymeSchemeOccurrences,
-	formatMetricCount
+	mostrarNombreDeArquitectura
 } from '$lib/components/metrica/metric-distribution';
 
 export function patronDeRimaDeFicha(secuencia: PublicFichaSecuencia): string | null {
@@ -77,61 +83,93 @@ export function secuenciaToAnalizable(secuencia: PublicFichaSecuencia): Secuenci
 export const secuenciasToAnalizables = (secuencias: PublicFichaSecuencia[]) =>
 	secuencias.map(secuenciaToAnalizable);
 
-/**
- * Lo que distingue una secuencia de otra de la misma forma, dicho en una línea.
- *
- * Es lo que hace útil el esquema métrico: dos romances seguidos no son lo mismo si uno asuena en
- * `é-o` y el otro en `á-a`, y una tirada de redondillas se describe por su reparto de esquemas.
- * **Primero lo observado y luego lo elegido**, porque el rasgo es lo que identifica el pasaje.
- */
-export function detalleDeSecuencia(secuencia: PublicFichaSecuencia): string | null {
-	const partes: string[] = [];
+function esDeTodaLaUnidad(respuesta: PublicFichaRespuestaMetricaSeccion): boolean {
+	return !(
+		respuesta.realizacion_padre_id || respuesta.realizacion_seccion_id ||
+		respuesta.realizacion_seccion_nombre || respuesta.seccion_id || respuesta.seccion_nombre
+	);
+}
 
-	for (const rasgo of secuencia.rasgos ?? []) partes.push(rasgo.valor_nombre);
+function cubreLaSecuencia(respuestas: PublicFichaEsquemaRima[], secuencia: PublicFichaSecuencia) {
+	let siguiente = secuencia.v_ini;
+	const rangos = respuestas
+		.flatMap(({ realizacion_v_ini: inicio, realizacion_v_fin: fin }) =>
+			inicio == null || fin == null ? [] : [{ inicio, fin }]
+		)
+		.sort((a, b) => a.inicio - b.inicio);
 
-	const esquemas = buildSequenceRhymeSchemeOccurrences(secuencia);
-	if (esquemas.length > 0) {
-		partes.push(
-			esquemas
-				.map((esquema) =>
-					esquema.cantidad > 1
-						? `${esquema.label} — ${formatMetricCount(esquema)}`
-						: esquema.label
-				)
-				.join(' — ')
-		);
+	for (const { inicio, fin } of rangos) {
+		if (inicio > siguiente) break;
+		siguiente = Math.max(siguiente, fin + 1);
 	}
+	return siguiente > secuencia.v_fin;
+}
 
-	// Las desviaciones se nombran, no se detallan: el detalle está al abrir la secuencia.
-	const desviaciones = secuencia.desviaciones ?? [];
-	if (desviaciones.length > 0) {
-		partes.push(
-			desviaciones.length === 1 ? '1 desviación' : `${desviaciones.length} desviaciones`
-		);
-	}
+function rimaDelEsquema(secuencia: PublicFichaSecuencia): RimaDelEsquema | null {
+	if (secuencia.nivel_estructural === 'composicion') return null;
 
-	return partes.length > 0 ? partes.join(' — ') : null;
+	const vocales = new Set(
+		(secuencia.rasgos ?? [])
+			.filter((rasgo) => rasgo.rasgo_slug === 'vocales_asonancia' && !rasgo.realizacion_id && esDeTodaLaUnidad(rasgo))
+			.map((rasgo) => rasgo.valor_nombre)
+	);
+	if (vocales.size === 1) return { tipo: 'asonancia', vocales: [...vocales][0] };
+
+	const esquemas = (secuencia.esquemas_rima ?? []).filter(esDeTodaLaUnidad);
+	// Si hay respuestas por estrofa, las cantidades cuentan estrofas como unidad de comparación.
+	const porEstrofa = esquemas.filter((esquema) => esquema.realizacion_id);
+	const respuestas = porEstrofa.length > 0 ? porEstrofa : esquemas;
+	const patrones = buildSequenceRhymeSchemeOccurrences({ ...secuencia, esquemas_rima: respuestas });
+	if (patrones.length === 0) return null;
+
+	return {
+		tipo: 'esquemas',
+		patrones,
+		mostrarCantidades: patrones.length > 1 || (porEstrofa.length > 0 && !cubreLaSecuencia(porEstrofa, secuencia))
+	};
 }
 
 /** Una secuencia como línea del esquema métrico. */
-export function secuenciaToSchemeEntry(secuencia: PublicFichaSecuencia): MetricSchemeEntry {
+export function secuenciaToSchemeEntry(
+	secuencia: PublicFichaSecuencia,
+	arquitecturasPorForma: Record<string, number> = {}
+): MetricSchemeEntry {
+	const forma = secuencia.forma_nombre;
+	const colorKey = secuencia.forma_slug ?? forma;
+	const arquitectura = secuencia.arquitectura_nombre;
+
 	return {
 		id: secuencia.secuencia_id,
 		v_ini: secuencia.v_ini,
 		v_fin: secuencia.v_fin,
 		n_versos: secuencia.n_versos,
-		forma: secuencia.forma_nombre,
-		colorKey: secuencia.forma_slug ?? secuencia.forma_nombre,
-		arquitectura: secuencia.arquitectura_nombre,
-		detalle: detalleDeSecuencia(secuencia),
+		forma,
+		colorKey,
+		arquitectura: mostrarNombreDeArquitectura(forma, arquitectura, arquitecturasPorForma[colorKey])
+			? arquitectura : null,
+		rima: rimaDelEsquema(secuencia),
+		desviaciones: secuencia.desviaciones?.length ?? 0,
+		caracterizaciones: {
+			inaugura_espacio: secuencia.inaugura_espacio,
+			versos_partidos: secuencia.versos_partidos,
+			generos_intervinientes: secuencia.generos_intervinientes,
+			tiene_pasajes_cantados: (secuencia.caracterizaciones_rango ?? []).some(
+				(rango) => enunciationType(rango.tipo_caracterizacion_rango_term) === 'cantado'
+			),
+			intervencion_figuras_donaire: secuencia.intervencion_figuras_donaire,
+			intervencion_personajes_sobrenaturales: secuencia.intervencion_personajes_sobrenaturales,
+			evento_sobrenatural: secuencia.evento_sobrenatural
+		},
 		jornada: secuencia.jornada_num,
 		cuadro: secuencia.cuadro_num,
 		cuadroContinua: secuencia.cuadro_continua
 	};
 }
 
-export const secuenciasToSchemeEntries = (secuencias: PublicFichaSecuencia[]) =>
-	secuencias.map(secuenciaToSchemeEntry);
+export const secuenciasToSchemeEntries = (
+	secuencias: PublicFichaSecuencia[],
+	arquitecturasPorForma: Record<string, number>
+) => secuencias.map((secuencia) => secuenciaToSchemeEntry(secuencia, arquitecturasPorForma));
 
 /**
  * Una secuencia es **un tramo de un color y con el nombre de su forma**.

@@ -6,7 +6,11 @@
 	// aquí sale del dato anotado en vez de escribirse a mano. Se lee de arriba abajo y se copia:
 	// por eso es una tabla y no un gráfico, y por eso los rangos van alineados a la derecha, que es
 	// como se comparan dos números.
-	import type { MetricSchemeEntry } from './metric-display.types';
+	import ChevronRight from 'lucide-svelte/icons/chevron-right';
+	import type { MetricSchemeEntry, RimaDelEsquema } from './metric-display.types';
+	import FormaSecuencia from './FormaSecuencia.svelte';
+	import IndicadoresDeSecuencia from './IndicadoresDeSecuencia.svelte';
+	import { formatMetricCount } from './metric-distribution';
 	import { normalizeFormaKey } from '$lib/utils/metric-colors';
 	import { bandaDeCuadros, type CuadroRango } from '$lib/metrica/banda-de-cuadros';
 
@@ -17,6 +21,7 @@
 		cuadros?: CuadroRango[];
 		/** Agrupar por jornada, que es como se lee una comedia. */
 		agrupar?: boolean;
+		mostrarIndicadores?: boolean;
 		onOpen?: (id: string) => void;
 	}>();
 
@@ -43,52 +48,106 @@
 			.map(([jornada, entradas]) => ({ jornada, entradas }));
 	});
 
-	const cuadros = $derived((props.cuadros ?? []) as CuadroRango[]);
+	const cuadros = $derived(props.cuadros ?? []);
 	const hayBanda = $derived(cuadros.length > 0);
 
-	/** La banda de una fila: en qué cuadro está, y dónde la parte un corte si la parte. */
-	const bandaDe = (entrada: MetricSchemeEntry) =>
-		bandaDeCuadros(entrada.v_ini, entrada.v_fin, cuadros);
+	const rango = (entrada: MetricSchemeEntry) => `${entrada.v_ini}–${entrada.v_fin}`;
 
-	const rango = (entrada: MetricSchemeEntry) => `${entrada.v_ini}-${entrada.v_fin}`;
+	function abrirDesdeFila(evento: MouseEvent) {
+		const fila = evento.currentTarget;
+		if (!(fila instanceof HTMLElement)) return;
+		if (evento.target instanceof Element && evento.target.closest('button, a')) return;
+		const seleccion = window.getSelection();
+		if (seleccion && !seleccion.isCollapsed && seleccion.containsNode(fila, true)) return;
+
+		fila.querySelector<HTMLButtonElement>('.metric-scheme__abrir')?.click();
+	}
 </script>
+
+{#snippet abrirSecuencia(entrada: MetricSchemeEntry)}
+	<button
+		type="button"
+		class="metric-scheme__abrir"
+		aria-haspopup="dialog"
+		aria-label={`Abrir secuencia, ${entrada.v_ini === entrada.v_fin ? `verso ${entrada.v_ini}` : `versos ${rango(entrada)}`}`}
+		onclick={(evento) => {
+			evento.currentTarget.focus({ preventScroll: true });
+			props.onOpen?.(entrada.id);
+		}}
+	>
+		<ChevronRight size={16} aria-hidden="true" />
+	</button>
+{/snippet}
+
+{#snippet rima(observada: RimaDelEsquema)}
+	{#if observada.tipo === 'asonancia'}
+		<span>Asonancia <span class="font-mono">{observada.vocales}</span></span>
+	{:else}
+		<div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+			{#each observada.patrones as patron (`${patron.unidad}:${patron.label}`)}
+				<span class="inline-flex max-w-full items-baseline gap-1">
+					<span class="break-all font-mono">{patron.label}</span>
+					{#if observada.mostrarCantidades}
+						<span class="shrink-0 whitespace-nowrap text-xs tabular-nums text-[color:var(--muted-foreground)]" aria-hidden="true">× {patron.cantidad}</span>
+						<span class="sr-only">({formatMetricCount(patron)})</span>
+					{/if}
+				</span>
+			{/each}
+		</div>
+	{/if}
+{/snippet}
+
+{#snippet desviaciones(cantidad = 0)}
+	{#if cantidad > 0}
+		<p class="text-xs text-[color:var(--muted-foreground)]">
+			{cantidad} {cantidad === 1 ? 'desviación' : 'desviaciones'}
+		</p>
+	{/if}
+{/snippet}
 
 <div class="metric-scheme">
 	{#each grupos as grupo (grupo.jornada ?? 'sin-jornada')}
+		{@const filas = grupo.entradas.map((entrada) => {
+			const banda = bandaDeCuadros(entrada.v_ini, entrada.v_fin, cuadros);
+			return { entrada, banda, aperturas: banda.filter((tramo) => tramo.abre && tramo.numero !== null) };
+		})}
 		{#if grupo.jornada !== null}
 			<h3 class="metric-scheme__jornada">
 				Jornada {grupo.jornada}
 				<span class="metric-scheme__jornada-rango">
-					vv. {grupo.entradas[0]?.v_ini}-{grupo.entradas[grupo.entradas.length - 1]?.v_fin}
+					vv. {grupo.entradas[0]?.v_ini}–{grupo.entradas[grupo.entradas.length - 1]?.v_fin}
 				</span>
 			</h3>
 		{/if}
 
-		<!-- **Cada cosa en su columna.** El color iba pegado delante de los números y los empujaba,
-		     así que ninguna columna alineaba con la de arriba: con rangos de tres y de cuatro cifras
-		     el desajuste se ve a simple vista. -->
-		<table class="metric-scheme__tabla">
+		<table class="metric-scheme__tabla hidden md:table">
 			<thead class="sr-only">
 				<tr>
-					<th scope="col">Cuadro</th>
-					<th scope="col">Forma</th>
+					{#if hayBanda}<th scope="col">Cuadro</th>{/if}
+					<th scope="col">Color de la forma</th>
 					<th scope="col">Versos</th>
 					<th scope="col">Extensión</th>
-					<th scope="col">Nombre</th>
-					<th scope="col">Detalle</th>
+					<th scope="col">Forma</th>
+					<th scope="col">Rima observada</th>
+					{#if props.mostrarIndicadores}<th scope="col">Indicadores</th>{/if}
+					{#if props.onOpen}<th scope="col">Detalle de la secuencia</th>{/if}
 				</tr>
 			</thead>
 			<tbody>
-				{#each grupo.entradas as entrada (entrada.id)}
-					{@const banda = bandaDe(entrada)}
-					<tr class="metric-scheme__fila">
+				{#each filas as { entrada, banda, aperturas } (entrada.id)}
+					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (El botón de la fila aporta la activación por teclado.) -->
+					<tr
+						class="metric-scheme__fila"
+						class:metric-scheme__fila--clicable={Boolean(props.onOpen)}
+						onclick={props.onOpen ? abrirDesdeFila : undefined}
+					>
 						{#if hayBanda}
 							<!-- **El cuadro se dice con palabras y se sitúa con una raya.** Un número de diez
 							     píxeles pegado a la banda de color no se lee: se lee «Cuadro 3». La raya de la
 							     derecha marca dónde cae el corte cuando cae en mitad de la secuencia, que es lo
 							     único que el texto no puede decir por sí solo. -->
 							<td class="metric-scheme__cuadro-celda">
-								{#each banda.filter((t) => t.abre && t.numero !== null) as tramo (tramo.numero)}
+								{#each aperturas as tramo (tramo.numero)}
 									<!-- **La etiqueta va a la altura del corte.** Puesta arriba de la fila caía
 									     dentro del cuadro anterior, que es lo contrario de lo que dice. -->
 									<span class="metric-scheme__cuadro-texto" style={`top:${tramo.desde * 100}%`}>
@@ -116,23 +175,74 @@
 						<td class="metric-scheme__versos">vv. {rango(entrada)}</td>
 						<td class="metric-scheme__cuantos">({entrada.n_versos})</td>
 						<td class="metric-scheme__forma">
-							{#if props.onOpen}
-								<button type="button" onclick={() => props.onOpen?.(entrada.id)}>
-									{entrada.forma}
-								</button>
-							{:else}
-								{entrada.forma}
-							{/if}
+							<FormaSecuencia forma={entrada.forma} arquitectura={entrada.arquitectura} />
 						</td>
-						<td class="metric-scheme__detalle">
-							{#if entrada.arquitectura}<span>{entrada.arquitectura}</span>{/if}
-							{#if entrada.detalle}<span class="metric-scheme__observado">{entrada.detalle}</span
-								>{/if}
+						<td class="metric-scheme__rima">
+							{#if entrada.rima}{@render rima(entrada.rima)}{/if}
+							{@render desviaciones(entrada.desviaciones)}
 						</td>
+						{#if props.mostrarIndicadores}
+							<td class="metric-scheme__indicadores">
+								{#if entrada.caracterizaciones}
+									<IndicadoresDeSecuencia datos={entrada.caracterizaciones} />
+								{/if}
+							</td>
+						{/if}
+						{#if props.onOpen}
+							<td class="metric-scheme__accion">{@render abrirSecuencia(entrada)}</td>
+						{/if}
 					</tr>
 				{/each}
 			</tbody>
 		</table>
+
+		<ul class="divide-y divide-[color:var(--border)] border-y border-[color:var(--border)] md:hidden">
+			{#each filas as { entrada, aperturas } (entrada.id)}
+				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (El botón de la fila aporta la activación por teclado.) -->
+				<li
+					class="space-y-2 py-3"
+					class:metric-scheme__fila--clicable={Boolean(props.onOpen)}
+					onclick={props.onOpen ? abrirDesdeFila : undefined}
+				>
+					{#each aperturas as tramo (tramo.numero)}
+						{#if tramo.verso === entrada.v_ini}
+							<p class="metric-scheme__cuadro-nombre">Cuadro {tramo.numero}</p>
+						{/if}
+					{/each}
+					<div class="flex items-start gap-2">
+						<span class="mt-1 h-3 w-1.5 shrink-0" style:background={colorDe(entrada)}></span>
+						<div class="min-w-0 flex-1">
+							<div class="flex flex-wrap justify-between gap-x-3 text-xs tabular-nums text-[color:var(--muted-foreground)]">
+								<span>vv. {rango(entrada)}</span>
+								<span>{entrada.n_versos} vv.</span>
+							</div>
+							<div class="mt-0.5 break-words text-sm">
+								<FormaSecuencia forma={entrada.forma} arquitectura={entrada.arquitectura} />
+							</div>
+						</div>
+						{#if props.onOpen}{@render abrirSecuencia(entrada)}{/if}
+					</div>
+					{#if entrada.rima}
+						<dl class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+							<dt class="text-xs text-[color:var(--muted-foreground)]">Rima</dt>
+							<dd class="min-w-0">{@render rima(entrada.rima)}</dd>
+						</dl>
+					{/if}
+					{@render desviaciones(entrada.desviaciones)}
+					{#each aperturas as tramo (tramo.numero)}
+						{#if tramo.verso !== entrada.v_ini}
+							<p class="text-xs">
+								<span class="metric-scheme__cuadro-nombre">Cuadro {tramo.numero}</span>
+								<span class="metric-scheme__cuadro-verso">desde el v. {tramo.verso}</span>
+							</p>
+						{/if}
+					{/each}
+					{#if props.mostrarIndicadores && entrada.caracterizaciones}
+						<IndicadoresDeSecuencia datos={entrada.caracterizaciones} />
+					{/if}
+				</li>
+			{/each}
+		</ul>
 	{/each}
 </div>
 
@@ -202,35 +312,39 @@
 	}
 
 	.metric-scheme__forma {
-		white-space: nowrap;
-		font-weight: 600;
+		width: 27%;
 	}
 
-	.metric-scheme__forma button {
-		font: inherit;
-		color: inherit;
-		text-align: left;
-		text-decoration: underline;
-		text-decoration-color: var(--border);
-		text-underline-offset: 0.2em;
+	.metric-scheme__fila--clicable {
 		cursor: pointer;
 	}
 
-	.metric-scheme__forma button:hover {
-		text-decoration-color: currentColor;
+	.metric-scheme__fila--clicable:hover,
+	.metric-scheme__fila--clicable:focus-within {
+		background: var(--muted);
 	}
 
-	.metric-scheme__detalle {
-		width: 100%;
+	.metric-scheme__accion {
+		width: 1%;
+	}
+
+	.metric-scheme__abrir {
+		display: inline-grid;
+		inline-size: 1.5rem;
+		block-size: 1.5rem;
+		flex-shrink: 0;
+		place-items: center;
 		color: var(--muted-foreground);
 	}
 
-	.metric-scheme__detalle span + span::before {
-		content: ' — ';
+	.metric-scheme__abrir:focus-visible {
+		outline: 2px solid var(--foreground);
+		outline-offset: 1px;
 	}
 
-	.metric-scheme__observado {
-		font-variant-numeric: tabular-nums;
+	.metric-scheme__indicadores {
+		width: 10.25rem;
+		min-width: 10.25rem;
 	}
 
 	/* La columna del cuadro no lleva borde inferior: es lo que hace continua la raya. */

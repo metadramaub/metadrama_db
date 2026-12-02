@@ -11,6 +11,7 @@
 	import MusicNote from '$lib/components/metrica/MusicNote.svelte';
 	import { rangosCantados, resumenCanto } from '$lib/components/metrica/barcode-canto';
 	import MetricScheme from '$lib/components/metrica/MetricScheme.svelte';
+	import IndicadoresDeSecuencia from '$lib/components/metrica/IndicadoresDeSecuencia.svelte';
 	import MetricFormStrips from '$lib/components/metrica/MetricFormStrips.svelte';
 	import MetricSlopeChart from '$lib/components/metrica/MetricSlopeChart.svelte';
 	import MetricTraditionSplit from '$lib/components/metrica/MetricTraditionSplit.svelte';
@@ -116,6 +117,7 @@
 	let vistaTradiciones = $state<MetricViewMode>('obra_completa');
 	let pieValueMode = $state<PieValueMode>('percent');
 	let mostrarCanto = $state(false);
+	let mostrarIndicadores = $state(false);
 	// Forma resaltada al pasar el ratón por la leyenda del pie. Se aísla por grupo
 	// ('obra' o el id de jornada) para que en modo por-jornadas solo ilumine el
 	// barcode/pie de esa jornada, no los de las demás.
@@ -393,7 +395,7 @@
 		selectedSequenceId = resolvedPublicSequences[selectedSequenceIndex + 1]?.sequence.secuencia_id ?? null;
 	}
 
-	const schemeEntries = $derived(secuenciasToSchemeEntries(secuenciasOrdenadas));
+	const schemeEntries = $derived(secuenciasToSchemeEntries(secuenciasOrdenadas, data.arquitecturasPorForma));
 
 	/** Los cuadros con su rango, numerados de corrido: la banda no sabe de jornadas. */
 	const cuadrosConRango = $derived(
@@ -1139,20 +1141,34 @@
 	{:else if activeTab === 'esquema'}
 		{#if showMetrica}
 			<section class="space-y-6">
-				<h2 class="text-lg font-semibold">Esquema métrico</h2>
-
-				<!-- «Localizar en la obra» vive en Análisis: es una herramienta de consulta, y aquí
-				     sobra. Esta pestaña contesta qué hay en cada verso y no lleva nada más. -->
+				<div class="flex flex-wrap items-center justify-between gap-2">
+					<h2 class="text-lg font-semibold">Esquema métrico</h2>
+					{#if schemeEntries.length > 0}
+						<button
+							type="button"
+							class={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs ${mostrarIndicadores ? 'border-[color:var(--gray-800)] bg-[color:var(--gray-800)] text-white' : 'border-[color:var(--border)] bg-white text-[color:var(--gray-800)]'}`}
+							aria-pressed={mostrarIndicadores}
+							title="Mostrar u ocultar los indicadores de secuencia"
+							onclick={() => (mostrarIndicadores = !mostrarIndicadores)}
+						>
+							Indicadores
+						</button>
+					{/if}
+				</div>
 
 				{#if schemeEntries.length === 0}
 					<p class="text-sm text-[color:var(--muted-foreground)]">
 						No hay secuencias métricas registradas para esta obra.
 					</p>
 				{:else}
+					{#if mostrarIndicadores}
+						<IndicadoresDeSecuencia />
+					{/if}
 					<MetricScheme
 						entries={schemeEntries}
 						colorByForma={colorByForma}
 						cuadros={cuadrosConRango}
+						{mostrarIndicadores}
 						onOpen={openSequenceModal}
 					/>
 				{/if}

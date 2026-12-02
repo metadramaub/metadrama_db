@@ -8,6 +8,7 @@
 	import {
 		buildDistributionGroups,
 		formatMetricCount,
+		mostrarNombreDeArquitectura,
 		pluralizeMetricUnit,
 		type MetricDistributionArchitecture,
 		type MetricDistributionCombination,
@@ -173,8 +174,9 @@
 	function nombraArquitecturas(item: MetricDistributionGroup): boolean {
 		if (item.arquitecturas.length !== 1) return true;
 		const [unica] = item.arquitecturas;
-		if (unica.label === item.forma) return false;
-		return props.arquitecturasPorForma?.[item.colorKey ?? item.forma] !== 1;
+		return mostrarNombreDeArquitectura(
+			item.forma, unica.label, props.arquitecturasPorForma?.[item.colorKey ?? item.forma]
+		);
 	}
 
 	const tieneRespuestas = (arquitectura: MetricDistributionArchitecture) =>
