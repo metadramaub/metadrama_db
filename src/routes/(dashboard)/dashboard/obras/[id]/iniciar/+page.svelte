@@ -25,5 +25,5 @@
 		<p>El editor responsable iniciará la elaboración.</p>
 	{/if}
 	{#if mensaje}<p role="alert">{mensaje}</p>{/if}
-	<a class="block underline" href="/dashboard/obras">Volver a mis obras</a>
+	<a class="block underline" href="/dashboard/obras">Volver a Obras</a>
 </section>

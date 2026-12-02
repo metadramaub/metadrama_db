@@ -31,8 +31,9 @@ a completa al asignarla o iniciar su elaboración. Un encargo nuevo aparece «Po
 que el editor inicia el borrador. Las básicas pueden consultarse desde el listado. La vista previa
 editorial y el enlace a una ficha publicada y visible tienen acciones propias.
 
-Al crear obras desde el listado, el formulario se cierra tras confirmar el alta y se conserva la
-vista actual. Desde «Mis obras», las obras recién creadas sin asignar se consultan en «Todas las
+Al entrar en Obras, admin e IP ven «Todas las obras» y pueden elegir «Mis obras» en el selector.
+Los editores entran en «Mis obras». Al crear obras desde el listado, el formulario se cierra tras
+confirmar el alta y se conserva la vista actual. Las obras sin asignar se consultan en «Todas las
 obras».
 
 `importaciones_metricas` conserva quién importó, cuándo, el JSON recibido y el confirmado. La edición

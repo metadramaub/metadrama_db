@@ -12,25 +12,19 @@ import { displayTerm } from '$lib/utils/vocabulario';
 import { formatObraAutoriaPropuestas } from '$lib/utils/autoria-format';
 import { z } from 'zod';
 
-const SCOPE_COOKIE = 'dashboard_obras_scope';
 const OBRAS_LIST_SELECT = 'obra_id,titulo,slug,estado,editor_asignado,updated_at,visible_publico';
 type DashboardObraRow = ObraControlRow;
 
-export const load: PageServerLoad = async ({ locals, parent, url, cookies }) => {
+export const load: PageServerLoad = async ({ locals, parent, url }) => {
 	const parentData = await parent();
 	const profile = parentData.profile;
 
-	// Ámbito "Mis obras / Todas las obras": se recuerda por sesión. Si la URL no trae
-	// ?scope, se usa la cookie de sesión (última selección); el resuelto se re-persiste.
 	const explicitScope = url.searchParams.get('scope');
-	const rawScope = (explicitScope ?? cookies.get(SCOPE_COOKIE) ?? '').trim().toLowerCase();
-	let scope = rawScope === 'all' ? 'all' : 'mine';
 	const isAdminOrIp = profile.roleTerm === 'admin' || profile.roleTerm === 'ip';
-	if (scope === 'all' && !isAdminOrIp) {
-		if(explicitScope==='all') throw error(403, 'El control de todas las obras está reservado a admin/IP.');
-		scope='mine';
+	if (explicitScope === 'all' && !isAdminOrIp) {
+		throw error(403, 'El control de todas las obras está reservado a admin/IP.');
 	}
-	cookies.set(SCOPE_COOKIE, scope, { path: '/dashboard/obras', sameSite: 'lax' });
+	const scope = isAdminOrIp && explicitScope?.trim().toLowerCase() !== 'mine' ? 'all' : 'mine';
 	// La RPC no existe antes de la migración: no se consulta una columna futura en ese caso.
 	const capacidadImportador = parentData.importador;
 

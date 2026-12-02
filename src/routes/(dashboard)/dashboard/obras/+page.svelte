@@ -24,7 +24,7 @@
 	let tipo=$state(''),corpus=$state(''),autor=$state('');
 	let desde = $state<number | undefined>();
 	let hasta = $state<number | undefined>();
-	let scope = $state<'mine' | 'all'>('mine');
+	let scope = $state(untrack(() => data.scope));
 
 	let createModalOpen = $state(false);
 	let masFiltros = $state(false);

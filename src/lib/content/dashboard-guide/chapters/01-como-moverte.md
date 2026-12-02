@@ -6,7 +6,7 @@ En el menú lateral encontrarás estas secciones:
 
 - [Inicio](/dashboard): vista general de tu trabajo, con indicadores y accesos directos.
 - [Actividad reciente](/dashboard/notificaciones): cambios de los últimos días en obras y revisiones (comentarios, estados y otras novedades).
-- [Obras](/dashboard/obras?scope=mine): listado principal para abrir obras y trabajar en ellas según tu asignación.
+- [Obras](/dashboard/obras): listado principal para consultar y abrir obras.
 - [Autores](/dashboard/autores): consulta de fichas de autor para tomar decisiones de atribución o crear nuevos autores.
 - [Guía de uso](/dashboard/guia): la documentación interna para resolver dudas que estás leyendo ahora.
 
