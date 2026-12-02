@@ -53,7 +53,8 @@
 </script>
 
 {#snippet letra(signo: string)}
-	<span class={/^[a-zñ]+$/iu.test(signo)
+	<span role={signo === '□' ? 'img' : undefined} aria-label={signo === '□' ? 'Verso ausente' : undefined}
+		class={/^[a-zñ]+$/iu.test(signo)
 		? `inline-block min-w-[1.05rem] rounded-sm px-0.5 text-center font-semibold ${colorDeRima(signo)}`
 		: 'px-0.5 text-[color:var(--muted-foreground)]'}>{signo}</span>
 {/snippet}

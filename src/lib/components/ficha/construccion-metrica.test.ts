@@ -109,7 +109,8 @@ describe('construcción métrica en la ficha', () => {
 
 	it('dibuja el encadenamiento entre tercetos y el remate opcional a partir del rango', () => {
 		const resultado = construirSecuenciaPublica(secuencia({
-			v_ini: 355, v_fin: 391, n_versos: 37, nivel_estructural: 'serie', forma_slug: 'terceto_encadenado'
+			v_ini: 355, v_fin: 391, n_versos: 37, nivel_estructural: 'serie', forma_slug: 'terceto_encadenado',
+			desviaciones: [{ v_ini: 356, v_fin: 356, dimension: 'estructura', relacion_norma: 'falta', observaciones: null }]
 		}), {
 			arquitecturas: { a: { forma: 'Terceto encadenado', forma_slug: 'terceto_encadenado',
 				nombre: 'Endecasílabo', slug: 'endecasilo', base_silabas: 11, remate_versos: 1, rima: 'r' } },
@@ -117,20 +118,20 @@ describe('construcción métrica en la ficha', () => {
 		});
 		expect(resultado?.cadena?.titulo).toBe('12 tercetos encadenados y un verso de remate');
 		expect(resultado?.cadena?.filas.slice(0, 3).map((fila) => fila.notacion)).toEqual([
-			'11A 11B 11A', '11B 11C 11B', '11C 11D 11C'
+			'11A □ 11A', '11B 11C 11B', '11C 11D 11C'
 		]);
 		expect(resultado?.cadena?.filas.at(-1)).toMatchObject({ v_ini: 391, rotulo: 'Remate', notacion: '11M' });
 	});
 
-	it('conserva la pauta del romancillo y localiza las desviaciones de rima y estructura', () => {
+	it('conserva las posiciones de una laguna de varios versos y las desviaciones de rima del romancillo', () => {
 		const resultado = construirSecuenciaPublica(secuencia({
 			v_ini: 263, v_fin: 354, n_versos: 92, nivel_estructural: 'serie', forma_slug: 'romancillo',
 			rasgos: [{ eleccion_id: 'asonancia-romancillo', realizacion_id: null, rasgo_slug: 'vocales_asonancia',
 				valor_nombre: 'i-o' } as PublicFichaSecuencia['rasgos'][number]],
 			desviaciones: [
 				{ v_ini: 264, v_fin: 264, dimension: 'rima', relacion_norma: 'otra', notacion_rima_observada: 'b', observaciones: null },
-				{ v_ini: 265, v_fin: 265, dimension: 'estructura', relacion_norma: 'falta', observaciones: null },
-				{ v_ini: 267, v_fin: 267, dimension: 'rima', relacion_norma: 'otra', notacion_rima_observada: 'a', observaciones: null }
+				{ v_ini: 265, v_fin: 267, dimension: 'estructura', relacion_norma: 'falta', observaciones: null },
+				{ v_ini: 269, v_fin: 269, dimension: 'rima', relacion_norma: 'otra', notacion_rima_observada: 'b', observaciones: null }
 			]
 		}), {
 			arquitecturas: { a: { forma: 'Romancillo', forma_slug: 'romancillo', nombre: 'Heptasílabo',
@@ -139,12 +140,11 @@ describe('construcción métrica en la ficha', () => {
 		});
 		expect(resultado?.datos).toContain('Asonancia i-o en los pares, con excepciones');
 		expect(resultado?.cicloTirada).toBe('7– 7a 7– 7a');
-		expect(resultado?.datos).toContain('El registro no fija el reparto de la rima después de la laguna.');
-		expect(resultado?.notacionTirada?.startsWith('7– 7b ? 7? 7a 7?')).toBe(true);
+		expect(resultado?.notacionTirada?.startsWith('7– 7b □ □ □ 7a 7b 7a 7–')).toBe(true);
 		expect(resultado?.marcas).toEqual([
 			{ v_ini: 264, v_fin: 264, texto: 'Cambio de rima' },
-			{ v_ini: 265, v_fin: 265, texto: 'Laguna textual' },
-			{ v_ini: 267, v_fin: 267, texto: 'Cambio de rima' }
+			{ v_ini: 265, v_fin: 267, texto: 'Laguna textual' },
+			{ v_ini: 269, v_fin: 269, texto: 'Cambio de rima' }
 		]);
 	});
 

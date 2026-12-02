@@ -19,7 +19,7 @@ import type {
 import type { PublicFichaSecuencia } from '$lib/types/public-ficha.types';
 
 type Tramo = { v_ini: number; v_fin: number };
-type Celda = { silabas: number | null; rima: string | null; local?: string; corte?: boolean };
+type Celda = { silabas: number | null; rima: string | null; local?: string; corte?: boolean; laguna?: boolean };
 type Anotacion = Tramo & { texto: string };
 type Unidad = Tramo & { id: string; padre?: string; seccion?: string; arquitectura?: string };
 
@@ -79,11 +79,11 @@ function signosDeRima(texto: string | null | undefined, longitud: number) {
 function lectura(celdas: Celda[]) {
 	const conMedida = celdas.some((c) => c.silabas !== null);
 	const conRima = celdas.some((c) => c.rima !== null);
-	if (!conMedida && !conRima) return null;
+	if (!conMedida && !conRima && !celdas.some((c) => c.laguna)) return null;
 	const ambitos = new Set(celdas.filter((c) => c.rima && c.rima !== '-').map((c) => c.local));
 	const usadas = new Set(celdas.filter((c) => !c.local).map((c) => c.rima?.toLowerCase()));
 	const letras = new Map<string, string>();
-	return celdas.map(({ silabas, rima, local, corte }, i) => {
+	return celdas.map(({ silabas, rima, local, corte, laguna }, i) => {
 		if (local && rima && rima !== '-' && ambitos.size > 1) {
 			const clave = `${local}:${rima.toLowerCase()}`;
 			if (!letras.has(clave)) {
@@ -95,7 +95,7 @@ function lectura(celdas: Celda[]) {
 		}
 		const letra = rima && rima !== '?' && rima.length === 1 ? normalizeRhymeSymbol(rima, silabas)
 			: rima && silabas != null ? (silabas >= 9 ? rima.toUpperCase() : rima.toLowerCase()) : rima;
-		const verso = silabas == null && letra == null ? '?'
+		const verso = laguna ? '□' : silabas == null && letra == null ? '?'
 			: conMedida && conRima ? leerMedidaYRima(silabas, letra)
 			: conMedida ? silabas ?? '?' : letra === '-' ? '–' : letra ?? '?';
 		return i && corte ? `| ${verso}` : verso;
@@ -134,8 +134,7 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 	const fragmentos = desviaciones.filter((d) => esExtensionExcepcional(d) && !continuaElPatron(d));
 	const adicionales = structuralAdditionRanges(secuencia.v_ini, secuencia.v_fin, desviaciones);
 	const lagunas = desviaciones.filter((d) => d.dimension === 'estructura' && d.relacion_norma === 'falta');
-	const lagunaEnCiclo = secuencia.nivel_estructural === 'serie' && cicloBase && lagunas.length
-		? Math.min(...lagunas.map((d) => d.v_ini)) : undefined;
+	const cambiaEstructura = desviaciones.some((d) => d.dimension === 'estructura' && d.relacion_norma !== 'falta');
 	const sinPatron = [...adicionales, ...fragmentos];
 	const versosDelPatron = (tramo: Tramo) => rango(tramo).filter((v) => !sinPatron.some((d) => dentro(v, d)));
 	const celdas = new Map(rango(secuencia).map((v): [number, Celda] => [v, { silabas: null, rima: null }]));
@@ -179,8 +178,7 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 		versos.forEach((v, i) => {
 			const celda = celdas.get(v);
 			if (celda) {
-				celda.rima = ciclo && lagunaEnCiclo !== undefined && v > lagunaEnCiclo
-					? null : signos[i] === '–' ? '-' : signos[i];
+				celda.rima = signos[i] === '–' ? '-' : signos[i];
 				celda.local = local;
 				if (cortes.includes(v)) celda.corte = true;
 			}
@@ -293,6 +291,8 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 		const adicional = adicionales.some((d) => dentro(v, d));
 		const laguna = lagunas.some((d) => dentro(v, d));
 		if (laguna) {
+			// La numeración ya reserva esta posición. La pauta se aplica antes de ocultar el verso ausente.
+			celda.laguna = true;
 			celda.silabas = null;
 			celda.rima = null;
 			marcar(v, 'Laguna textual');
@@ -333,14 +333,15 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 		const patron = catalogo.repeticiones?.[id];
 		if (!patron || repeticiones.some((r) => r.patron === id)) continue;
 		agregarDato(undefined, patron.nombre);
-		if (patron.tipo === 'palabra_final' && !desviaciones.some((d) => d.dimension === 'repeticion' || d.dimension === 'estructura')) {
+		if (patron.tipo === 'palabra_final' && !cambiaEstructura && !desviaciones.some((d) => d.dimension === 'repeticion')) {
 			const composiciones = contenedor ? [principales] : raices.map((u) => ramas.get(u.id) ?? []);
 			for (const partes of composiciones) {
 				partes.forEach((unidad, i) => {
 					const posiciones = (patron.posiciones ?? []).filter((p) => p.bloque === i + 1);
 					if (posiciones.length === unidad.v_fin - unidad.v_ini + 1 &&
 						posiciones.every((p, j) => p.posicion === j + 1 && p.etiqueta && !p.condicion)) {
-						palabrasPorUnidad.set(unidad.id, posiciones.map((p) => p.etiqueta!));
+						palabrasPorUnidad.set(unidad.id, posiciones.map((p, j) =>
+							celdas.get(unidad.v_ini + j)?.laguna ? '□' : p.etiqueta!));
 					}
 				});
 			}
@@ -349,7 +350,7 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 	}
 	const rasgosMostrados = new Set<string>();
 	const cicloAsonante = cicloBase?.toLowerCase() === '-a' && enlaces.every(([origen, destino]) => origen === 2 && destino === 2);
-	const asonanciaConExcepciones = desviaciones.some((d) => d.dimension === 'rima' || d.dimension === 'estructura');
+	const asonanciaConExcepciones = cambiaEstructura || desviaciones.some((d) => d.dimension === 'rima');
 	const densidades = { total: 'Rima en toda la tirada', mayoritaria: 'Rima mayoritaria',
 		esporadica: 'Rima esporádica', ninguna: 'Cuerpo sin rima' };
 	for (const rasgo of secuencia.rasgos) {
@@ -457,9 +458,6 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 	const versosTirada = tirada ? versosDelPatron(secuencia) : [];
 	const celdasTirada = versosTirada.map((v) => celdas.get(v)!);
 	const marcasTirada = marcas(versosTirada);
-	if (lagunaEnCiclo !== undefined && versosTirada.some((v) => v > lagunaEnCiclo && celdas.get(v)?.rima == null)) {
-		datos.push('El registro no fija el reparto de la rima después de la laguna.');
-	}
 	const patronMetro = metros[arquitectura?.metro ?? ''];
 	const medidasAdmitidas = patronMetro?.medidas_admitidas;
 	if (tirada && medidasAdmitidas?.length && celdasTirada.some((c) => c.silabas == null)) {
@@ -475,7 +473,7 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 	].map(signosDelCiclo).find((signos) => signos && celdasTirada.every((c, i) =>
 		c.rima === signos[i % signos.length])) : undefined;
 	const muestraCiclica = tirada && !cadenaDeRima && (signosCiclo ??
-		(asonanciaConExcepciones && cicloAsonante ? cicloBase : undefined));
+		((asonanciaConExcepciones || lagunas.length > 0) && cicloAsonante ? cicloBase : undefined));
 	const cicloTirada = muestraCiclica && celdasTirada.length > muestraCiclica.length * 2
 		? lectura(Array.from({ length: muestraCiclica.length * 2 }, (_, i) => ({
 			rima: muestraCiclica[i % muestraCiclica.length],
@@ -495,8 +493,7 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 	const versosCadena = periodo ? versosDelPatron(secuencia) : [];
 	const remate = arquitectura?.remate_versos ?? 0;
 	const resto = periodo ? versosCadena.length % periodo : 0;
-	const permiteInferir = periodo > 0 && !principales.length &&
-		!desviaciones.some((d) => d.dimension === 'estructura') && (resto === 0 || resto === remate);
+	const permiteInferir = periodo > 0 && !principales.length && !cambiaEstructura && (resto === 0 || resto === remate);
 	const bloquesCadena = periodo ? (permiteInferir
 		? Array.from({ length: Math.ceil(versosCadena.length / periodo) }, (_, i) => {
 			const inicio = i * periodo;
