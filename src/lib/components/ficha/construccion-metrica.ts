@@ -483,9 +483,12 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 		: null;
 	const sinRimaAnotada = celdasTirada.every((c) => c.rima == null);
 	const sueltosTirada = extensa && celdasTirada.every((c) => c.rima === '-');
-	const enlaceInterior = Boolean(rimaBase?.encadenamiento_interior ||
-		(!rimaBase?.notacion && secuencia.forma_slug === 'endecasilabo_encadenado'));
-	if (tirada && extensa && uniforme && !cicloTirada) datos.unshift(`${medida} sílabas por verso`);
+	const rimaInteriorEnlazada = rimaBase?.encadenamiento_interior ||
+		(!rimaBase?.notacion && secuencia.forma_slug === 'endecasilabo_encadenado');
+	const medidaFijaDelPatron = patronMetro?.posiciones?.length === 1 ? medidaDelPatron(patronMetro, 1, 1) : null;
+	const enlaceInterior = rimaInteriorEnlazada
+		? { medida: arquitectura?.base_silabas ?? medidaFijaDelPatron ?? (uniforme ? medida : null) }
+		: null;
 	if (sueltosTirada && !datos.includes('Cuerpo sin rima')) datos.push('Versos sueltos');
 
 	const esTerceto = secuencia.forma_slug === 'terceto_encadenado';
@@ -516,6 +519,9 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 	const notacionTirada = !cadena && tirada && !(extensa && uniforme && !marcasTirada.length &&
 		(cicloTirada || sinRimaAnotada || sueltosTirada))
 		? lectura(celdasTirada) ?? (marcasTirada.length ? versosTirada.map(() => '?').join(' ') : null) : null;
+	if (extensa && uniforme && !cadena && !cicloTirada && !notacionTirada && enlaceInterior?.medida == null) {
+		datos.unshift(`${medida} sílabas por verso`);
+	}
 	const nombresDeUnidad = new Set(principales.map((u) =>
 		(secciones[u.seccion ?? '']?.nombre ?? arquitecturas[u.arquitectura ?? '']?.forma ?? secuencia.forma_nombre).trim() || 'Unidad'
 	));

@@ -107,20 +107,39 @@ describe('construcción métrica en la ficha', () => {
 		expect(resultado?.notacionTirada).toBeNull();
 	});
 
-	it('dibuja el encadenamiento entre tercetos y el remate opcional a partir del rango', () => {
+	it.each([
+		{ hayLaguna: false, primerTerceto: '11A 11B 11A' },
+		{ hayLaguna: true, primerTerceto: '11A □ 11A' }
+	])('dibuja el encadenamiento, el remate y la medida junto a la rima ($primerTerceto)', ({ hayLaguna, primerTerceto }) => {
 		const resultado = construirSecuenciaPublica(secuencia({
 			v_ini: 355, v_fin: 391, n_versos: 37, nivel_estructural: 'serie', forma_slug: 'terceto_encadenado',
-			desviaciones: [{ v_ini: 356, v_fin: 356, dimension: 'estructura', relacion_norma: 'falta', observaciones: null }]
+			desviaciones: hayLaguna ? [{
+				v_ini: 356, v_fin: 356, dimension: 'estructura', relacion_norma: 'falta', observaciones: null
+			}] : []
 		}), {
 			arquitecturas: { a: { forma: 'Terceto encadenado', forma_slug: 'terceto_encadenado',
 				nombre: 'Endecasílabo', slug: 'endecasilo', base_silabas: 11, remate_versos: 1, rima: 'r' } },
 			rimas: { r: { tipo_secuencia: 'ciclo', notacion: '[ABA]…', enlaces: [[2, 1, 1], [2, 3, 1]] } }
 		});
+		expect(resultado?.datos).not.toContain('11 sílabas por verso');
 		expect(resultado?.cadena?.titulo).toBe('12 tercetos encadenados y un verso de remate');
 		expect(resultado?.cadena?.filas.slice(0, 3).map((fila) => fila.notacion)).toEqual([
-			'11A □ 11A', '11B 11C 11B', '11C 11D 11C'
+			primerTerceto, '11B 11C 11B', '11C 11D 11C'
 		]);
 		expect(resultado?.cadena?.filas.at(-1)).toMatchObject({ v_ini: 391, rotulo: 'Remate', notacion: '11M' });
+	});
+
+	it('lleva la medida común al esquema de rima interior del endecasílabo encadenado', () => {
+		const resultado = construirSecuenciaPublica(secuencia({
+			v_ini: 792, v_fin: 851, n_versos: 60, nivel_estructural: 'serie', forma_slug: 'endecasilabo_encadenado'
+		}), {
+			arquitecturas: { a: { forma: 'Endecasílabo encadenado', forma_slug: 'endecasilabo_encadenado',
+				nombre: 'Endecasílabo', slug: 'endecasilabica', metro: 'm', rima: 'r' } },
+			metros: { m: { tipo_secuencia: 'ciclo', posiciones: [11] } },
+			rimas: { r: { tipo_secuencia: 'abierta', encadenamiento_interior: true } }
+		});
+		expect(resultado?.enlaceInterior).toEqual({ medida: 11 });
+		expect(resultado?.datos).not.toContain('11 sílabas por verso');
 	});
 
 	it('conserva las posiciones de una laguna de varios versos y las desviaciones de rima del romancillo', () => {

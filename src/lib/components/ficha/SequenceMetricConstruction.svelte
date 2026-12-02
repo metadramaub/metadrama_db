@@ -56,7 +56,11 @@
 	<span role={signo === '□' ? 'img' : undefined} aria-label={signo === '□' ? 'Verso ausente' : undefined}
 		class={/^[a-zñ]+$/iu.test(signo)
 		? `font-bold ${colorDeRima(signo, 'letra')} ${compacta ? '' : 'inline-block min-w-[1.05rem] px-0.5 text-center'}`
-		: 'px-0.5 text-[color:var(--muted-foreground)]'}>{signo}</span>
+		: `text-[color:var(--muted-foreground)] ${compacta ? '' : 'px-0.5'}`}>{signo}</span>
+{/snippet}
+
+{#snippet medidaYRima(medida: number | string | null, rima: string)}
+	{#if medida}<span class="text-[color:var(--muted-foreground)]">{medida}</span>{/if}{#if rima}{@render letra(rima, Boolean(medida))}{/if}
 {/snippet}
 
 {#snippet esquema(texto: string, versos: number[] = [], marcas: FilaConstruccion['marcas'] = [], posiciones?: number[], numerado = false, cantidad = 1)}
@@ -73,7 +77,7 @@
 						{#if numerado && verso !== undefined}
 							<span class="block font-sans text-[0.65rem] leading-4 text-[color:var(--muted-foreground)]"><span class="sr-only">Verso </span>{verso}</span>
 						{/if}
-						<span class:metric-mark={anotadas.length > 0}>{#if metro}<span class="text-[color:var(--muted-foreground)]">{metro}</span>{/if}{#if signo}{@render letra(signo, numerado)}{/if}</span>
+						<span class:metric-mark={anotadas.length > 0}>{@render medidaYRima(metro, signo)}</span>
 						{#if cantidad > 1 && i === partes.length - 1 && j === parte.length - 1}
 							<span class="ml-1.5 font-sans text-xs text-[color:var(--muted-foreground)]">
 								<span aria-hidden="true">×{cantidad}</span><span class="sr-only">{cantidad} {pluralizeMetricUnit(construccion.unidadContada, cantidad)}</span>
@@ -192,16 +196,21 @@
 	{/if}
 
 	{#if construccion.enlaceInterior}
+		{@const { medida } = construccion.enlaceInterior}
 		<div class="space-y-2">
 			<p>El final de cada verso rima con el interior del siguiente.</p>
 			<table class="rounded-md bg-[color:var(--muted)] text-left text-xs" aria-label="Pauta de la rima interior">
 				<thead class="text-[color:var(--muted-foreground)]">
-					<tr><th class="px-2 py-1.5 font-normal" scope="col">Verso</th><th class="px-2 py-1.5 font-normal" scope="col">Interior</th><th class="px-2 py-1.5 font-normal" scope="col">Final</th></tr>
+					<tr>
+						<th class="px-2 py-1.5 font-normal" scope="col">Verso</th>
+						<th class="px-2 py-1.5 font-normal" scope="col">Rima interior</th>
+						<th class="px-2 py-1.5 font-normal" scope="col">{medida ? 'Medida y rima final' : 'Rima final'}</th>
+					</tr>
 				</thead>
 				<tbody class="font-mono">
-					<tr><th class="px-2 py-1 font-normal" scope="row">1</th><td></td><td class="px-2">{@render letra('A')}</td></tr>
-					<tr><th class="px-2 py-1 font-normal" scope="row">2</th><td class="px-2">{@render letra('A')}</td><td class="px-2">{@render letra('B')}</td></tr>
-					<tr><th class="px-2 py-1 font-normal" scope="row">3</th><td class="px-2">{@render letra('B')}</td><td class="px-2">{@render letra('C')}</td></tr>
+					<tr><th class="px-2 py-1 font-normal" scope="row">1</th><td></td><td class="px-2">{@render medidaYRima(medida, 'A')}</td></tr>
+					<tr><th class="px-2 py-1 font-normal" scope="row">2</th><td class="px-2">{@render letra('A')}</td><td class="px-2">{@render medidaYRima(medida, 'B')}</td></tr>
+					<tr><th class="px-2 py-1 font-normal" scope="row">3</th><td class="px-2">{@render letra('B')}</td><td class="px-2">{@render medidaYRima(medida, 'C')}</td></tr>
 				</tbody>
 			</table>
 		</div>
