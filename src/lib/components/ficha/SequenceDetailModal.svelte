@@ -124,7 +124,7 @@
 	}
 
 	function formatTramoLabel(tramo: SequenceStructureTramo) {
-		return `${formatCuadroLabel(tramo.cuadroNum)} — vv. ${tramo.vIni}–${tramo.vFin}`;
+		return `${formatCuadroLabel(tramo.cuadroNum)} (vv. ${tramo.vIni}–${tramo.vFin})`;
 	}
 
 	function humanize(value: string) {
@@ -191,10 +191,10 @@
 		});
 	}
 
-	function buildFeatureGroups(sequence: SequenceModalPayload, asonanciasMostradas?: ReadonlySet<string>): FeatureGroup[] {
+	function buildFeatureGroups(sequence: SequenceModalPayload, rasgosMostrados?: ReadonlySet<string>): FeatureGroup[] {
 		const grouped = new Map<string, Set<string>>();
 		for (const row of sequence.rasgos ?? []) {
-			if (asonanciasMostradas?.has(row.eleccion_id)) continue;
+			if (rasgosMostrados?.has(row.eleccion_id)) continue;
 			const values = grouped.get(row.rasgo_nombre) ?? new Set<string>();
 			values.add(row.valor_nombre);
 			grouped.set(row.rasgo_nombre, values);
@@ -220,7 +220,7 @@
 		? construirSecuenciaPublica(props.secuencia, props.patrones) : null);
 	const hayConstruccion = $derived(construccion &&
 		(construccion.filas.length || construccion.datos.length || construccion.notacionTirada ||
-			construccion.cicloTirada || construccion.marcas.length));
+			construccion.cicloTirada || construccion.marcas.length || construccion.cadena || construccion.enlaceInterior));
 	const metricArchitecture = $derived.by(() => {
 		const architecture = props.secuencia?.arquitectura_nombre.trim() ?? '';
 		if (!architecture || architecture.toLocaleLowerCase('es') === metricForm.toLocaleLowerCase('es')) {
@@ -239,7 +239,7 @@
 		return [...names];
 	});
 	const metricParts = $derived(props.secuencia ? buildMetricParts(props.secuencia) : []);
-	const features = $derived(props.secuencia ? buildFeatureGroups(props.secuencia, construccion?.asonanciasMostradas) : []);
+	const features = $derived(props.secuencia ? buildFeatureGroups(props.secuencia, construccion?.rasgosMostrados) : []);
 	const deviations = $derived(props.secuencia?.desviaciones ?? []);
 	const rimaDeLaSecuencia = $derived(props.secuencia
 		? resolverRimaObservada(props.secuencia.v_ini, props.secuencia.v_fin, patronDeRimaDeFicha(props.secuencia), deviations,
@@ -307,11 +307,9 @@
 		>
 			<header class="flex items-start justify-between gap-4 border-b border-t-4 border-[color:var(--border)] border-t-[color:var(--primary)] bg-white px-5 py-4 sm:px-8 sm:py-6">
 				<div class="min-w-0">
-					<p class="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.7rem] font-semibold uppercase tracking-[0.07em] text-[color:var(--muted-foreground)]">
+					<p class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.7rem] font-semibold uppercase tracking-[0.07em] text-[color:var(--muted-foreground)]">
 						<span class="text-[color:var(--primary)]">Secuencia {props.index + 1} de {props.total}</span>
-						<span aria-hidden="true">—</span>
 						<span>{formatJornadaLabel()}</span>
-						<span aria-hidden="true">—</span>
 						<span>{formatCuadroSummary()}</span>
 					</p>
 					<h2 id="sequence-modal-title" class="leading-tight tracking-[-0.01em]">
@@ -321,8 +319,11 @@
 						{/if}
 					</h2>
 					<p class="mt-1.5 text-sm text-[color:var(--muted-foreground)]">
-						Versos {props.secuencia.v_ini}–{props.secuencia.v_fin} — {props.secuencia.n_versos}
-						{props.secuencia.n_versos === 1 ? 'verso' : 'versos'}
+						{#if props.secuencia.v_ini === props.secuencia.v_fin}
+							Verso {props.secuencia.v_ini}
+						{:else}
+							Versos {props.secuencia.v_ini}–{props.secuencia.v_fin} ({props.secuencia.n_versos} versos)
+						{/if}
 					</p>
 				</div>
 				<button
@@ -379,7 +380,7 @@
 							{#if varieties.length > 0}
 								<div class="grid gap-2 px-4 py-3.5 sm:grid-cols-[9rem_1fr] sm:gap-5">
 									<dt class="font-medium text-[color:var(--muted-foreground)]">{varieties.length === 1 ? 'Variedad' : 'Variedades'}</dt>
-									<dd>{varieties.join(' — ')}</dd>
+									<dd>{varieties.join(', ')}</dd>
 								</div>
 							{/if}
 						</dl>
@@ -395,7 +396,7 @@
 											{/if}
 										</div>
 										{#if part.schemes.length > 0}
-											<p class="mt-1 font-mono text-xs tracking-wide">{part.schemes.join(' — ')}</p>
+											<p class="mt-1 font-mono text-xs tracking-wide">{part.schemes.join(', ')}</p>
 										{/if}
 									</li>
 								{/each}
@@ -416,7 +417,7 @@
 								{#each features as feature (feature.label)}
 									<div class="grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-4">
 										<dt class="text-[color:var(--muted-foreground)]">{feature.label}</dt>
-										<dd>{feature.values.join(' — ')}</dd>
+										<dd>{feature.values.join(', ')}</dd>
 									</div>
 								{/each}
 							</dl>
@@ -436,7 +437,7 @@
 										<div class="flex flex-wrap items-start justify-between gap-2">
 											<div>
 												<p class="text-xs uppercase tracking-[0.05em] text-[color:var(--muted-foreground)]">
-													Desviación — {humanize(deviation.dimension)}
+													Desviación de {humanize(deviation.dimension)}
 												</p>
 												<p class="font-semibold">
 													{#if deviation.forma_del_tramo}Forma dentro de la tirada
@@ -458,12 +459,13 @@
 											</span>
 										</div>
 										{#if deviation.forma_del_tramo}
-											<p class="mt-1.5">
-												{deviation.forma_del_tramo.forma} · {deviation.forma_del_tramo.arquitectura}
-												{#if esquema}
-													· <span class="font-mono">{esquema}</span>
+											<div class="mt-1.5">
+												<p>{deviation.forma_del_tramo.forma}, {deviation.forma_del_tramo.arquitectura}</p>
+												{#if esquema}<p class="font-mono">{separarRegimen(esquema).notacion}</p>{/if}
+												{#if esquema && separarRegimen(esquema).regimen}
+													<p>Rima {separarRegimen(esquema).regimen}</p>
 												{/if}
-											</p>
+											</div>
 										{/if}
 										{#if deviation.versos_adicionales?.length && !construccion}
 											<p class="mt-1.5 font-mono">{deviation.versos_adicionales.map((dato: VersoAdicional) =>
@@ -476,12 +478,12 @@
 											<p class="mt-1.5">
 												{deviation.metro_observado.nombre}
 												{#if deviation.metro_observado.silabas != null}
-													{deviation.metro_observado.nombre ? ' · ' : ''}{deviation.metro_observado.silabas}
-													{deviation.metro_observado.silabas === 1 ? 'sílaba' : 'sílabas'}
+													{deviation.metro_observado.nombre ? '(' : ''}{deviation.metro_observado.silabas}
+													{deviation.metro_observado.silabas === 1 ? 'sílaba' : 'sílabas'}{deviation.metro_observado.nombre ? ')' : ''}
 												{/if}
 											</p>
 										{:else if deviation.rasgo_observado}
-											<p class="mt-1.5">{deviation.rasgo_observado.rasgo_nombre} · {deviation.rasgo_observado.nombre}</p>
+											<p class="mt-1.5">{deviation.rasgo_observado.rasgo_nombre}: {deviation.rasgo_observado.nombre}</p>
 										{:else if deviation.seccion_observada || deviation.repeticion_observada}
 											<p class="mt-1.5">{deviation.seccion_observada?.nombre ?? deviation.repeticion_observada?.nombre}</p>
 										{:else if deviation.esquema_rima_observado}

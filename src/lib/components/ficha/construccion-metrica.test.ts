@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PublicFichaSecuencia, PublicFichaEsquemaRima } from '$lib/types/public-ficha.types';
 import type { PublicPatronesConstruccion, PublicUnidadMetrica } from '$lib/types/public-construccion-metrica.types';
-import { construirSecuenciaPublica } from './construccion-metrica';
+import { agruparUnidadesContiguas, construirSecuenciaPublica } from './construccion-metrica';
 
 function secuencia(p: Partial<PublicFichaSecuencia> = {}): PublicFichaSecuencia {
 	return {
@@ -69,21 +69,22 @@ describe('construcción métrica en la ficha', () => {
 		expect(resultado?.filas.map((f) => [f.v_ini, f.v_fin, f.partes[0].nombre])).toEqual([
 			[86, 98, 'Fronte'], [99, 111, 'Fronte']
 		]);
-		expect(resultado?.patrones).toEqual([{
-			notacion: '7a 7b 11C 7a 7b 11C | 7c 7d 7e 7e 11D 7f 11F', cantidad: 2, datos: []
-		}]);
+		expect(resultado?.filas.map((f) => f.notacion)).toEqual([
+			'7a 7b 11C 7a 7b 11C | 7c 7d 7e 7e 11D 7f 11F',
+			'7a 7b 11C 7a 7b 11C | 7c 7d 7e 7e 11D 7f 11F'
+		]);
 		expect(resultado?.unidadContada).toBe('estancia');
 	});
 
-	it('resume una serie de quintillas por sus patrones y conserva el orden de cada estrofa', () => {
+	it('agrupa quintillas contiguas y conserva el orden de cada estrofa', () => {
 		const esquemas = ['ababa', 'aabba', 'ababa', 'ababa', 'aabba', 'ababa', 'aabba', 'aabba', 'ababa'];
 		const resultado = construirSecuenciaPublica(secuencia({
 			v_fin: 45,
 			construccion: { unidades: esquemas.map((_, i) => unidad(i * 5 + 1, i * 5 + 5, String(i))) },
 			esquemas_rima: esquemas.map((notacion, i) => rima(notacion, String(i)))
 		}), base);
-		expect(resultado?.patrones.map((p) => [p.notacion, p.cantidad])).toEqual([
-			['8a 8b 8a 8b 8a', 5], ['8a 8a 8b 8b 8a', 4]
+		expect(agruparUnidadesContiguas(resultado?.filas ?? []).map((p) => [p[0].v_ini, p.length])).toEqual([
+			[1, 1], [6, 1], [11, 2], [21, 1], [26, 1], [31, 2], [41, 1]
 		]);
 		expect(resultado?.filas.map((f) => f.notacion?.replace(/[\d ]/gu, ''))).toEqual(esquemas);
 	});
@@ -100,10 +101,67 @@ describe('construcción métrica en la ficha', () => {
 			rasgos: [{ eleccion_id: 'asonancia-romance', realizacion_id: null, rasgo_slug: 'vocales_asonancia',
 				valor_nombre: 'e-a' } as PublicFichaSecuencia['rasgos'][number]]
 		}), romance);
-		expect(resultado?.datos).toEqual(['8 sílabas por verso', 'Asonancia e-a']);
-		expect(resultado?.asonanciasMostradas.has('asonancia-romance')).toBe(true);
-		expect(resultado?.cicloTirada).toBe('– a');
+		expect(resultado?.datos).toEqual(['Asonancia e-a en los versos pares de la tirada']);
+		expect(resultado?.rasgosMostrados.has('asonancia-romance')).toBe(true);
+		expect(resultado?.cicloTirada).toBe('8– 8a 8– 8a');
 		expect(resultado?.notacionTirada).toBeNull();
+	});
+
+	it('dibuja el encadenamiento entre tercetos y el remate opcional a partir del rango', () => {
+		const resultado = construirSecuenciaPublica(secuencia({
+			v_ini: 355, v_fin: 391, n_versos: 37, nivel_estructural: 'serie', forma_slug: 'terceto_encadenado'
+		}), {
+			arquitecturas: { a: { forma: 'Terceto encadenado', forma_slug: 'terceto_encadenado',
+				nombre: 'Endecasílabo', slug: 'endecasilo', base_silabas: 11, remate_versos: 1, rima: 'r' } },
+			rimas: { r: { tipo_secuencia: 'ciclo', notacion: '[ABA]…', enlaces: [[2, 1, 1], [2, 3, 1]] } }
+		});
+		expect(resultado?.cadena?.titulo).toBe('12 tercetos encadenados y un verso de remate');
+		expect(resultado?.cadena?.filas.slice(0, 3).map((fila) => fila.notacion)).toEqual([
+			'11A 11B 11A', '11B 11C 11B', '11C 11D 11C'
+		]);
+		expect(resultado?.cadena?.filas.at(-1)).toMatchObject({ v_ini: 391, rotulo: 'Remate', notacion: '11M' });
+	});
+
+	it('conserva la pauta del romancillo y localiza las desviaciones de rima y estructura', () => {
+		const resultado = construirSecuenciaPublica(secuencia({
+			v_ini: 263, v_fin: 354, n_versos: 92, nivel_estructural: 'serie', forma_slug: 'romancillo',
+			rasgos: [{ eleccion_id: 'asonancia-romancillo', realizacion_id: null, rasgo_slug: 'vocales_asonancia',
+				valor_nombre: 'i-o' } as PublicFichaSecuencia['rasgos'][number]],
+			desviaciones: [
+				{ v_ini: 264, v_fin: 264, dimension: 'rima', relacion_norma: 'otra', notacion_rima_observada: 'b', observaciones: null },
+				{ v_ini: 265, v_fin: 265, dimension: 'estructura', relacion_norma: 'falta', observaciones: null },
+				{ v_ini: 267, v_fin: 267, dimension: 'rima', relacion_norma: 'otra', notacion_rima_observada: 'a', observaciones: null }
+			]
+		}), {
+			arquitecturas: { a: { forma: 'Romancillo', forma_slug: 'romancillo', nombre: 'Heptasílabo',
+				slug: 'heptasilabico', base_silabas: 7, rima: 'r' } },
+			rimas: { r: { tipo_secuencia: 'ciclo', notacion: '[-a]…', enlaces: [[2, 2, 1]] } }
+		});
+		expect(resultado?.datos).toContain('Asonancia i-o en los pares, con excepciones');
+		expect(resultado?.cicloTirada).toBe('7– 7a 7– 7a');
+		expect(resultado?.datos).toContain('El registro no fija el reparto de la rima después de la laguna.');
+		expect(resultado?.notacionTirada?.startsWith('7– 7b ? 7? 7a 7?')).toBe(true);
+		expect(resultado?.marcas).toEqual([
+			{ v_ini: 264, v_fin: 264, texto: 'Cambio de rima' },
+			{ v_ini: 265, v_fin: 265, texto: 'Laguna textual' },
+			{ v_ini: 267, v_fin: 267, texto: 'Cambio de rima' }
+		]);
+	});
+
+	it('muestra la permutación de las palabras finales de una sextina por estrofa', () => {
+		const resultado = construirSecuenciaPublica(secuencia({
+			forma_slug: 'sextina', nivel_estructural: 'composicion', v_fin: 39,
+			construccion: { unidades: [unidad(1, 39), unidad(1, 6, null, 0, 'e'), unidad(7, 12, null, 0, 'e')] }
+		}), {
+			arquitecturas: { a: { forma: 'Sextina', forma_slug: 'sextina', nombre: 'Clásica', slug: 'clasica', longitud: 39,
+				repeticiones: ['p'] } },
+			secciones: { e: { nombre: 'Estrofa', tipo: 'estrofa', base_silabas: 11 } },
+			repeticiones: { p: { nombre: 'Palabras finales repetidas', tipo: 'palabra_final',
+				posiciones: ['ABCDEF', 'FAEBDC'].flatMap((estrofa, i) => [...estrofa].map((etiqueta, j) => ({
+					bloque: i + 1, posicion: j + 1, etiqueta
+				}))) } }
+		});
+		expect(resultado?.filas.map((f) => [f.v_ini, f.palabrasFinales?.join('')])).toEqual([[1, 'ABCDEF'], [7, 'FAEBDC']]);
 	});
 
 	it('reparte una elección de sección entre los cuartetos del soneto correspondiente', () => {
@@ -162,7 +220,7 @@ describe('construcción métrica en la ficha', () => {
 			desviaciones: [{ v_ini: 886, v_fin: 887, dimension: 'estructura', relacion_norma: 'extension_excepcional',
 				tratamiento_extension: 'fragmento_patron', posiciones_del_patron: [3, 4], observaciones: null }]
 		}), seguidilla);
-		expect(resultado?.filas[0]).toMatchObject({ notacion: '7– 5a', datos: ['Posiciones del patrón: 3, 4'] });
+		expect(resultado?.filas[0]).toMatchObject({ notacion: '7– 5a', posiciones: [3, 4] });
 	});
 
 	it('recupera la medida elegida de un pareado y la medida anotada del verso adicional', () => {

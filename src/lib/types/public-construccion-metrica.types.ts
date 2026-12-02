@@ -36,11 +36,14 @@ interface PublicBaseConstruccion {
 export interface PublicPatronMetro {
 	tipo_secuencia: string;
 	posiciones?: (number | null)[];
+	medidas_admitidas?: number[];
 }
 
 export interface PublicPatronRima {
 	tipo_secuencia: string;
 	notacion?: string;
+	enlaces?: [origen: number, destino: number, desplazamiento: number][];
+	encadenamiento_interior?: boolean;
 }
 
 export interface PublicPatronRepeticion {
@@ -64,6 +67,7 @@ export interface PublicPatronesConstruccion {
 		slug: string;
 		forma_slug: string;
 		longitud?: number;
+		remate_versos?: number;
 		repeticiones?: string[];
 	}>;
 	secciones?: Record<string, PublicBaseConstruccion & {
