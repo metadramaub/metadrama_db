@@ -62,6 +62,7 @@ function fullFicha(): PublicObraFichaPayload {
 			cuadros: []
 		},
 		metrica: {
+			patrones_construccion: { metros: { m: { tipo_secuencia: 'ciclo', posiciones: [8] } } },
 			secuencias: [
 				{
 					secuencia_id: 's1',
@@ -92,7 +93,8 @@ function fullFicha(): PublicObraFichaPayload {
 					rasgos: [],
 					metros: [],
 					variedades: [],
-					desviaciones: []
+					desviaciones: [],
+					construccion: { unidades: [[1, 100, null, null, null, null]] }
 				}
 			],
 			distribucion_formas: [
@@ -182,6 +184,7 @@ describe('applyFichaSectionVisibility', () => {
 		const out = applyFichaSectionVisibility(fullFicha(), v);
 		expect(out.metrica.secuencias).toHaveLength(0);
 		expect(out.metrica.distribucion_formas).toHaveLength(0);
+		expect(out.metrica.patrones_construccion).toBeUndefined();
 	});
 
 	it('sinopsis visible se conserva aunque la métrica esté apagada', () => {
@@ -198,6 +201,8 @@ describe('applyFichaSectionVisibility', () => {
 		expect(out.sinopsis_metrica.secuencias).toHaveLength(0);
 		expect(out.metrica.secuencias).toHaveLength(1);
 		expect(out.metrica.secuencias[0]?.sinopsis).toBeNull();
+		expect(out.metrica.secuencias[0]?.construccion?.unidades).toHaveLength(1);
+		expect(out.metrica.patrones_construccion?.metros?.m?.posiciones).toEqual([8]);
 		expect(out.metrica.distribucion_formas).toHaveLength(1);
 	});
 

@@ -151,6 +151,7 @@ export interface PublicFichaDesviacion {
 }
 
 export interface PublicFichaSecuencia {
+	construccion?: import('./public-construccion-metrica.types').PublicConstruccionMetrica;
 	final_acentual_predominante?: FinalPredominante | null;
 	secuencia_id: string;
 	v_ini: number;
@@ -266,6 +267,7 @@ export interface PublicObraFichaPayload {
 	metrica: {
 		secuencias: PublicFichaSecuencia[];
 		distribucion_formas: PublicFichaDistribucionForma[];
+		patrones_construccion?: import('./public-construccion-metrica.types').PublicPatronesConstruccion;
 	};
 	sinopsis_metrica: {
 		secuencias: PublicFichaSinopsisMetricaSecuencia[];

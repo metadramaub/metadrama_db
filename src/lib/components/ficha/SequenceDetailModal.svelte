@@ -12,6 +12,9 @@
 	import { componerEsquemaEscrito, separarRegimen } from '$lib/metrica/esquema-rima-escrito';
 	import { resolverRimaObservada, rimaAplicadaAlTramo } from '$lib/metrica/rima-observada';
 	import { patronDeRimaDeFicha, unidadesDeRimaDeFicha } from './ficha-metric-adapter';
+	import { construirSecuenciaPublica } from './construccion-metrica';
+	import SequenceMetricConstruction from './SequenceMetricConstruction.svelte';
+	import type { PublicPatronesConstruccion } from '$lib/types/public-construccion-metrica.types';
 	import type {
 		PublicFichaCaracterizacionRango,
 		PublicFichaComentarioPublico,
@@ -51,6 +54,7 @@
 	const props = $props<{
 		open: boolean;
 		secuencia: SequenceModalPayload | null;
+		patrones?: PublicPatronesConstruccion;
 		structure: SequenceModalStructure | null;
 		comentariosPublicos?: PublicFichaComentarioPublico[];
 		index: number;
@@ -211,6 +215,10 @@
 	}
 
 	const metricForm = $derived(props.secuencia?.forma_nombre.trim() || 'Secuencia métrica');
+	const construccion = $derived(props.open && props.secuencia
+		? construirSecuenciaPublica(props.secuencia, props.patrones) : null);
+	const hayConstruccion = $derived(construccion &&
+		(construccion.filas.length || construccion.datos.length || construccion.notacionTirada || construccion.marcas.length));
 	const metricArchitecture = $derived.by(() => {
 		const architecture = props.secuencia?.arquitectura_nombre.trim() ?? '';
 		if (!architecture || architecture.toLocaleLowerCase('es') === metricForm.toLocaleLowerCase('es')) {
@@ -330,7 +338,11 @@
 				<section class="border-b border-[color:var(--border)] py-6 sm:py-7">
 					<h3 class="mb-4 text-base font-semibold">Construcción métrica</h3>
 
-					{#if hasMetricDetail}
+					{#if construccion && hayConstruccion}
+						{#key props.secuencia?.secuencia_id}
+							<SequenceMetricConstruction {construccion} />
+						{/key}
+					{:else if !construccion && hasMetricDetail}
 						<dl class="divide-y divide-[color:var(--border)] rounded-lg border border-[color:var(--border)] bg-white text-sm">
 							{#if metres.length > 0}
 								<div class="grid gap-2 px-4 py-3.5 sm:grid-cols-[9rem_1fr] sm:gap-5">
@@ -451,7 +463,7 @@
 												{/if}
 											</p>
 										{/if}
-										{#if deviation.versos_adicionales?.length}
+										{#if deviation.versos_adicionales?.length && !construccion}
 											<p class="mt-1.5 font-mono">{deviation.versos_adicionales.map((dato: VersoAdicional) =>
 												leerMedidaYRima(dato.silabas ?? null, rimaDeLaSecuencia?.posicion(dato.verso).signo ?? dato.rima)).join(' ')}</p>
 											{#if lecturaConAdicionales}
@@ -484,7 +496,7 @@
 												/>
 											</div>
 										{/if}
-										{#if props.secuencia && deviation.posiciones_del_patron?.length}
+										{#if props.secuencia && deviation.posiciones_del_patron?.length && !construccion}
 											<div class="mt-2">
 												<ResumenFragmento inicio={deviation.v_ini} fin={deviation.v_fin}
 													posiciones={deviation.posiciones_del_patron}

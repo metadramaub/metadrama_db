@@ -1434,6 +1434,7 @@
 	<SequenceDetailModal
 		open={selectedSequence !== null}
 		secuencia={selectedSequence}
+		patrones={ficha.metrica.patrones_construccion}
 		structure={selectedSequenceStructure}
 		comentariosPublicos={showComentarios ? selectedSequenceComments : []}
 		index={Math.max(selectedSequenceIndex, 0)}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { MetricCatalogDomainRow } from '$lib/metrica/catalogo';
 	import FieldHelpTooltip from '$lib/components/ui/field-help-tooltip.svelte';
-	import { normalizeRhymeSymbol } from './rhyme-notation';
+	import { normalizeRhymeSymbol } from '$lib/metrica/rhyme-notation';
 	import { escribirEstancia, leerEstanciaEscrita } from './estancia-escrita';
 	import { repartoDeLosCortes } from './estancia-escrita';
 	import type { ParteAsignable, Reparto } from './reparto-estancia';

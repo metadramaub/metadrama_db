@@ -61,7 +61,7 @@
 	import MetricPanelSection from './MetricPanelSection.svelte';
 	import MetricStructureEditor from './MetricStructureEditor.svelte';
 	import { metricNormFacts, metricNormGrid } from './norm-summary';
-	import { compactRhymeNotation, normalizeRhymeSymbol } from './rhyme-notation';
+	import { compactRhymeNotation, normalizeRhymeSymbol } from '$lib/metrica/rhyme-notation';
 	import { stripMarkdown } from '$lib/utils/markdown';
 	import { metricStructureCoverage } from './structure-coverage';
 	import {

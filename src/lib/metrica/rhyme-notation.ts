@@ -1,4 +1,4 @@
-import { separarRegimen } from '$lib/metrica/esquema-rima-escrito';
+import { separarRegimen } from './esquema-rima-escrito';
 
 /** Elimina solo separación accidental: la caja de las letras también codifica la medida. */
 export function compactRhymeNotation(value: string): string {

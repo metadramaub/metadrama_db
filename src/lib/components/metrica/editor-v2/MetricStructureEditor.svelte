@@ -7,7 +7,7 @@
 	import type { FilaDeRima, Rejilla } from '$lib/metrica/rejilla';
 	import type { resolverRimaObservada, TramoDeRimaObservada } from '$lib/metrica/rima-observada';
 	import { structuralAdditionRanges } from '$lib/metrica/structural-additions';
-	import { normalizeRhymeSymbol, normalizarRimaEscrita, repartirNotacion } from './rhyme-notation';
+	import { normalizeRhymeSymbol, normalizarRimaEscrita, repartirNotacion } from '$lib/metrica/rhyme-notation';
 	import { leerEsquemaEscrito, separarRegimen } from '$lib/metrica/esquema-rima-escrito';
 	import { disposicionesDeOpciones, medidasDeLosQuebrados } from './disposiciones-quebrados';
 	import { medidaObservadaEn, type TramoDeMedidaObservada } from '$lib/metrica/medida-observada';
