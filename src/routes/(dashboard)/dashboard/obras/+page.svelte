@@ -252,14 +252,11 @@
 	<div use:portal class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
 		<div class="card w-full max-w-lg space-y-4 p-5">
 			<div class="flex items-center justify-between"><h2 class="text-lg font-semibold">Crear obras</h2><Button variant="ghost" onclick={() => createModalOpen = false}>Cerrar</Button></div>
-			<CreateWorksForm editors={data.editorOptions} allowUnassigned={data.modeloEditorial} oncomplete={async (works) => {
-				createModalOpen = false;
-				if (works.length === 1 && works[0].editor_asignado) {
-					await goto('/dashboard/obras/' + works[0].obra_id);
-				} else if (scope === 'mine' && works.some((obra) => !obra.editor_asignado)) {
-					goScope('all');
-				}
-			}} />
+			<CreateWorksForm
+				editors={data.editorOptions}
+				allowUnassigned={data.modeloEditorial}
+				oncomplete={() => (createModalOpen = false)}
+			/>
 		</div>
 	</div>
 {/if}
