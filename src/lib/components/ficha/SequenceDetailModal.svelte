@@ -191,9 +191,10 @@
 		});
 	}
 
-	function buildFeatureGroups(sequence: SequenceModalPayload): FeatureGroup[] {
+	function buildFeatureGroups(sequence: SequenceModalPayload, asonanciasMostradas?: ReadonlySet<string>): FeatureGroup[] {
 		const grouped = new Map<string, Set<string>>();
 		for (const row of sequence.rasgos ?? []) {
+			if (asonanciasMostradas?.has(row.eleccion_id)) continue;
 			const values = grouped.get(row.rasgo_nombre) ?? new Set<string>();
 			values.add(row.valor_nombre);
 			grouped.set(row.rasgo_nombre, values);
@@ -218,7 +219,8 @@
 	const construccion = $derived(props.open && props.secuencia
 		? construirSecuenciaPublica(props.secuencia, props.patrones) : null);
 	const hayConstruccion = $derived(construccion &&
-		(construccion.filas.length || construccion.datos.length || construccion.notacionTirada || construccion.marcas.length));
+		(construccion.filas.length || construccion.datos.length || construccion.notacionTirada ||
+			construccion.cicloTirada || construccion.marcas.length));
 	const metricArchitecture = $derived.by(() => {
 		const architecture = props.secuencia?.arquitectura_nombre.trim() ?? '';
 		if (!architecture || architecture.toLocaleLowerCase('es') === metricForm.toLocaleLowerCase('es')) {
@@ -237,7 +239,7 @@
 		return [...names];
 	});
 	const metricParts = $derived(props.secuencia ? buildMetricParts(props.secuencia) : []);
-	const features = $derived(props.secuencia ? buildFeatureGroups(props.secuencia) : []);
+	const features = $derived(props.secuencia ? buildFeatureGroups(props.secuencia, construccion?.asonanciasMostradas) : []);
 	const deviations = $derived(props.secuencia?.desviaciones ?? []);
 	const rimaDeLaSecuencia = $derived(props.secuencia
 		? resolverRimaObservada(props.secuencia.v_ini, props.secuencia.v_fin, patronDeRimaDeFicha(props.secuencia), deviations,

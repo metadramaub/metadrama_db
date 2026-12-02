@@ -30,6 +30,26 @@ export type FilaConstruccion = Tramo & {
 	partes: FilaConstruccion[];
 };
 
+type PatronResumen = { notacion: string; datos: string[]; cantidad: number };
+
+function resumirPatrones(filas: FilaConstruccion[]): PatronResumen[] {
+	const marcasEnLaUnidad = (fila: FilaConstruccion): boolean =>
+		fila.marcas.length > 0 || fila.partes.some(marcasEnLaUnidad);
+	if (filas.length < 2 || filas.some((fila) => !fila.notacion || marcasEnLaUnidad(fila))) return [];
+	const patrones = new Map<string, PatronResumen>();
+	for (const { notacion, datos } of filas) {
+		if (!notacion) continue;
+		const clave = JSON.stringify([notacion, datos]);
+		const anterior = patrones.get(clave);
+		if (anterior) anterior.cantidad += 1;
+		else patrones.set(clave, { notacion, datos, cantidad: 1 });
+	}
+	if (patrones.size === 1 || (filas.length > 8 && patrones.size <= 3 && filas.every((f) => !f.partes.length))) {
+		return [...patrones.values()];
+	}
+	return [];
+}
+
 const rango = ({ v_ini, v_fin }: Tramo) =>
 	Array.from({ length: v_fin - v_ini + 1 }, (_, indice) => v_ini + indice);
 const dentro = (verso: number, tramo: Tramo) => verso >= tramo.v_ini && verso <= tramo.v_fin;
@@ -41,9 +61,13 @@ function medidaDelPatron(patron: PublicPatronMetro | undefined, posicion: number
 	return serie.length === longitud ? serie[posicion - 1] ?? null : null;
 }
 
+function signosDelCiclo(notacion: string | null | undefined) {
+	return /^\[([A-Za-z–-]+)\]…$/u.exec((notacion ?? '').replace(/\s/gu, ''))?.[1]?.replaceAll('–', '-');
+}
+
 function signosDeRima(texto: string | null | undefined, longitud: number) {
 	const { notacion } = separarRegimen(texto ?? '');
-	const ciclo = /^\[([A-Za-z–-]+)\]…$/u.exec(notacion.replace(/\s/gu, ''))?.[1];
+	const ciclo = signosDelCiclo(notacion);
 	if (ciclo) return Array.from({ length: longitud }, (_, i) => ciclo[i % ciclo.length]).join('');
 	const serie = rimaDelPatron(notacion);
 	return serie?.length === longitud ? serie : null;
@@ -177,8 +201,13 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 		const unidad = respuesta.realizacion_id ?? undefined;
 		const versos = ambito(unidad, undefined);
 		aplicarMetro(versos, variedad?.metro);
-		aplicarRima(versos, rimas[variedad?.rima ?? '']?.notacion);
-		agregarDato(unidad, variedad?.nombre ?? respuesta.variedad_nombre);
+		const esquema = rimas[variedad?.rima ?? '']?.notacion;
+		const aplicada = aplicarRima(versos, esquema);
+		const nombre = variedad?.nombre ?? respuesta.variedad_nombre;
+		const [rotulo, notacionEnElNombre] = nombre.split(' · ');
+		const repiteLaRima = aplicada && Boolean(notacionEnElNombre) &&
+			rimaDelPatron(notacionEnElNombre)?.toLowerCase() === rimaDelPatron(esquema)?.toLowerCase();
+		agregarDato(unidad, repiteLaRima ? `Variedad ${rotulo}` : nombre);
 	}
 	for (const respuesta of porAmbito(medidas, (e) => e.unidad, (e) => e.seccion)) {
 		const versos = ambito(respuesta.unidad, respuesta.seccion, respuesta.posicion);
@@ -195,13 +224,12 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 	}
 	for (const respuesta of porAmbito(secuencia.esquemas_rima, (e) => e.realizacion_id, (e) => e.seccion_id)) {
 		const unidad = respuesta.realizacion_id ?? undefined;
-		const notacion = respuesta.notacion;
+		const { notacion, regimen } = separarRegimen(respuesta.notacion ?? '');
 		const versos = ambito(unidad, respuesta.seccion_id ?? undefined, respuesta.posicion_unidad);
 		const local = respuesta.realizacion_seccion_id ?? (unidad ? nodos.get(unidad)?.seccion : undefined);
 		if (notacion && !aplicarRima(versos, notacion, local ? unidad : undefined)) {
 			agregarDato(unidad, respuesta.seccion_nombre ? `${respuesta.seccion_nombre}: ${notacion}` : notacion);
 		}
-		const { regimen } = separarRegimen(notacion ?? '');
 		if (regimen) agregarDato(unidad, `Rima ${regimen}`);
 	}
 
@@ -284,8 +312,14 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 			});
 		}
 	}
+	const asonanciasMostradas = new Set<string>();
 	for (const rasgo of secuencia.rasgos) {
-		if (rasgo.rasgo_slug === 'vocales_asonancia') agregarDato(rasgo.realizacion_id ?? undefined, `Asonancia ${rasgo.valor_nombre}`);
+		if (rasgo.rasgo_slug !== 'vocales_asonancia' || !rasgo.valor_nombre?.trim()) continue;
+		const unidad = rasgo.realizacion_id ?? undefined;
+		if (unidad && !nodos.has(unidad)) continue;
+		datoPorUnidad.get(unidad)?.delete('Rima asonante');
+		agregarDato(unidad, `Asonancia ${rasgo.valor_nombre}`);
+		asonanciasMostradas.add(rasgo.eleccion_id);
 	}
 
 	const fines = new Map(principales.map((u) => [u.id, u.v_fin]));
@@ -360,17 +394,28 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 	const celdasTirada = versosTirada.map((v) => celdas.get(v)!);
 	const marcasTirada = marcas(versosTirada);
 	const medida = celdasTirada[0]?.silabas;
-	const rimaDeBase = rimas[arquitectura?.rima ?? '']?.notacion;
-	const patronCiclico = /^\[[^\]]+\]…$/u.test(rimaDeBase ?? '') ? rimaDeBase : null;
 	const uniforme = tirada && medida != null && celdasTirada.every((c) => c.silabas === medida);
 	const extensa = tirada && celdasTirada.length > 28;
+	const signosCiclo = extensa ? [
+		...secuencia.esquemas_rima.map((e) => separarRegimen(e.notacion ?? '').notacion),
+		rimas[arquitectura?.rima ?? '']?.notacion
+	].map(signosDelCiclo).find((signos) => signos && celdasTirada.every((c, i) =>
+		c.rima === signos[i % signos.length])) : undefined;
+	const cicloTirada = signosCiclo
+		? lectura(celdasTirada.slice(0, signosCiclo.length).map((c) => ({ ...c, silabas: null })))
+		: null;
+	const sinRimaAnotada = celdasTirada.every((c) => c.rima == null);
+	const sueltosTirada = extensa && celdasTirada.every((c) => c.rima === '-');
 	if (tirada && extensa && uniforme) datos.unshift(`${medida} sílabas por verso`);
-	if (tirada && extensa && patronCiclico) datos.push(`Patrón de rima: ${patronCiclico}`);
+	if (sueltosTirada) datos.push('Versos sueltos');
 	const notacionTirada = tirada && !(extensa && uniforme && !marcasTirada.length &&
-		(patronCiclico || celdasTirada.every((c) => c.rima == null)))
+		(cicloTirada || sinRimaAnotada || sueltosTirada))
 		? lectura(celdasTirada) : null;
-	const patronComun = filas.length > 1 && filas[0].notacion && filas.every((f) =>
-		f.notacion === filas[0].notacion && f.marcas.length === 0 && f.datos.join() === filas[0].datos.join())
-		? filas[0].notacion : null;
-	return { filas, datos, notacionTirada, patronComun, marcas: marcasTirada };
+	const nombresDeUnidad = new Set(principales.map((u) =>
+		(secciones[u.seccion ?? '']?.nombre ?? arquitecturas[u.arquitectura ?? '']?.forma ?? secuencia.forma_nombre).trim() || 'Unidad'
+	));
+	const unidadContada = nombresDeUnidad.size === 1 && filas.length === principales.length
+		? [...nombresDeUnidad][0].toLocaleLowerCase('es') : 'unidad';
+	return { filas, datos, notacionTirada, cicloTirada, patrones: resumirPatrones(filas), marcas: marcasTirada,
+		asonanciasMostradas, unidadContada };
 }

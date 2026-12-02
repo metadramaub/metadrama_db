@@ -69,7 +69,41 @@ describe('construcción métrica en la ficha', () => {
 		expect(resultado?.filas.map((f) => [f.v_ini, f.v_fin, f.partes[0].nombre])).toEqual([
 			[86, 98, 'Fronte'], [99, 111, 'Fronte']
 		]);
-		expect(resultado?.patronComun).toBe('7a 7b 11C 7a 7b 11C | 7c 7d 7e 7e 11D 7f 11F');
+		expect(resultado?.patrones).toEqual([{
+			notacion: '7a 7b 11C 7a 7b 11C | 7c 7d 7e 7e 11D 7f 11F', cantidad: 2, datos: []
+		}]);
+		expect(resultado?.unidadContada).toBe('estancia');
+	});
+
+	it('resume una serie de quintillas por sus patrones y conserva el orden de cada estrofa', () => {
+		const esquemas = ['ababa', 'aabba', 'ababa', 'ababa', 'aabba', 'ababa', 'aabba', 'aabba', 'ababa'];
+		const resultado = construirSecuenciaPublica(secuencia({
+			v_fin: 45,
+			construccion: { unidades: esquemas.map((_, i) => unidad(i * 5 + 1, i * 5 + 5, String(i))) },
+			esquemas_rima: esquemas.map((notacion, i) => rima(notacion, String(i)))
+		}), base);
+		expect(resultado?.patrones.map((p) => [p.notacion, p.cantidad])).toEqual([
+			['8a 8b 8a 8b 8a', 5], ['8a 8a 8b 8b 8a', 4]
+		]);
+		expect(resultado?.filas.map((f) => f.notacion?.replace(/[\d ]/gu, ''))).toEqual(esquemas);
+	});
+
+	it('presenta una sola asonancia y un ciclo breve para una tirada regular', () => {
+		const romance: PublicPatronesConstruccion = {
+			arquitecturas: { a: { forma: 'Romance', forma_slug: 'romance', nombre: 'Octosílabo',
+				slug: 'octosilabo', base_silabas: 8, rima: 'r' } },
+			rimas: { r: { tipo_secuencia: 'ciclo', notacion: '[-a]…' } }
+		};
+		const resultado = construirSecuenciaPublica(secuencia({
+			v_fin: 40,
+			esquemas_rima: [rima('[-a]… · asonante')],
+			rasgos: [{ eleccion_id: 'asonancia-romance', realizacion_id: null, rasgo_slug: 'vocales_asonancia',
+				valor_nombre: 'e-a' } as PublicFichaSecuencia['rasgos'][number]]
+		}), romance);
+		expect(resultado?.datos).toEqual(['8 sílabas por verso', 'Asonancia e-a']);
+		expect(resultado?.asonanciasMostradas.has('asonancia-romance')).toBe(true);
+		expect(resultado?.cicloTirada).toBe('– a');
+		expect(resultado?.notacionTirada).toBeNull();
 	});
 
 	it('reparte una elección de sección entre los cuartetos del soneto correspondiente', () => {
