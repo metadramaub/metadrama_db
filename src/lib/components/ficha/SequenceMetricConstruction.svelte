@@ -236,7 +236,6 @@
 		{@const cadena = construccion.cadena}
 		<div class="space-y-2">
 			<p class="font-medium">{cadena.titulo}</p>
-			{#if cadena.deducida}<p class="text-xs text-[color:var(--muted-foreground)]">Reparto deducido del rango y de la pauta métrica</p>{/if}
 			{@render dibujoCadena(cadena.filas.slice(0, 3))}
 			{#if cadena.filas.length > 3}
 				<details class="metric-fila">

@@ -508,7 +508,6 @@ export function construirSecuenciaPublica(secuencia: PublicFichaSecuencia, catal
 	const cantidadCadena = bloquesCadena.filter((f) => f.rotulo !== 'Remate').length;
 	const cadena = bloquesCadena.length ? {
 		filas: bloquesCadena,
-		deducida: permiteInferir,
 		titulo: esTerceto ? `${cantidadCadena} tercetos encadenados${hayRemate ? ' y un verso de remate' : ''}`
 			: 'Rima enlazada entre grupos',
 		marcas: bloquesCadena.flatMap((f) => f.marcas)
