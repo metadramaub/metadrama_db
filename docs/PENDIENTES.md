@@ -401,6 +401,16 @@ pregunta deberían responder.
 
 **D13 · Emojis en la sinopsis pública.** Pendiente de concretar su uso.
 
+**D14 · Verificar en fichas las extensiones irregulares y las repeticiones.** Las pruebas de
+[construcción métrica](../src/lib/components/ficha/construccion-metrica.test.ts) cubren la
+lectura de fragmentos y versos adicionales. Queda comprobar en el navegador la media seguidilla
+de *El caballero de Olmedo*, vv. 886–887, cuando la obra llegue a vista previa. Sus posiciones
+3 y 4 ya están registradas.
+
+En *Triunfos de Amor y Fortuna* queda anotar y comprobar la seguidilla de los vv. 2897–2901
+(`7– 5a 7– 5a 5a`, cinco versos y cuatro posiciones del patrón) y el pareado de los
+vv. 2902–2904 (`6a 6a 6a`, con el v. 2904 como repetición del v. 2902).
+
 **D1 · Los gráficos de análisis no llevan a ninguna parte.** Un tramo del código de barras o una
 barra de la evolución debería abrir o filtrar las secuencias que cuenta. Hoy solo se miran.
 

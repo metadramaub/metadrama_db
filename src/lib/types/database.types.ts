@@ -4989,10 +4989,15 @@ export type Database = {
         Args: { p_editor: string; p_permitir: boolean }
         Returns: undefined
       }
+      ficha_claves_de_rima_realizada: {
+        Args: { p_ficha: Json }
+        Returns: string[]
+      }
       ficha_publica_base_json: {
         Args: { p_include_hidden?: boolean; p_obra_id: string }
         Returns: Json
       }
+      ficha_publica_construccion: { Args: { p_ficha: Json }; Returns: Json }
       ficha_publica_dominio_json: {
         Args: { p_include_hidden?: boolean; p_obra_id: string }
         Returns: Json

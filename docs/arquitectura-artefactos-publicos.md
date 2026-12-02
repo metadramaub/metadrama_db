@@ -145,17 +145,18 @@ se regeneran.
 
 El diccionario incorpora los enlaces entre repeticiones de las pautas usadas, la longitud de los
 remates opcionales de las series y las medidas que admite el catálogo cuando el orden es libre.
-El encadenamiento de rima final a interior usa una pauta ilustrativa. El modal identifica las
-particiones deducidas del rango y conserva las desviaciones junto a su numeración. En las
-estrofas, una fila solo resume unidades contiguas con la misma lectura y se puede desglosar.
+El encadenamiento de rima final a interior usa una pauta ilustrativa. El modal dibuja los
+tercetos en orden de versos y señala las desviaciones junto a su numeración. Cada laguna ocupa
+su posición dentro de la pauta. En las estrofas, una fila solo resume unidades contiguas con
+la misma lectura y se puede desglosar.
 
 El índice de obras conserva solo las claves `forma/esquema`: añade las variedades elegidas y las
 disposiciones definitorias aplicables a un tramo completo que carezca de una elección o desviación
 que las sustituya. El árbol de realizaciones y el diccionario residen en la ficha. El navegador
 resuelve el modal con esa ficha ya cargada, y el buscador continúa leyendo su índice ligero.
 
-Las migraciones `20261202130000`, `20261202140000` y `20261202150000` preparan este cambio. Al aplicarlas, hay que
-regenerar las fichas y los índices mediante el recorrido de actualización de datos públicos.
+Las migraciones `20261202130000`, `20261202140000` y `20261202150000` incorporan esta proyección.
+La primera materialización se ejecutó en Supabase con `recompute_all()` el 2 de diciembre de 2026.
 
 ## Continuación
 
