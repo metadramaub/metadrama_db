@@ -13,7 +13,7 @@ export function formatGenerosIntervinientes(values: readonly string[] | null | u
 
 /** El indicador de la lista sigue midiendo intervención femenina, no respuesta al campo. */
 export function indicadorIntervencionFemenina(values: readonly string[] | null | undefined): {
-	estado: 'si' | 'no' | 'pendiente';
+	estado: 'si' | 'no' | 'pendiente' | 'indeterminado';
 	titulo: string;
 } {
 	if (!values?.length) return { estado: 'pendiente', titulo: 'Intervención femenina: sin responder' };
@@ -24,7 +24,7 @@ export function indicadorIntervencionFemenina(values: readonly string[] | null |
 		};
 	}
 	if (values.includes('indeterminado')) {
-		return { estado: 'pendiente', titulo: 'Intervención femenina: sin determinar; hay voces de género indeterminado' };
+		return { estado: 'indeterminado', titulo: 'Intervención femenina: sin determinar; hay voces de género indeterminado' };
 	}
 	return { estado: 'no', titulo: 'Sin intervención femenina' };
 }

@@ -24,9 +24,9 @@ Cada fila muestra el rango de versos, la forma y su arquitectura, el resumen de 
 | Documento | La secuencia tiene sinopsis argumental escrita. |
 | Bocadillo de comentario | Hay comentarios internos sobre la secuencia. El número indica cuántos. |
 
-En las caracterizaciones, un icono **encendido** indica una respuesta afirmativa; **tachado**, una negativa; y **atenuado**, que el campo está sin responder. El símbolo femenino se enciende cuando se ha seleccionado **femenino** en el campo de género. Con **masculino** solo aparece tachado; si hay voces **indeterminadas** sin femenino, queda atenuado y la ayuda indica «sin determinar», sin afirmar ausencia femenina.
+En las caracterizaciones, un icono oscuro indica presencia y un icono tachado en gris indica ausencia. Un punto ámbar señala un campo obligatorio sin responder según **Revisión**. El símbolo femenino se enciende cuando se ha seleccionado **femenino** en el campo de género. Con **masculino** solo aparece tachado. Si hay voces **indeterminadas** sin femenino, el símbolo se atenúa y la ayuda indica «sin determinar». Esa respuesta cuenta como anotada.
 
-La nota musical, el triángulo, el documento y el bocadillo de comentario están atenuados cuando no hay anotaciones de ese tipo.
+La nota musical se tacha en gris cuando la secuencia carece de pasajes marcados como **Cantado**. El triángulo, el documento y el bocadillo de comentario están atenuados cuando no hay anotaciones de ese tipo.
 
 Al final de la fila, el **lápiz** abre la edición de la secuencia; el **ojo** permite consultarla en modo de lectura; y la **papelera** permite eliminarla cuando tienes permiso de edición.
 

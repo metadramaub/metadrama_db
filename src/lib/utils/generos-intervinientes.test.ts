@@ -8,8 +8,8 @@ describe('indicador femenino de la lista de secuencias', () => {
 		{ generos: ['femenino', 'indeterminado'], estado: 'si', texto: 'compartida' },
 		{ generos: ['masculino', 'femenino', 'indeterminado'], estado: 'si', texto: 'compartida' },
 		{ generos: ['masculino'], estado: 'no', texto: 'Sin intervención femenina' },
-		{ generos: ['indeterminado'], estado: 'pendiente', texto: 'sin determinar' },
-		{ generos: ['masculino', 'indeterminado'], estado: 'pendiente', texto: 'sin determinar' },
+		{ generos: ['indeterminado'], estado: 'indeterminado', texto: 'sin determinar' },
+		{ generos: ['masculino', 'indeterminado'], estado: 'indeterminado', texto: 'sin determinar' },
 		{ generos: null, estado: 'pendiente', texto: 'sin responder' }
 	])('$generos → $estado', ({ generos, estado, texto }) => {
 		const indicador = indicadorIntervencionFemenina(generos);

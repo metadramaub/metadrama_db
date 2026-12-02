@@ -4,20 +4,11 @@
 	import { onDestroy, tick, untrack } from 'svelte';
 	import ChevronLeft from 'lucide-svelte/icons/chevron-left';
 	import ChevronRight from 'lucide-svelte/icons/chevron-right';
-	import Ghost from 'lucide-svelte/icons/ghost';
 	import Eye from 'lucide-svelte/icons/eye';
 	import FileText from 'lucide-svelte/icons/file-text';
-	import Laugh from 'lucide-svelte/icons/laugh';
-	import MapPin from 'lucide-svelte/icons/map-pin';
 	import MessageSquare from 'lucide-svelte/icons/message-square';
-	import MessagesSquare from 'lucide-svelte/icons/messages-square';
-	import MoonStar from 'lucide-svelte/icons/moon-star';
 	import TriangleAlert from 'lucide-svelte/icons/triangle-alert';
-	import Venus from 'lucide-svelte/icons/venus';
-	import Music from 'lucide-svelte/icons/music';
-	import { indicadorIntervencionFemenina } from '$lib/utils/generos-intervinientes';
 	import Pencil from 'lucide-svelte/icons/pencil';
-	import Slash from 'lucide-svelte/icons/slash';
 	import Trash2 from 'lucide-svelte/icons/trash-2';
 	import type { Tables } from '$lib/types/database.types';
 	import Button from '$lib/components/ui/button.svelte';
@@ -38,6 +29,11 @@
 	import MetricSequenceModal from '$lib/components/metrica/editor-v2/MetricSequenceModal.svelte';
 	import MetricLengthConfirmation from '$lib/components/metrica/editor-v2/MetricLengthConfirmation.svelte';
 	import FormaSecuencia from '$lib/components/metrica/FormaSecuencia.svelte';
+	import IndicadoresDeSecuencia, {
+		estadoBooleano,
+		estadoDeIntervencion,
+		type EstadoDeCaracterizacion
+	} from '$lib/components/metrica/IndicadoresDeSecuencia.svelte';
 	import MetricPanelSection from '$lib/components/metrica/editor-v2/MetricPanelSection.svelte';
 	import { draftFromRows } from '$lib/components/metrica/editor-v2/sequence-draft';
 	import type {
@@ -617,38 +613,6 @@
 
 	function resumenDe(secuencia: EditorSecuenciaRow): ResumenDeSecuencia {
 		return resumenPorSecuencia.get(secuencia.secuencia_id) ?? resumirSecuencia(secuencia);
-	}
-
-	/**
-	 * Tres estados para cada caracterización, no dos. Un icono apagado decía lo mismo para «no» y
-	 * para «sin responder», y son cosas distintas: la primera es una respuesta y la segunda es
-	 * trabajo pendiente. Encendido es sí; tachado es no; apagado es que nadie ha contestado.
-	 */
-	type EstadoDeCaracterizacion = 'si' | 'no' | 'pendiente';
-
-	function estadoBooleano(valor: boolean | null | undefined): EstadoDeCaracterizacion {
-		if (valor === true) return 'si';
-		if (valor === false) return 'no';
-		return 'pendiente';
-	}
-
-	function estadoDeIntervencion(valor: string | null | undefined): EstadoDeCaracterizacion {
-		if (!valor) return 'pendiente';
-		return valor === 'sin_intervencion' ? 'no' : 'si';
-	}
-
-	function tituloDeCaracterizacion(
-		estado: EstadoDeCaracterizacion,
-		textos: { si: string; no: string; pendiente: string }
-	): string {
-		return textos[estado];
-	}
-
-	function tituloDeIntervencion(que: string, valor: string | null | undefined): string {
-		const estado = estadoDeIntervencion(valor);
-		if (estado === 'pendiente') return `${que[0].toUpperCase()}${que.slice(1)}: sin responder`;
-		if (estado === 'no') return `Sin ${que}`;
-		return `${que[0].toUpperCase()}${que.slice(1)}: ${valor === 'exclusiva' ? 'intervención exclusiva' : 'intervención compartida'}`;
 	}
 
 	function actualizarCanto(secuenciaId: string, tieneCanto: boolean) {
@@ -1690,55 +1654,7 @@
 										</div>
 									</td>
 									<td class="px-3 py-2">
-										<div class="flex items-center gap-2">
-											{@render caracterizacion(
-												estadoBooleano(secuencia.inaugura_espacio),
-												tituloDeCaracterizacion(estadoBooleano(secuencia.inaugura_espacio), {
-													si: 'Inaugura espacio',
-													no: 'No inaugura espacio',
-													pendiente: 'Inaugura espacio: sin responder'
-												}),
-												MapPin
-											)}
-											{@render caracterizacion(
-												estadoBooleano(secuencia.versos_partidos),
-												tituloDeCaracterizacion(estadoBooleano(secuencia.versos_partidos), {
-													si: 'Con versos partidos',
-													no: 'Sin versos partidos',
-													pendiente: 'Versos partidos: sin responder'
-												}),
-												MessagesSquare
-											)}
-											{@render caracterizacion(
-												indicadorIntervencionFemenina(secuencia.generos_intervinientes).estado,
-												indicadorIntervencionFemenina(secuencia.generos_intervinientes).titulo,
-												Venus
-											)}
-											{@render caracterizacion(
-												secuencia.tiene_pasajes_cantados ? 'si' : 'pendiente',
-												secuencia.tiene_pasajes_cantados ? 'Con pasajes cantados' : 'Sin pasajes cantados anotados',
-												Music
-											)}
-											{@render caracterizacion(
-												estadoDeIntervencion(secuencia.intervencion_figuras_donaire),
-												tituloDeIntervencion('figura del donaire', secuencia.intervencion_figuras_donaire),
-												Laugh
-											)}
-											{@render caracterizacion(
-												estadoDeIntervencion(secuencia.intervencion_personajes_sobrenaturales),
-												tituloDeIntervencion('personajes sobrenaturales', secuencia.intervencion_personajes_sobrenaturales),
-												Ghost
-											)}
-											{@render caracterizacion(
-												estadoBooleano(secuencia.evento_sobrenatural),
-												tituloDeCaracterizacion(estadoBooleano(secuencia.evento_sobrenatural), {
-													si: 'Con evento sobrenatural',
-													no: 'Sin evento sobrenatural',
-													pendiente: 'Evento sobrenatural: sin responder'
-												}),
-												MoonStar
-											)}
-										</div>
+										<IndicadoresDeSecuencia datos={secuencia} />
 									</td>
 									<td class="px-3 py-2">
 										<div class="flex items-center justify-end gap-2">
@@ -2035,27 +1951,6 @@
 	fueron con él sin que nadie lo notara: la anotación perdió el sitio donde se discute, que es
 	justo lo que un equipo editorial necesita a mano mientras anota.
 -->
-{#snippet caracterizacion(estado: EstadoDeCaracterizacion, titulo: string, Icono: typeof Venus)}
-	<!-- El «no» se dibuja tachado con una barra encima del icono, en el color del texto atenuado;
-	     el «sin responder» queda tenue y sin barra. Así el hueco y la negativa no se confunden. -->
-	<span
-		class={`relative inline-flex ${
-			estado === 'si'
-				? 'text-[color:var(--foreground)]'
-				: estado === 'no'
-					? 'text-[color:var(--muted-foreground)]'
-					: 'text-[color:var(--muted-foreground)] opacity-30'
-		}`}
-		title={titulo}
-		aria-label={titulo}
-	>
-		<Icono size={15} aria-hidden="true" />
-		{#if estado === 'no'}
-			<Slash size={15} aria-hidden="true" class="absolute inset-0" strokeWidth={2.5} />
-		{/if}
-	</span>
-{/snippet}
-
 {#snippet restoDelFormulario()}
 	<MetricPanelSection
 		id="caracterizaciones"

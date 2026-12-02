@@ -3,6 +3,8 @@
 // página concreta, para poder usarlos en ficha, catálogo y ficha de autor.
 // Cada consumidor adapta sus datos a estas formas mínimas.
 
+import type { CaracterizacionesObligatorias } from '$lib/utils/caracterizaciones-secuencia';
+
 /** Canto observado en el mismo conjunto de secuencias que el perfil. */
 export interface MetricCantoSummary {
 	versos: number;
@@ -57,6 +59,11 @@ export interface MetricBarSubsegment {
 	v_ini: number;
 	v_fin: number;
 	label: string;
+}
+
+/** Datos que la ficha y el editor usan para dibujar los mismos indicadores. */
+export interface CaracterizacionesDeSecuencia extends Partial<CaracterizacionesObligatorias> {
+	tiene_pasajes_cantados?: boolean;
 }
 
 /**

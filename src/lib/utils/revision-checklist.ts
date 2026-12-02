@@ -1,3 +1,4 @@
+import { caracterizacionesPendientes, type CaracterizacionesObligatorias } from './caracterizaciones-secuencia';
 import {
 	analyzeSequenceRangeConsistency,
 	analyzeStructureRangeConsistency,
@@ -52,7 +53,7 @@ type CuadroChecklistData = {
 	v_fin: number;
 };
 
-type SecuenciaChecklistData = {
+type SecuenciaChecklistData = CaracterizacionesObligatorias & {
 	secuencia_id: string;
 	v_ini: number;
 	v_fin: number;
@@ -62,12 +63,6 @@ type SecuenciaChecklistData = {
 	 * septiembre de 2026 el vocabulario legado no nombra nada y una obra con él sigue sin forma.
 	 */
 	tiene_anotacion_metrica?: boolean;
-	inaugura_espacio: boolean | null;
-	versos_partidos: boolean | null;
-	generos_intervinientes: string[] | null;
-	intervencion_figuras_donaire: string | null;
-	intervencion_personajes_sobrenaturales: string | null;
-	evento_sobrenatural: boolean | null;
 	sinopsis: string | null;
 };
 
@@ -104,12 +99,7 @@ function duplicateValues(values: number[]): number[] {
 function hasPendingSequenceFields(secuencia: SecuenciaChecklistData): boolean {
 	return (
 		!secuencia.tiene_anotacion_metrica ||
-		secuencia.inaugura_espacio === null ||
-		secuencia.versos_partidos === null ||
-		!secuencia.generos_intervinientes?.length ||
-		secuencia.intervencion_figuras_donaire === null ||
-		secuencia.intervencion_personajes_sobrenaturales === null ||
-		secuencia.evento_sobrenatural === null
+		Object.values(caracterizacionesPendientes(secuencia)).some(Boolean)
 	);
 }
 
