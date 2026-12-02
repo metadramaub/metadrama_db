@@ -52,30 +52,28 @@
 	}
 </script>
 
-{#snippet letra(signo: string)}
+{#snippet letra(signo: string, compacta = false)}
 	<span role={signo === '□' ? 'img' : undefined} aria-label={signo === '□' ? 'Verso ausente' : undefined}
 		class={/^[a-zñ]+$/iu.test(signo)
-		? `inline-block min-w-[1.05rem] px-0.5 text-center font-bold ${colorDeRima(signo, 'letra')}`
+		? `font-bold ${colorDeRima(signo, 'letra')} ${compacta ? '' : 'inline-block min-w-[1.05rem] px-0.5 text-center'}`
 		: 'px-0.5 text-[color:var(--muted-foreground)]'}>{signo}</span>
 {/snippet}
 
-{#snippet esquema(texto: string, versos: number[] = [], marcas: FilaConstruccion['marcas'] = [], posiciones?: number[], vertical = false, cantidad = 1)}
+{#snippet esquema(texto: string, versos: number[] = [], marcas: FilaConstruccion['marcas'] = [], posiciones?: number[], numerado = false, cantidad = 1)}
 	{@const partes = porPosicion(texto, versos, posiciones)}
 	<span class="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono text-[0.8rem] leading-5 sm:text-sm">
 		{#each partes as parte, i}
-			<span class={vertical ? 'grid gap-1' : 'inline-flex max-w-full flex-wrap gap-x-1.5 gap-y-1'} class:metric-cut={i > 0 && !vertical}>
+			<span class="inline-flex max-w-full flex-wrap gap-y-1 {numerado ? 'gap-x-1' : 'gap-x-1.5'}" class:metric-cut={i > 0 && !numerado}>
 				{#each parte as { metro, signo, verso, posicion }, j}
 					{@const anotadas = verso === undefined ? [] : marcas.filter((m) => m.v_ini <= verso && verso <= m.v_fin)}
-					<span
-						class="whitespace-nowrap tabular-nums"
-						class:metric-mark={anotadas.length > 0}
+					<span class="whitespace-nowrap tabular-nums {numerado ? 'min-w-7 text-center' : ''}"
 						title={anotadas.length ? `Verso ${verso}: ${anotadas.map((m) => m.texto).join(', ')}`
 							: signo.includes('?') ? 'Dato sin determinar' : signo === '–' ? 'Verso suelto' : undefined}
 					>
-						{#if vertical && verso !== undefined}
-							<span class="mr-2 font-sans text-xs text-[color:var(--muted-foreground)]">{verso}</span>
+						{#if numerado && verso !== undefined}
+							<span class="block font-sans text-[0.65rem] leading-4 text-[color:var(--muted-foreground)]"><span class="sr-only">Verso </span>{verso}</span>
 						{/if}
-						{#if metro}<span class="text-[color:var(--muted-foreground)]">{metro}</span>{/if}{#if signo}{@render letra(signo)}{/if}
+						<span class:metric-mark={anotadas.length > 0}>{#if metro}<span class="text-[color:var(--muted-foreground)]">{metro}</span>{/if}{#if signo}{@render letra(signo, numerado)}{/if}</span>
 						{#if cantidad > 1 && i === partes.length - 1 && j === parte.length - 1}
 							<span class="ml-1.5 font-sans text-xs text-[color:var(--muted-foreground)]">
 								<span aria-hidden="true">×{cantidad}</span><span class="sr-only">{cantidad} {pluralizeMetricUnit(construccion.unidadContada, cantidad)}</span>
@@ -171,13 +169,15 @@
 {/snippet}
 
 {#snippet dibujoCadena(filas: FilaConstruccion[])}
-	<ol class="flex flex-wrap gap-2" aria-label="Versos de la cadena">
+	<ol class="flex flex-wrap gap-x-4 gap-y-3 sm:gap-x-5" aria-label="Versos de la cadena en orden">
 		{#each filas as fila (fila.id)}
-			<li class="rounded-md border border-[color:var(--border)] px-2 py-1.5 sm:px-2.5">
-				{#if fila.rotulo === 'Remate'}<p class="mb-1 text-xs font-medium">Remate</p>{/if}
-				{#if fila.notacion}
-					{@render esquema(fila.notacion, versosDe(fila), fila.marcas, undefined, true)}
-				{/if}
+			<li class="max-w-full">
+				<div class="flex items-end gap-x-1.5">
+					{#if fila.notacion}
+						{@render esquema(fila.notacion, versosDe(fila), fila.marcas, undefined, true)}
+					{/if}
+					{#if fila.rotulo === 'Remate'}<span class="text-xs leading-5 text-[color:var(--muted-foreground)]">Remate</span>{/if}
+				</div>
 				{@render notas(fila.datos)}
 			</li>
 		{/each}
@@ -236,15 +236,7 @@
 		{@const cadena = construccion.cadena}
 		<div class="space-y-2">
 			<p class="font-medium">{cadena.titulo}</p>
-			{@render dibujoCadena(cadena.filas.slice(0, 3))}
-			{#if cadena.filas.length > 3}
-				<details class="metric-fila">
-					<summary class="flex w-fit cursor-pointer list-none items-start gap-1.5 rounded-sm font-medium [&::-webkit-details-marker]:hidden">
-						{@render flecha()} <span>Ver el resto de la cadena</span>
-					</summary>
-					<div class="mt-2">{@render dibujoCadena(cadena.filas.slice(3))}</div>
-				</details>
-			{/if}
+			{@render dibujoCadena(cadena.filas)}
 			{@render marcas(cadena.marcas)}
 		</div>
 	{/if}
