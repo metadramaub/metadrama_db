@@ -59,11 +59,12 @@
 		: 'px-0.5 text-[color:var(--muted-foreground)]'}>{signo}</span>
 {/snippet}
 
-{#snippet esquema(texto: string, versos: number[] = [], marcas: FilaConstruccion['marcas'] = [], posiciones?: number[], vertical = false)}
+{#snippet esquema(texto: string, versos: number[] = [], marcas: FilaConstruccion['marcas'] = [], posiciones?: number[], vertical = false, cantidad = 1)}
+	{@const partes = porPosicion(texto, versos, posiciones)}
 	<span class="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono text-[0.8rem] leading-5 sm:text-sm">
-		{#each porPosicion(texto, versos, posiciones) as parte, i}
+		{#each partes as parte, i}
 			<span class={vertical ? 'grid gap-1' : 'inline-flex max-w-full flex-wrap gap-x-1.5 gap-y-1'} class:metric-cut={i > 0 && !vertical}>
-				{#each parte as { metro, signo, verso, posicion }}
+				{#each parte as { metro, signo, verso, posicion }, j}
 					{@const anotadas = verso === undefined ? [] : marcas.filter((m) => m.v_ini <= verso && verso <= m.v_fin)}
 					<span
 						class="whitespace-nowrap tabular-nums"
@@ -75,6 +76,11 @@
 							<span class="mr-2 font-sans text-xs text-[color:var(--muted-foreground)]">{verso}</span>
 						{/if}
 						{#if metro}<span class="text-[color:var(--muted-foreground)]">{metro}</span>{/if}{#if signo}{@render letra(signo)}{/if}
+						{#if cantidad > 1 && i === partes.length - 1 && j === parte.length - 1}
+							<span class="ml-1.5 font-sans text-xs text-[color:var(--muted-foreground)]">
+								<span aria-hidden="true">×{cantidad}</span><span class="sr-only">{cantidad} {pluralizeMetricUnit(construccion.unidadContada, cantidad)}</span>
+							</span>
+						{/if}
 						{#if posicion !== undefined}
 							<span class="block text-center font-sans text-[0.65rem] leading-4 text-[color:var(--muted-foreground)]">pos. {posicion}</span>
 						{/if}
@@ -115,12 +121,7 @@
 		</span>
 		<span class="min-w-0 space-y-0.5">
 			{#if fila.rotulo}<span class="block text-sm font-medium">{fila.rotulo}</span>{/if}
-			{#if fila.notacion}{@render esquema(fila.notacion, versosDe(fila), fila.marcas, fila.posiciones)}{/if}
-			{#if cantidad > 1}
-				<span class="block text-xs text-[color:var(--muted-foreground)]">
-					<span aria-hidden="true">×{cantidad}</span><span class="sr-only">{cantidad} {pluralizeMetricUnit(construccion.unidadContada, cantidad)}</span>
-				</span>
-			{/if}
+			{#if fila.notacion}{@render esquema(fila.notacion, versosDe(fila), fila.marcas, fila.posiciones, false, cantidad)}{/if}
 		</span>
 	</span>
 {/snippet}
