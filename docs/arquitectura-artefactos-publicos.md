@@ -128,6 +128,29 @@ La primera materialización dejó 36 artefactos coherentes: 29 legibles como an�
 alcance `completo`. Estos números describen el corpus de prueba de esa fecha, no son invariantes ni
 deben escribirse en código.
 
+### Construcción métrica de una secuencia
+
+La ficha V1 admite `metrica.patrones_construccion` y un bloque `construccion` por secuencia anotada.
+El bloque conserva las realizaciones en orden, su vínculo con la unidad que las contiene y las
+elecciones de medida y repetición. Las respuestas de rima y variedad, las desviaciones y las
+caracterizaciones de rango se reutilizan desde los campos de la ficha. Las unidades apuntan a su
+padre por índice dentro de la secuencia y llevan el identificador de la realización cuando sirve
+para enlazar una respuesta. Los patrones que usa la obra se guardan una vez en la ficha.
+
+El modal junta medida y rima al abrir la secuencia. Usa las respuestas y los valores observados
+por delante de la norma aplicable y conserva la diferencia entre un verso suelto y una rima sin
+determinar. La vista previa pasa por el mismo productor. La visibilidad de Métrica protege tanto
+las realizaciones como sus patrones. Las fichas anteriores admiten la lectura agregada hasta que
+se regeneran.
+
+El índice de obras conserva solo las claves `forma/esquema`: añade las variedades elegidas y las
+disposiciones definitorias aplicables a un tramo completo que carezca de una elección o desviación
+que las sustituya. El árbol de realizaciones y el diccionario residen en la ficha. El navegador
+resuelve el modal con esa ficha ya cargada, y el buscador continúa leyendo su índice ligero.
+
+Las migraciones `20261202130000` y `20261202140000` preparan este cambio. Al aplicarlas, hay que
+regenerar las fichas y los índices mediante el recorrido de actualización de datos públicos.
+
 ## Continuación
 
 El siguiente trabajo de producto es hacer que el laboratorio privado consuma el contrato V2 y usarlo
