@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import MetricDisclosureIcon from './MetricDisclosureIcon.svelte';
 
 	/**
 	 * Una de las secciones del modal de anotación, plegable y con nombre.
@@ -52,14 +53,7 @@
 				title={props.abierta ? 'Colapsar' : 'Desplegar'}
 				onclick={props.alAlternar}
 			>
-				<svg
-					class={`h-3.5 w-3.5 transition-transform ${props.abierta ? 'rotate-90' : ''}`}
-					viewBox="0 0 12 12"
-					fill="none"
-					aria-hidden="true"
-				>
-					<path d="M4 2.5 8 6l-4 3.5" stroke="currentColor" stroke-width="1.5" />
-				</svg>
+				<MetricDisclosureIcon abierto={props.abierta} />
 			</button>
 		</div>
 	</div>

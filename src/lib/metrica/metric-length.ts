@@ -123,6 +123,28 @@ export function metricLengthCycles(
 	return null;
 }
 
+export function tramoIncompatibleEntreExcepciones(
+	rule: MetricLengthRule,
+	start: number,
+	end: number,
+	deviations: readonly MetricDeviationRange[]
+) {
+	let from = start;
+	const exceptions = exceptionalLengthRanges(start, end, deviations);
+	for (const exception of exceptions) {
+		const to = exception.v_ini - 1;
+		if (from <= to && !isMetricLengthCompatible(rule, from, to, false, deviations)) {
+			return { v_ini: from, v_fin: to, lado: 'antes' as const, exception };
+		}
+		from = exception.v_fin + 1;
+	}
+	const exception = exceptions.at(-1);
+	if (exception && from <= end && !isMetricLengthCompatible(rule, from, end, false, deviations)) {
+		return { v_ini: from, v_fin: end, lado: 'después' as const, exception };
+	}
+	return null;
+}
+
 export function metricLengthError(
 	rule: MetricLengthRule | null | undefined,
 	start: number,
@@ -133,16 +155,11 @@ export function metricLengthError(
 	deviations: readonly MetricDeviationRange[] = []
 ): string | null {
 	if (!rule || conArquitecturasPropias) return null;
-	const exceptions = exceptionalLengthRanges(start, end, deviations);
-	if (exceptions.length) {
-		let from = start;
-		for (const range of exceptions) {
-			if (from < range.v_ini && !isMetricLengthCompatible(rule, from, range.v_ini - 1, false, deviations))
-				return `Revisa el tramo ${from}–${range.v_ini - 1}, anterior a la extensión excepcional: ${rule.explicacion}.`;
-			from = range.v_fin + 1;
-		}
-		if (from > end || isMetricLengthCompatible(rule, from, end, false, deviations)) return null;
-		return `Revisa el tramo ${from}–${end}, posterior a la extensión excepcional: ${rule.explicacion}.`;
+	if (exceptionalLengthRanges(start, end, deviations).length) {
+		const tramo = tramoIncompatibleEntreExcepciones(rule, start, end, deviations);
+		return tramo
+			? `Revisa el tramo ${tramo.v_ini}–${tramo.v_fin}, ${tramo.lado === 'antes' ? 'anterior' : 'posterior'} a la extensión excepcional: ${rule.explicacion}.`
+			: null;
 	}
 	if (isMetricLengthCompatible(rule, start, end, false, deviations)) return null;
 	const length = inclusiveMetricLength(start, end);

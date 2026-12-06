@@ -890,6 +890,7 @@
 	async function save(): Promise<boolean> {
 		if (!browser) return false;
 		if (props.readOnly || sidebarSaving || !sidebarOpen) return false;
+		if (editorMetrico?.confirmarRangoDeDesviacionEnEdicion()) await tick();
 		if (!validateForm(true)) return false;
 		if (usaElEditorNuevo && estadoMetrico?.error) {
 			pushToast('error', estadoMetrico.error);

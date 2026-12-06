@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { MetricNormFact } from './norm-summary';
+	import MetricDisclosureIcon from './MetricDisclosureIcon.svelte';
 
 	/**
 	 * La norma, leída como la lee quien está anotando.
@@ -57,16 +58,7 @@
 			aria-expanded={abierta}
 			onclick={() => (abierta = !abierta)}
 		>
-			<svg
-				class={`h-3 w-3 shrink-0 text-[color:var(--muted-foreground)] transition-transform ${
-					abierta ? 'rotate-90' : ''
-				}`}
-				viewBox="0 0 12 12"
-				fill="none"
-				aria-hidden="true"
-			>
-				<path d="M4 2.5 8 6l-4 3.5" stroke="currentColor" stroke-width="1.5" />
-			</svg>
+			<MetricDisclosureIcon abierto={abierta} class="text-[color:var(--muted-foreground)]" />
 			<span class="text-xs uppercase tracking-wide text-[color:var(--muted-foreground)]">
 				La norma
 			</span>

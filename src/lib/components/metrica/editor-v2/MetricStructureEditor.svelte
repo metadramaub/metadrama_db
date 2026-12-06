@@ -12,6 +12,7 @@
 	import { disposicionesDeOpciones, medidasDeLosQuebrados } from './disposiciones-quebrados';
 	import { medidaObservadaEn, type TramoDeMedidaObservada } from '$lib/metrica/medida-observada';
 	import MetricChoiceField from './MetricChoiceField.svelte';
+	import MetricDisclosureIcon from './MetricDisclosureIcon.svelte';
 	import MetricFamilyControl from './MetricFamilyControl.svelte';
 	import MetricGridRow from './MetricGridRow.svelte';
 	import MetricVersePatternField from './MetricVersePatternField.svelte';
@@ -135,6 +136,9 @@
 		 * que sirve para comprobar la respuesta.
 		 */
 		rangoSinCuadrar?: boolean;
+		repartoFijoPendiente?: boolean;
+		ocultarResumen?: boolean;
+		versosConTramoSinDelimitar?: number;
 		/**
 		 * Las preguntas cuya respuesta no cuelga de ninguna realización —los rasgos del pasaje—, para
 		 * pintarlas aquí, delante de las de unidad. Son respuestas como las demás y separarlas en una
@@ -1166,6 +1170,7 @@
 	const lecturaCompacta = $derived(listaCompacta || Boolean(notacionDeLaSecuencia));
 
 	export function tieneResumenFinal(): boolean {
+		if (props.ocultarResumen) return false;
 		return Boolean(props.fragmentos?.length || props.medidasObservadas?.length || props.rimaObservada?.tramos.length) ||
 			(!respondePorPartes && lecturaCompacta);
 	}
@@ -1989,6 +1994,9 @@
 				)
 			: preguntasVisibles
 	);
+	const esquemaDeCoplaCompleta = $derived(preguntasSueltas.find((pregunta) =>
+		pregunta.groups.some((group) => group.slug === 'rima_copla_completa')
+	));
 
 	/** El campo de rima habla en identificadores de opción; la respuesta común viaja por slug. */
 	function idsComunes(pregunta: PreguntaFormulario, slugs: string[]): string[] {
@@ -2743,7 +2751,7 @@
 		lista continua: la respuesta común se leía como si fuera la primera unidad. Separarlos con
 		aire es lo que dice de qué va cada cosa.
 	-->
-	{#if hayZonaComun}
+	{#if hayZonaComun && !props.repartoFijoPendiente}
 	<div class="border border-[color:var(--border)]">
 		{#if hayAjustesDeComposicion}
 			<p class="form-grid-title border-b border-[color:var(--border)] bg-[color:var(--muted)] px-3 py-2">
@@ -2886,8 +2894,20 @@
 				-->
 				<div>
 					{#each preguntasSueltas as pregunta (pregunta.key)}
-						{@render bloqueDePregunta(pregunta)}
+						{#if pregunta !== esquemaDeCoplaCompleta}
+							{@render bloqueDePregunta(pregunta)}
+						{/if}
 					{/each}
+					{#if esquemaDeCoplaCompleta}
+						<details class="group/plegable-metrico border-b border-[color:var(--border)]" open={comunState(esquemaDeCoplaCompleta).answered > 0}>
+							<summary class="flex cursor-pointer list-none items-center gap-1.5 px-3 py-2 text-sm [&::-webkit-details-marker]:hidden">
+								<MetricDisclosureIcon class="text-[color:var(--muted-foreground)] group-open/plegable-metrico:rotate-90" />
+								<span>Escribir el esquema de la copla completa</span>
+							</summary>
+							<p class="form-help px-3">Puedes escribir las dos quintillas juntas, como <code>abbab|ccddc</code>. Si usas esta opción, deja vacíos los selectores de las dos quintillas.</p>
+							{@render bloqueDePregunta(esquemaDeCoplaCompleta)}
+						</details>
+					{/if}
 				</div>
 
 				{#if props.rasgosActivosDeSecuencia}
@@ -2943,7 +2963,7 @@
 		**Donde la forma crece por ciclos, esto vive dentro de las respuestas.**
 		Ver el bloque de arriba: allí se explica por qué.
 	-->
-	{#if !listadoSinNadaQueDecir && !respondePorPartes && !lecturaCompacta}
+	{#if !props.repartoFijoPendiente && !listadoSinNadaQueDecir && !respondePorPartes && !lecturaCompacta}
 		{@render repartoOLectura(false)}
 	{/if}
 	{@render props.desviaciones?.()}
@@ -2952,9 +2972,11 @@
 			<h3 id="metrica-resultado-titulo" class="form-grid-title border-b border-[color:var(--border)] bg-[color:var(--muted)] px-3 py-2">
 				Qué se va a registrar
 			</h3>
-			{#if props.rangoSinCuadrar}
+			{#if props.versosConTramoSinDelimitar !== undefined}
+				<p class="form-help p-3">La secuencia abarca {props.versosConTramoSinDelimitar} {props.versosConTramoSinDelimitar === 1 ? 'verso' : 'versos'}. Delimita el tramo para ver el reparto.</p>
+			{:else if props.rangoSinCuadrar}
 				<p class="px-3 py-2.5 text-sm text-[color:var(--muted-foreground)]">
-					Cuando el rango cuadre, aquí se lee lo que va a quedar guardado.
+					Cuando el rango cuadre, verás aquí lo que se guardará.
 				</p>
 			{:else if notacionDeLaSecuencia && !props.fragmentos?.length}
 				<p class="px-3 py-2.5 text-sm tabular-nums">{notacionDeLaSecuencia}</p>
@@ -3614,7 +3636,7 @@
 				<span
 					class="flex min-h-9 w-40 shrink-0 items-center text-xs uppercase tracking-wide text-[color:var(--muted-foreground)]"
 				>
-					{state.total === 1 ? 'En la unidad' : `En todas — ${state.total} unidades`}
+					{state.total === 1 ? 'En la unidad' : state.hayComun && apartadas.length > 0 ? 'Respuesta común' : `En todas — ${state.total} unidades`}
 				</span>
 			{/if}
 			{#if pregunta.admiteEscrito}
@@ -3657,14 +3679,14 @@
 		<div class="border-l-2 border-[color:var(--primary)] pl-3">
 			{#if apartadas.length === 0}
 				<p class="text-sm text-[color:var(--muted-foreground)]">
-					Sin excepciones.
+					{#if state.hayComun}Sin excepciones.{/if}
 					{#if excepcionAbierta !== pregunta.key}
 						<button
 							type="button"
 							class="link-action ml-1"
 							onclick={() => abrirExcepcion(pregunta)}
 						>
-							Añadir una
+							{state.hayComun ? 'Añadir una' : 'Responder por unidad'}
 						</button>
 					{/if}
 				</p>
@@ -3672,6 +3694,9 @@
 				<p class="text-xs uppercase tracking-wide text-[color:var(--muted-foreground)]">
 					{state.hayComun ? `Salvo ${state.excepciones} de ${state.total}` : 'Respuestas por unidad'}
 				</p>
+				{#if !state.hayComun && state.answered < state.total}
+					<p class="form-help">{state.answered} de {state.total} unidades con respuesta.</p>
+				{/if}
 				{#each apartadas as grupo (grupo.firma)}
 					<p class="text-sm leading-6">
 						<span class="font-medium">{grupo.etiqueta}</span>

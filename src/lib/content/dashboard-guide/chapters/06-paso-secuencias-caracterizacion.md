@@ -60,7 +60,7 @@ En **Comentarios** puedes escribir aclaraciones sobre cualquier aspecto de la se
 
 Para publicar un comentario, selecciona el tipo **Observación pública** y marca **Visible en ficha pública**. Con solo elegir el tipo, el comentario permanece privado. Las dudas de trabajo o las conversaciones entre editores pueden mantenerse como comentarios internos.
 
-La descripción de una desviación métrica se utiliza para el dato que no cubran sus selectores. El comentario crítico se escribe aquí.
+Para un dato técnico que los campos de la desviación no recogen, usa [Añadir nota técnica](/dashboard/guia/paso-secuencias-metrica#desviaciones).
 
 ## Sinopsis argumental
 

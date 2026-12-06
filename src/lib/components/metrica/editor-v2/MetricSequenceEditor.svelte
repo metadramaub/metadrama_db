@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { etiquetaFinal, finalPredominante, finalesPredominantes } from '$lib/metrica/final-acentual';
 	import { tick, untrack } from 'svelte';
+	import { SvelteMap } from 'svelte/reactivity';
 	import {
 		structuralAdditionCount,
 		structuralAdditionRanges,
@@ -42,6 +43,7 @@
 	import {
 		metricLengthCycles,
 		metricLengthError,
+		tramoIncompatibleEntreExcepciones,
 		metricLengthNoun,
 		normativeMetricLength
 	} from '$lib/metrica/metric-length';
@@ -58,6 +60,8 @@
 	import MetricChoiceField from './MetricChoiceField.svelte';
 	import MetricGridRow from './MetricGridRow.svelte';
 	import MetricNormSummary from './MetricNormSummary.svelte';
+	import MetricDisclosureIcon from './MetricDisclosureIcon.svelte';
+	import MetricFragmentRhymeField from './MetricFragmentRhymeField.svelte';
 	import MetricPanelSection from './MetricPanelSection.svelte';
 	import MetricStructureEditor from './MetricStructureEditor.svelte';
 	import { metricNormFacts, metricNormGrid } from './norm-summary';
@@ -202,8 +206,24 @@
 	let identificationForced = $state(false);
 	let rangoExplicito = untrack(() => Boolean(props.initialDraft.secuencia_id || props.initialDraft.anotacion_id));
 	let rangoEnEdicion = $state(false);
+	let rangoDeDesviacionEnEdicion = $state<{
+		bloque: HTMLFieldSetElement;
+		desviacion: MetricDeviationDraft;
+	} | null>(null);
+	const rangosPendientes = new SvelteMap<MetricDeviationDraft, {
+		nuevo: boolean;
+		inicio?: number;
+		fin?: number;
+	}>();
+	const desviacionesConRango = $derived(draft.desviaciones.filter((tramo) =>
+		tramo.dimension !== 'estructura' || !rangosPendientes.get(tramo)?.nuevo
+	));
+	const rangoEstructuralPendiente = $derived(rangoDeDesviacionEnEdicion !== null ||
+		draft.desviaciones.some((tramo) => tramo.dimension === 'estructura' && rangosPendientes.has(tramo))
+	);
 	/** Las desviaciones son una sección secundaria: al añadir una se abre, pero puede plegarse. */
 	let desviacionesAbiertas = $state(false);
+	const tarjetasDeDesviacionAbiertas = new SvelteMap<MetricDeviationDraft, boolean>();
 
 	const configurationsForDraft = $derived(
 		props.catalog.configurations.filter(
@@ -480,7 +500,7 @@
 			draft.arquitectura_id,
 			draft.v_ini,
 			draft.v_fin,
-			draft.desviaciones
+			desviacionesConRango
 		);
 	}
 
@@ -577,7 +597,7 @@
 				};
 			});
 	});
-	const exceptions = $derived(exceptionalLengthRanges(draft.v_ini, draft.v_fin, draft.desviaciones));
+	const exceptions = $derived(exceptionalLengthRanges(draft.v_ini, draft.v_fin, desviacionesConRango));
 	const wholeRangeExceptional = $derived(exceptions.length === 1 &&
 		exceptions[0].v_ini === draft.v_ini && exceptions[0].v_fin === draft.v_fin);
 	const lengthError = $derived(draft.v_fin >= draft.v_ini ? metricLengthError(
@@ -587,26 +607,60 @@
 		selectedConfiguration?.nombre,
 		selectedForm?.nombre,
 		hayUnidadConArquitecturaPropia(draft.unidades),
-		draft.desviaciones
+		desviacionesConRango
 	) : null);
-	const requiereConfirmacion = $derived(Boolean(lengthError && !exceptions.length && !isEditorialOutput));
+	const requiereConfirmacion = $derived(Boolean(lengthError && !exceptions.length && !isEditorialOutput && !rangoEstructuralPendiente));
+	const conflictoDeReparto = $derived(lengthError && selectedLengthRule && !rangoEstructuralPendiente
+		? tramoIncompatibleEntreExcepciones(selectedLengthRule, draft.v_ini, draft.v_fin, desviacionesConRango)
+		: null);
+	const tramoConConflicto = $derived.by(() => {
+		const conflicto = conflictoDeReparto;
+		if (!conflicto) return null;
+		return desviacionesConRango.find((tramo) => {
+			if (!esExtensionExcepcional(tramo) || continuaElPatron(tramo)) return false;
+			return conflicto.lado === 'antes'
+				? tramo.v_ini === conflicto.exception.v_ini
+				: tramo.v_fin === conflicto.exception.v_fin;
+		});
+	});
+	const avisoDelTramo = $derived.by(() => {
+		if (!conflictoDeReparto || !selectedLengthRule) return null;
+		const { v_ini, v_fin, lado } = conflictoDeReparto;
+		const cantidad = normativeMetricLength(v_ini, v_fin, desviacionesConRango);
+		const donde = lado === 'antes' ? 'Antes' : 'Después';
+		const extremo = lado === 'antes' ? 'inicial' : 'final';
+		const rango = v_ini === v_fin ? `v. ${v_ini}` : `vv. ${v_ini}–${v_fin}`;
+		return `${donde} del tramo ${cantidad === 1 ? 'queda 1 verso' : `quedan ${cantidad} versos`} para el reparto (${rango}). El reparto requiere ${selectedLengthRule.explicacion}. Revisa el verso ${extremo} del tramo.`;
+	});
 	const planDeExtension = $derived(
 		requiereConfirmacion ? planDeExtensionExcepcional(props.catalog, draft, selectedLengthRule) : null
 	);
-	const avisoDeLongitud = $derived.by(() => {
-		if (!lengthError || !requiereConfirmacion) return null;
-		if (!planDeExtension) return lengthError + (draft.unidades.length
-			? ' Si confirmas, la secuencia se guardará sin el reparto en unidades.'
-			: '');
-		const { completas, tramos } = planDeExtension;
-		const rangos = tramos.map(({ v_ini, v_fin }) => v_ini === v_fin ? String(v_ini) : `${v_ini}–${v_fin}`);
-		const singular = tramos.length === 1 && tramos[0].v_ini === tramos[0].v_fin;
-		return `${lengthError} Si confirmas, se ${completas === 1 ? 'conservará 1 unidad completa con sus respuestas' : `conservarán ${completas} unidades completas con sus respuestas`}. ${singular ? `El v. ${rangos[0]} quedará` : `Los vv. ${rangos.join(', ')} quedarán`} fuera del reparto.`;
-	});
 	const unitPlanForDraft = $derived(
 		metricUnitPlan(selectedConfiguration, sectionsForDraft, selectedForm?.nivel_estructural, draft.unidades)
 	);
 	const hasDerivedUnitCount = $derived(unitPlanForDraft?.countFromRange ?? false);
+	const repartoFijoPendiente = $derived(hasDerivedUnitCount && Boolean(
+		rangoEstructuralPendiente || tramoConConflicto || (lengthError && !planDeExtension)
+	));
+	const avisoDeLongitud = $derived.by(() => {
+		if (!requiereConfirmacion) return null;
+		if (!planDeExtension) return unitPlanForDraft || draft.unidades.length > 0
+			? 'La secuencia conservará su forma y su rango. Se guardará sin unidades ni respuestas por unidad.'
+			: 'Se registrará la extensión de toda la secuencia como excepcional.';
+		const { completas, tramos } = planDeExtension;
+		const rangos = tramos.map(({ v_ini, v_fin }) => v_ini === v_fin ? String(v_ini) : `${v_ini}–${v_fin}`);
+		const singular = tramos.length === 1 && tramos[0].v_ini === tramos[0].v_fin;
+		return `Se ${completas === 1 ? 'conservará 1 unidad completa con sus respuestas' : `conservarán ${completas} unidades completas con sus respuestas`}. ${singular ? `El v. ${rangos[0]} quedará` : `Los vv. ${rangos.join(', ')} quedarán`} fuera del reparto.`;
+	});
+	const avisoDeExtensionEnEdicion = $derived.by(() => {
+		if (!avisoDeLongitud) return null;
+		if (planDeExtension) return `${lengthError} ${avisoDeLongitud}`;
+		if (!unitPlanForDraft) return `${lengthError} Puedes guardar la secuencia con esta extensión.`;
+		const preguntas = repartoFijoPendiente && unitChoiceGroups.length > 0
+			? ' Las preguntas de cada unidad aparecerán cuando se pueda calcular el reparto.'
+			: '';
+		return `${lengthError}${preguntas} Si puedes localizar la excepción, indica sus versos en «Registrar una desviación». También puedes guardar la secuencia sin repartirla en unidades.`;
+	});
 	const hasStructuredEditor = $derived(
 		!wholeRangeExceptional &&
 		Boolean(unitPlanForDraft) &&
@@ -635,7 +689,7 @@
 	const longitudDelPatron = $derived(longitudFija(
 		selectedConfiguration?.unidad_versos_min, selectedConfiguration?.unidad_versos_max
 	));
-	const fragmentosDelPatron = $derived(draft.desviaciones
+	const fragmentosDelPatron = $derived(desviacionesConRango
 		.filter((d) => esExtensionExcepcional(d) && Boolean(d.tratamiento_extension))
 		.sort((a, b) => a.v_ini - b.v_ini)
 	);
@@ -659,11 +713,10 @@
 
 	const opcionesDeEstructura = [
 		{ value: 'continuar_patron', label: 'Versos adicionales', rango: 'Rango de los versos adicionales' },
-		{ value: 'fragmento_patron', label: 'Fragmento de la misma forma', rango: 'Rango del fragmento' },
+		{ value: 'fragmento_patron', label: 'Tramo incompleto de la misma forma', rango: 'Rango del tramo' },
 		{ value: 'otra_forma', label: 'Otra forma dentro de la tirada', rango: 'Rango de la forma integrada' },
 		{ value: 'falta', label: 'Laguna textual', rango: 'Posiciones vacías' },
-		{ value: 'extension_excepcional', label: 'Extensión excepcional, lectura por determinar', rango: 'Rango de la excepción' },
-		{ value: 'otra', label: 'Otra diferencia de estructura', rango: 'Rango afectado' }
+		{ value: 'extension_excepcional', label: 'Extensión excepcional, lectura por determinar', rango: 'Rango de la excepción' }
 	] as const;
 
 	function opcionDeEstructura(deviation: MetricDeviationDraft) {
@@ -701,9 +754,9 @@
 		const unidad = draft.unidades.find((u: MetricUnitDraft) =>
 			!u.realizacion_padre_id && u.v_ini <= deviation.v_ini && u.v_fin >= deviation.v_fin);
 		const tramo = unidad ?? (longitudDelPatron !== null &&
-			normativeMetricLength(draft.v_ini, draft.v_fin, draft.desviaciones) === longitudDelPatron ? draft : null);
+			normativeMetricLength(draft.v_ini, draft.v_fin, desviacionesConRango) === longitudDelPatron ? draft : null);
 		if (!tramo) return null;
-		const rangos = structuralAdditionRanges(tramo.v_ini, tramo.v_fin, draft.desviaciones);
+		const rangos = structuralAdditionRanges(tramo.v_ini, tramo.v_fin, desviacionesConRango);
 		let inicio = tramo.v_ini;
 		const versos: string[] = [];
 		for (const rango of rangos) {
@@ -914,7 +967,7 @@
 			draft.v_ini,
 			draft.v_fin,
 			hayUnidadConArquitecturaPropia(draft.unidades),
-			draft.desviaciones
+			desviacionesConRango
 		)
 	);
 	/**
@@ -948,14 +1001,14 @@
 	);
 
 	const addedVerseCount = $derived(
-		structuralAdditionCount(draft.v_ini, draft.v_fin, draft.desviaciones)
+		structuralAdditionCount(draft.v_ini, draft.v_fin, desviacionesConRango)
 	);
-	const outsideCompleteUnits = $derived(rangesOutsideCompleteUnits(draft.v_ini, draft.v_fin, draft.desviaciones));
+	const outsideCompleteUnits = $derived(rangesOutsideCompleteUnits(draft.v_ini, draft.v_fin, desviacionesConRango));
 	const additionKey = $derived(JSON.stringify(outsideCompleteUnits));
 	let previousAdditionKey = '[]';
 	$effect(() => {
 		// Al teclear una desviación localizada, espera a que queden tramos capaces de formar unidades.
-		if (exceptions.length && lengthError) return;
+		if (rangoEstructuralPendiente || (exceptions.length && lengthError)) return;
 		const key = additionKey;
 		if (key === previousAdditionKey) return;
 		untrack(() => {
@@ -968,7 +1021,7 @@
 		if (!draft.arquitectura_id) return;
 		const next = normalizeStructuredUnits(
 			props.catalog, units, draft.elecciones, draft.arquitectura_id,
-			draft.v_ini, draft.v_fin, draft.desviaciones
+			draft.v_ini, draft.v_fin, desviacionesConRango
 		);
 		const kept = new Set(next.map((unit) => unit.realizacion_id));
 		removeStructuredReferences(
@@ -978,7 +1031,7 @@
 	}
 
 	const structureCoverage = $derived(
-		metricStructureCoverage(draft.v_ini, draft.v_fin, draft.unidades, draft.desviaciones)
+		metricStructureCoverage(draft.v_ini, draft.v_fin, draft.unidades, desviacionesConRango)
 	);
 
 	// Algunas arquitecturas no cíclicas pueden compartir la medida de varias secciones. Las
@@ -1266,6 +1319,9 @@
 		if (!rangoExplicito && ultimo > draft.v_fin) draft.v_fin = ultimo;
 		draft.elecciones = [];
 		draft.desviaciones = [];
+		rangosPendientes.clear();
+		tarjetasDeDesviacionAbiertas.clear();
+		rangoDeDesviacionEnEdicion = null;
 	}
 
 	function changeForm(formId: string) {
@@ -1302,19 +1358,14 @@
 	 */
 	function fijarRangoDeDesviacion(
 		deviation: MetricDeviationDraft,
-		campo: 'v_ini' | 'v_fin',
-		valor: number
+		inicio: number,
+		fin: number
 	) {
-		const dentro = Math.min(Math.max(Number.isFinite(valor) ? valor : draft.v_ini, draft.v_ini), draft.v_fin);
-		if (campo === 'v_ini') {
-			if (deviation.v_ini === dentro) return;
-			deviation.v_ini = dentro;
-			if (deviation.v_fin < dentro) deviation.v_fin = dentro;
-		} else {
-			const fin = Math.max(dentro, deviation.v_ini);
-			if (deviation.v_fin === fin) return;
-			deviation.v_fin = fin;
-		}
+		const vIni = Math.min(Math.max(Number.isFinite(inicio) ? inicio : deviation.v_ini, draft.v_ini), draft.v_fin);
+		const vFin = Math.min(Math.max(Number.isFinite(fin) ? fin : deviation.v_fin, vIni), draft.v_fin);
+		if (deviation.v_ini === vIni && deviation.v_fin === vFin) return;
+		deviation.v_ini = vIni;
+		deviation.v_fin = vFin;
 		deviation.posiciones_del_patron = null;
 		if (deviation.versos_adicionales?.length) {
 			deviation.versos_adicionales = deviation.versos_adicionales.filter(
@@ -1332,9 +1383,38 @@
 		}
 	}
 
+	export function confirmarRangoDeDesviacionEnEdicion(): boolean {
+		const pendiente = rangoDeDesviacionEnEdicion;
+		if (!pendiente) return false;
+		rangoDeDesviacionEnEdicion = null;
+		const { bloque, desviacion } = pendiente;
+		const inicio = bloque.querySelector<HTMLInputElement>('input[name="v_ini"]');
+		const fin = bloque.querySelector<HTMLInputElement>('input[name="v_fin"]');
+		if (!inicio || !fin) return false;
+		const anterior = rangosPendientes.get(desviacion);
+		const extremos = {
+			nuevo: anterior?.nuevo ?? false,
+			inicio: Number.isInteger(inicio.valueAsNumber) ? inicio.valueAsNumber : undefined,
+			fin: Number.isInteger(fin.valueAsNumber) ? fin.valueAsNumber : undefined
+		};
+		if (extremos.inicio === undefined || extremos.fin === undefined ||
+			extremos.inicio < draft.v_ini || extremos.fin > draft.v_fin || extremos.inicio > extremos.fin) {
+			rangosPendientes.set(desviacion, extremos);
+			return true;
+		}
+		// Un extremo provisional puede encoger el reparto y hacer desaparecer coplas con respuestas.
+		// Aplicar ambos a la vez permite recalcular solo con el rango que ha indicado el editor.
+		fijarRangoDeDesviacion(desviacion, extremos.inicio, extremos.fin);
+		rangosPendientes.delete(desviacion);
+		return true;
+	}
+
 	async function addDeviation() {
 		const indice = draft.desviaciones.length;
 		draft.desviaciones = [...draft.desviaciones, emptyDeviation(draft.v_ini, draft.v_fin)];
+		const nueva = draft.desviaciones[indice];
+		rangosPendientes.set(nueva, { nuevo: true });
+		tarjetasDeDesviacionAbiertas.set(nueva, true);
 		desviacionesAbiertas = true;
 		await tick();
 		const bloque = document.getElementById(`desviacion-${indice}`);
@@ -1388,7 +1468,7 @@
 		);
 		return patrones.length === 1 ? String(patrones[0].notacion) : null;
 	});
-	const desviacionesParaRima = $derived(draft.desviaciones.map((tramo) => {
+	const desviacionesParaRima = $derived(desviacionesConRango.map((tramo) => {
 		const id = tramo.esquema_rima_del_tramo_id ?? tramo.esquema_rima_observado_id;
 		if (!id) return tramo;
 		const esquema = props.catalog.domain.rhymePatterns.find(
@@ -1404,12 +1484,12 @@
 	const rimaObservada = $derived(resolverRimaObservada(
 		draft.v_ini, draft.v_fin, patronDeRimaDeSecuencia, desviacionesParaRima, unidadesDeRima
 	));
-	const rangosAdicionales = $derived(structuralAdditionRanges(draft.v_ini, draft.v_fin, draft.desviaciones));
+	const rangosAdicionales = $derived(structuralAdditionRanges(draft.v_ini, draft.v_fin, desviacionesConRango));
 	const coordenadasAdicionales = $derived(metricAdditionCoordinates(rangosAdicionales));
 	const rimaDelFragmento = $derived(rimaDelPatron(patronDeRimaDeSecuencia));
-	const medidasObservadas = $derived(tramosDeMedidaObservada(props.catalog.domain, draft.desviaciones));
+	const medidasObservadas = $derived(tramosDeMedidaObservada(props.catalog.domain, desviacionesConRango));
 	const resumenConAdicionales = $derived(longitudDelPatron !== null && medidasDelPatron?.length === longitudDelPatron
-		? notacionConVersosAdicionales(draft.v_ini, draft.v_fin, medidasDelPatron, draft.desviaciones,
+		? notacionConVersosAdicionales(draft.v_ini, draft.v_fin, medidasDelPatron, desviacionesConRango,
 			medidasObservadas, (verso) => rimaObservada.posicion(verso).signo)
 		: null);
 
@@ -1429,7 +1509,7 @@
 		const lectura = structureEditor?.medidaYRimaEn(verso);
 		const observada = medidaObservadaEn(medidasObservadas, verso);
 		const silabas = lectura?.silabas ?? (observada === undefined && longitudDelPatron !== null &&
-			normativeMetricLength(draft.v_ini, draft.v_fin, draft.desviaciones) === longitudDelPatron
+			normativeMetricLength(draft.v_ini, draft.v_fin, desviacionesConRango) === longitudDelPatron
 			? medidasDelPatron?.[coordenadasAdicionales.toNorm(verso) - draft.v_ini] ?? null : observada ?? null);
 		const rima = lectura?.rima ?? rimaObservada.posicion(verso).signo;
 		return silabas !== null || rima !== null ? {
@@ -1476,6 +1556,7 @@
 
 	async function irARimaDelFragmento(fragmento: MetricDeviationDraft) {
 		desviacionesAbiertas = true;
+		tarjetasDeDesviacionAbiertas.set(fragmento, true);
 		rimaFragmentariaEnEdicion = fragmento;
 		await tick();
 		const campo = document.getElementById(`rima-fragmento-${draft.desviaciones.indexOf(fragmento)}`);
@@ -1696,6 +1777,7 @@
 	function errorDeRango(): string | null {
 		if (!draft.forma_id || !draft.arquitectura_id) return null;
 		if (draft.v_fin < draft.v_ini) return 'El verso final no puede ser anterior al inicial.';
+		if (rangoEstructuralPendiente || tramoConConflicto) return null;
 		if (lengthError) return lengthError;
 		if (hasStructuredEditor && structureCoverage.state !== 'complete') {
 			const difference = Math.abs(structureCoverage.difference);
@@ -1708,6 +1790,11 @@
 	}
 
 	function validateDraft(): string | null {
+		if (rangoEstructuralPendiente) {
+			return draft.desviaciones.some((tramo) => tramo.dimension === 'estructura' && !tramo.relacion_norma)
+				? 'Elige qué quieres registrar en la desviación de estructura.'
+				: 'Completa el rango de la desviación de estructura.';
+		}
 		const descartaUnidades = avisoDeLongitud && !planDeExtension;
 		const pendiente = descartaUnidades ? null : structureEditor?.validarDisposicionesPendientes();
 		if (pendiente) return pendiente;
@@ -1728,7 +1815,7 @@
 		if (draft.v_fin < draft.v_ini) return 'El verso final no puede ser anterior al inicial.';
 		// Con una arquitectura intercalada, el pasaje no se divide en unidades iguales y la
 		// congruencia deja de valer: gobierna la cobertura del rango. Ver `metric-length.ts`.
-		if (lengthError && !avisoDeLongitud) return lengthError;
+		if (lengthError && !avisoDeLongitud) return (tramoConConflicto && avisoDelTramo) || lengthError;
 		const unidades = planDeExtension?.unidades ?? (descartaUnidades ? [] : draft.unidades);
 		// El mismo recuento que pinta el recuadro de la cobertura, y dicho igual: los dos números con
 		// su nombre. Uno solo no basta —«rebasa el rango en 37 versos» no dice cuánto ocupa ni cuánto
@@ -1963,7 +2050,7 @@
 						: tramo;
 				})
 			},
-			rangoEnEdicion,
+			rangoEnEdicion: rangoEnEdicion || rangoDeDesviacionEnEdicion !== null,
 			summary,
 			answered: questionProgress.answered,
 			total: questionProgress.total,
@@ -1993,10 +2080,11 @@
 	 */
 	const railItems = $derived.by(() => {
 		const items: { id: string; label: string; detalle: string; state: 'done' | 'pending' }[] = [];
-		if (hasStructuredEditor || hasSequenceChoices) {
+		const muestraRespuestasPorUnidad = hasStructuredEditor && !repartoFijoPendiente;
+		if (muestraRespuestasPorUnidad || hasSequenceChoices) {
 			const total = questionProgress.total;
 			items.push({
-				id: hasStructuredEditor ? 'estructura' : 'secuencia',
+				id: muestraRespuestasPorUnidad ? 'estructura' : 'secuencia',
 				label: 'Respuestas',
 				detalle: total === 0 ? 'nada que responder' : `${questionProgress.answered} de ${total}`,
 				state: total > 0 && questionProgress.answered < total ? 'pending' : 'done'
@@ -2011,7 +2099,7 @@
 				state: 'done'
 			});
 		}
-		if (filasSinUnidades.length > 0 || structureEditor?.tieneResumenFinal()) {
+		if (hasStructuredEditor ? structureEditor?.tieneResumenFinal() : filasSinUnidades.length > 0) {
 			items.push({ id: 'metrica-resultado', label: 'Qué se va a registrar', detalle: '', state: 'done' });
 		}
 		return items;
@@ -2168,14 +2256,7 @@
 							title={seccionMetricaAbierta ? 'Colapsar' : 'Desplegar'}
 							onclick={() => props.alAlternarSeccion?.()}
 						>
-							<svg
-								class={`h-3.5 w-3.5 transition-transform ${seccionMetricaAbierta ? 'rotate-90' : ''}`}
-								viewBox="0 0 12 12"
-								fill="none"
-								aria-hidden="true"
-							>
-								<path d="M4 2.5 8 6l-4 3.5" stroke="currentColor" stroke-width="1.5" />
-							</svg>
+							<MetricDisclosureIcon abierto={seccionMetricaAbierta} />
 						</button>
 					{/if}
 				</div>
@@ -2321,8 +2402,8 @@
 					</button>
 				</div>
 			{/if}
-			{#if avisoDeLongitud}
-				<p class="mt-3 border-l-2 border-amber-500 bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-950" role="status">{avisoDeLongitud}</p>
+			{#if avisoDeExtensionEnEdicion}
+				<p class="mt-3 border-l-2 border-amber-500 bg-amber-50 px-3 py-2 text-sm leading-6 text-amber-950" role="status">{avisoDeExtensionEnEdicion}</p>
 			{/if}
 			{#if selectedConfiguration && selectedForm}
 				<div class="mt-3">
@@ -2343,7 +2424,7 @@
 				Donde hay estructura, estos campos entran en la zona de respuestas, delante de los de
 				unidad. Donde no la hay —el romance, el endecasílabo suelto—, son la zona entera.
 			-->
-			{#if hasSequenceChoices && !hasStructuredEditor}
+			{#if hasSequenceChoices && (!hasStructuredEditor || repartoFijoPendiente)}
 				<section id="secuencia" class="space-y-4 pt-4">
 					<h4 class="form-subsection-title mb-0">Respuestas</h4>
 					{@render camposDeLaSecuencia()}
@@ -2361,10 +2442,10 @@
 				</section>
 			{/if}
 
-			{#if addedVerseCount > 0 && reparticionDelPasaje}
+			{#if addedVerseCount > 0 && reparticionDelPasaje && !avisoDeExtensionEnEdicion}
 				<p class="text-sm text-[color:var(--muted-foreground)]" role="status">
 					El pasaje cuenta {draft.v_fin - draft.v_ini + 1} versos. El patrón se comprueba con
-					{normativeMetricLength(draft.v_ini, draft.v_fin, draft.desviaciones)}.
+					{normativeMetricLength(draft.v_ini, draft.v_fin, desviacionesConRango)}.
 				</p>
 			{/if}
 
@@ -2446,18 +2527,10 @@
 								: undefined}
 							licenciasDeSecuencia={cuantasLicenciasDeSecuencia > 0 ? licenciasDeLaSecuencia : undefined}
 							{cuantasLicenciasDeSecuencia}
-							rangoSinCuadrar={structureCoverage.state !== 'complete' ||
-								Boolean(
-									metricLengthError(
-										selectedLengthRule,
-										draft.v_ini,
-										draft.v_fin,
-										selectedConfiguration?.nombre,
-										selectedForm?.nombre,
-										hayUnidadConArquitecturaPropia(draft.unidades),
-										draft.desviaciones
-									)
-								)}
+							{repartoFijoPendiente}
+							ocultarResumen={requiereConfirmacion || repartoFijoPendiente}
+							versosConTramoSinDelimitar={rangoEstructuralPendiente ? draft.v_fin - draft.v_ini + 1 : undefined}
+							rangoSinCuadrar={lengthError !== null || structureCoverage.state !== 'complete'}
 						/>
 					{/key}
 				</section>
@@ -2590,39 +2663,60 @@
 					label="Ayuda sobre las desviaciones"
 				/>
 			</p>
-			{#each draft.desviaciones as deviation, deviationIndex}
+			{#each draft.desviaciones as deviation, deviationIndex (deviation)}
 				{@const relaciones = metricDeviationRelations(deviation.dimension, deviation.relacion_norma)}
 				{@const esRima = deviation.dimension === 'rima'}
 				{@const esEstructura = deviation.dimension === 'estructura'}
 				{@const opcionEstructural = esEstructura ? opcionDeEstructura(deviation) : null}
+				{@const casoEstructural = opcionesDeEstructura.find((opcion) => opcion.value === opcionEstructural)}
+				{@const rangoPendiente = esEstructura ? rangosPendientes.get(deviation) : undefined}
+				{@const editandoRango = rangoDeDesviacionEnEdicion?.desviacion === deviation}
+				{@const rangoPorDelimitar = Boolean(rangoPendiente) || editandoRango}
 				{@const rimaComun = rimaComunPorFragmento.get(deviation)}
-				<div id={`desviacion-${deviationIndex}`} class="space-y-3 border-t border-[color:var(--border)] pt-3">
-					<!--
-						**Quitar es del bloque entero, así que va en su cabecera.**
-
-						Estaba en medio de la tarjeta, en rojo y pegado a «V. final», donde parecía que
-						quitaba el verso final. Aquí arriba, con el número de la desviación al lado, se
-						ve de qué se está deshaciendo uno. Y numeradas, porque los avisos de lo que
-						falta hablan de «la desviación 2» y hasta ahora no había ninguna que llevara ese
-						número escrito.
-					-->
-					<div class="flex flex-wrap items-baseline justify-between gap-3">
-						<span class="text-xs uppercase tracking-wide text-[color:var(--muted-foreground)]">
-							Desviación{draft.desviaciones.length > 1 ? ` ${deviationIndex + 1}` : ''}
-						</span>
+				{@const varias = draft.desviaciones.length > 1}
+				{@const abierta = tarjetasDeDesviacionAbiertas.get(deviation) ?? !varias}
+				{@const dimension = METRIC_DEVIATION_DIMENSIONS.find((opcion) => opcion.value === deviation.dimension)?.label}
+				{@const relacion = relaciones.find((opcion) => opcion.value === deviation.relacion_norma)?.label}
+				{@const titulo = casoEstructural?.label ?? (esEstructura || deviation.dimension === 'metro' ? relacion : null) ?? dimension ?? 'Desviación nueva'}
+				{@const rango = deviation.v_ini === deviation.v_fin ? `v. ${deviation.v_ini}` : `vv. ${deviation.v_ini}–${deviation.v_fin}`}
+				<div id={`desviacion-${deviationIndex}`} class="border-t border-[color:var(--border)] pt-2">
+					<div class="flex items-center justify-between gap-3">
 						<button
 							type="button"
-							class="link-action link-action--danger text-xs"
-							onclick={() => {
-								draft.desviaciones = draft.desviaciones.filter(
-									(_: MetricDeviationDraft, index: number) => index !== deviationIndex
-								);
-							}}
+							class="flex min-w-0 flex-1 items-baseline gap-1.5 py-1 text-left text-sm"
+							aria-expanded={abierta}
+							aria-controls={`desviacion-${deviationIndex}-cuerpo`}
+							onclick={() => tarjetasDeDesviacionAbiertas.set(deviation, !abierta)}
 						>
-							Quitar
+							<MetricDisclosureIcon abierto={abierta} class="self-center text-[color:var(--muted-foreground)]" />
+							<span>
+								<span class="font-medium">{varias ? `${deviationIndex + 1}. ` : ''}{titulo}</span>
+								{#if dimension}
+									<span class="text-[color:var(--muted-foreground)]"> · {rangoPorDelimitar ? 'Rango por delimitar' : rango}</span>
+								{/if}
+								{#if !abierta && tramoConConflicto === deviation}
+									<span class="text-[color:var(--warning)]"> · Revisa el rango</span>
+								{/if}
+							</span>
 						</button>
+						{#if abierta}
+							<button
+								type="button"
+								class="link-action link-action--danger shrink-0 text-xs"
+								onclick={() => {
+									rangosPendientes.delete(deviation);
+									tarjetasDeDesviacionAbiertas.delete(deviation);
+									draft.desviaciones = draft.desviaciones.filter((tramo) => tramo !== deviation);
+								}}
+							>
+								Quitar
+							</button>
+						{/if}
 					</div>
-					<div class={`grid gap-3 ${esRima ? 'grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-6'}`}>
+					<div
+						id={`desviacion-${deviationIndex}-cuerpo`}
+						class={abierta ? `mt-3 grid gap-3 ${esRima ? 'grid-cols-2' : 'sm:grid-cols-2 xl:grid-cols-6'}` : 'hidden'}
+					>
 					<label class={`form-field ${esRima ? 'col-span-2' : 'xl:col-span-2'}`}>
 						<span class="form-label">Dimensión</span>
 						<select
@@ -2660,11 +2754,14 @@
 								{#each opcionesDeEstructura as opcion (opcion.value)}
 									<option value={opcion.value}>{opcion.label}</option>
 								{/each}
-								{#if opcionEstructural === 'menor_que_norma' || opcionEstructural === 'mayor_que_norma'}
-									<option value={opcionEstructural}>{relaciones.find((opcion) => opcion.value === opcionEstructural)?.label}</option>
+								{#if opcionEstructural === 'menor_que_norma' || opcionEstructural === 'mayor_que_norma' || opcionEstructural === 'otra'}
+									<option value={opcionEstructural} disabled={opcionEstructural === 'otra'}>{relaciones.find((opcion) => opcion.value === opcionEstructural)?.label}</option>
 								{/if}
 							</select>
 						</label>
+						{#if !opcionEstructural}
+							<p class="form-help col-span-full">Si tu caso no encaja en estas opciones, escribe al equipo e indica la obra y los versos.</p>
+						{/if}
 					{:else if !esRima}
 						<label class="form-field xl:col-span-2">
 							<span class="form-label">Relación con la norma</span>
@@ -2768,31 +2865,54 @@
 							<span class="form-label">V. inicial</span>
 							<input
 								type="number"
+								name="v_ini"
 								min={draft.v_ini}
 								max={draft.v_fin}
 								class="h-10 w-full border border-[color:var(--border)] px-2"
-								value={deviation.v_ini}
-								onchange={(event) =>
-									fijarRangoDeDesviacion(deviation, 'v_ini', Number(event.currentTarget.value))}
+								value={rangoPendiente ? rangoPendiente.inicio ?? '' : deviation.v_ini}
+								onchange={esEstructura ? undefined : (event) => {
+									fijarRangoDeDesviacion(deviation, event.currentTarget.valueAsNumber, deviation.v_fin);
+									event.currentTarget.value = String(deviation.v_ini);
+								}}
 							/>
 						</label>
 						<label class="form-field">
 							<span class="form-label">V. final</span>
 							<input
 								type="number"
-								min={deviation.v_ini}
+								name="v_fin"
+								min={esEstructura ? draft.v_ini : deviation.v_ini}
 								max={draft.v_fin}
 								class="h-10 w-full border border-[color:var(--border)] px-2"
-								value={deviation.v_fin}
-								onchange={(event) =>
-									fijarRangoDeDesviacion(deviation, 'v_fin', Number(event.currentTarget.value))}
+								value={rangoPendiente ? rangoPendiente.fin ?? '' : deviation.v_fin}
+								onchange={esEstructura ? undefined : (event) => {
+									fijarRangoDeDesviacion(deviation, deviation.v_ini, event.currentTarget.valueAsNumber);
+									event.currentTarget.value = String(deviation.v_fin);
+								}}
 							/>
 						</label>
 					{/snippet}
 					{#if esEstructura && opcionEstructural}
-						<fieldset class="col-span-full grid gap-2 sm:grid-cols-2 xl:grid-cols-6">
-							<legend class="form-label mb-1">{opcionesDeEstructura.find((opcion) => opcion.value === opcionEstructural)?.rango ?? 'Rango afectado'}</legend>
+						<fieldset class="col-span-full grid gap-2 sm:grid-cols-2 xl:grid-cols-6"
+							oninput={(event) => rangoDeDesviacionEnEdicion = { bloque: event.currentTarget, desviacion: deviation }}
+							onfocusout={(event) => {
+								if (rangoDeDesviacionEnEdicion?.bloque !== event.currentTarget) return;
+								if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+									confirmarRangoDeDesviacionEnEdicion();
+								}
+							}}>
+							<legend class="form-label mb-1">{casoEstructural?.rango ?? 'Rango afectado'}</legend>
 							{@render extremosDeLaDesviacion()}
+							{#if rangoPorDelimitar}
+								<p class="form-help col-span-full">
+									{#if !editandoRango && rangoPendiente?.inicio !== undefined && rangoPendiente?.fin !== undefined}
+										Indica un rango válido dentro de los vv. {draft.v_ini}–{draft.v_fin}, del primero al último.
+									{:else}Indica el primer y el último verso del tramo.{/if}
+									{#if repartoFijoPendiente && unitChoiceGroups.length > 0} Las preguntas de cada unidad aparecerán cuando se pueda calcular el reparto.{/if}
+								</p>
+							{:else if tramoConConflicto === deviation && avisoDelTramo}
+								<p class="col-span-full border-l-2 border-amber-500 bg-amber-50 px-3 py-2 text-sm text-amber-950" role="status">{avisoDelTramo}</p>
+							{/if}
 						</fieldset>
 					{:else if !esEstructura}
 						{@render extremosDeLaDesviacion()}
@@ -2811,7 +2931,7 @@
 							El tramo pertenece a la misma forma
 						</label>
 					{/if}
-					{#if continuaElPatron(deviation)}
+					{#if !rangoPorDelimitar && continuaElPatron(deviation)}
 						{@const referencia = referenciaAdicional(deviation)}
 						<p class="form-help col-span-full">
 							{#if faltanVersosParaElPatron(deviation)}Acota el rango de los versos adicionales para dejar los versos que forman el patrón.
@@ -2824,9 +2944,12 @@
 								</button>
 							</div>
 						{/if}
-						<details class="col-span-full border-l border-[color:var(--border)] pl-3"
+						<details class="group/plegable-metrico col-span-full border-l border-[color:var(--border)] pl-3"
 							open={untrack(() => Boolean(deviation.versos_adicionales?.length))}>
-							<summary class="cursor-pointer text-sm">Medida y rima de los versos adicionales</summary>
+							<summary class="flex cursor-pointer list-none items-center gap-1.5 text-sm [&::-webkit-details-marker]:hidden">
+								<MetricDisclosureIcon class="text-[color:var(--muted-foreground)] group-open/plegable-metrico:rotate-90" />
+								<span>Medida y rima de los versos adicionales</span>
+							</summary>
 							<div class="mt-2 max-w-xl space-y-3">
 								{#each Array.from({ length: deviation.v_fin - deviation.v_ini + 1 }, (_, i) => deviation.v_ini + i) as verso (verso)}
 									{@const dato = deviation.versos_adicionales?.find((detalle) => detalle.verso === verso)}
@@ -2880,7 +3003,7 @@
 							</div>
 						</details>
 					{/if}
-					{#if esExtensionExcepcional(deviation) && deviation.tratamiento_extension === 'otra_forma'}
+					{#if !rangoPorDelimitar && esExtensionExcepcional(deviation) && deviation.tratamiento_extension === 'otra_forma'}
 						{@const arquitecturas = arquitecturasDelTramo(deviation)}
 						{@const arquitectura = props.catalog.configurations.find((a: MetricCatalogConfiguration) => a.arquitectura_id === deviation.arquitectura_del_tramo_id)}
 						{@const formas = props.catalog.forms.filter((f: MetricCatalogForm) =>
@@ -2964,11 +3087,11 @@
 							<p class="form-help sm:col-span-2 xl:col-span-6">Revisa el rango para elegir una forma del catálogo con ese número de versos.</p>
 						{/if}
 					{/if}
-					{#if longitudDelPatron && admitePosicionesDelPatron(deviation)}
+					{#if !rangoPorDelimitar && longitudDelPatron && admitePosicionesDelPatron(deviation)}
 						{@const versos = deviation.v_fin - deviation.v_ini + 1}
 						{@const elegidas = deviation.posiciones_del_patron ?? []}
 						<fieldset class="space-y-2 sm:col-span-2 xl:col-span-6">
-							<legend class="form-label">Posiciones que conserva el fragmento</legend>
+							<legend class="form-label">Posiciones que conserva el tramo</legend>
 							<p class="form-help">Si conoces la correspondencia, marca {versos} {versos === 1 ? 'posición' : 'posiciones'}. La estrofa se registra como incompleta aunque desconozcas qué posiciones conserva.</p>
 							<div class="flex flex-wrap gap-2">
 								{#each Array.from({ length: longitudDelPatron }, (_, i) => i + 1) as posicion (posicion)}
@@ -2990,41 +3113,22 @@
 							{/if}
 						</fieldset>
 					{/if}
-					{#if rimaComun && !deviation.notacion_rima_del_tramo && rimaFragmentariaEnEdicion !== deviation}
+					{#if !rangoPorDelimitar && rimaComun && !deviation.notacion_rima_del_tramo && rimaFragmentariaEnEdicion !== deviation}
 						<div class="flex flex-wrap items-baseline gap-x-3 text-sm sm:col-span-2 xl:col-span-6">
 							<span>Rima común de las unidades completas <span class="font-mono">{rimaComun}</span></span>
 							<button type="button" class="link-action" onclick={() => irARimaDelFragmento(deviation)}>
 								Indicar otra rima
 							</button>
 						</div>
-					{:else if admitePosicionesDelPatron(deviation) && (!elPatronDeterminaLaRima(deviation) || deviation.notacion_rima_del_tramo)}
-						{@const opciones = opcionesDeRimaDelFragmento(deviation)}
-						{@const lista = `esquemas-fragmento-${deviationIndex}`}
-						<label class="form-field sm:col-span-2 xl:col-span-6">
-							<span class="form-label">Esquema de rima del tramo</span>
-							<input
-								id={`rima-fragmento-${deviationIndex}`}
-								type="text"
-								class="h-10 w-full max-w-sm border border-[color:var(--border)] bg-white px-2 font-mono"
-								list={opciones.length ? lista : undefined}
-								placeholder={rimaComun}
-								aria-describedby={`ayuda-${lista}`}
-								bind:value={deviation.notacion_rima_del_tramo}
-								onblur={() => fijarRimaDelTramo(deviation)}
-							/>
-							{#if opciones.length}
-								<datalist id={lista}>
-									{#each opciones as opcion (opcion.notacion)}
-										<option value={opcion.notacion} label={opcion.etiqueta}></option>
-									{/each}
-								</datalist>
-							{/if}
-							<span id={`ayuda-${lista}`} class="form-help block">
-								{#if rimaComun}Si dejas el campo vacío, se aplica la rima común.
-								{:else if opciones.length}Elige un esquema de la lista o escríbelo.
-								{:else}Una letra por verso que rima y un guion por verso suelto.{/if}
-							</span>
-						</label>
+					{:else if !rangoPorDelimitar && admitePosicionesDelPatron(deviation) && (!elPatronDeterminaLaRima(deviation) || deviation.notacion_rima_del_tramo)}
+						<MetricFragmentRhymeField
+							id={`rima-fragmento-${deviationIndex}`}
+							opciones={opcionesDeRimaDelFragmento(deviation)}
+							valor={deviation.notacion_rima_del_tramo}
+							{rimaComun}
+							alCambiar={(valor) => (deviation.notacion_rima_del_tramo = valor)}
+							alConfirmar={() => fijarRimaDelTramo(deviation)}
+						/>
 					{/if}
 					{#if esRima}
 						<label class="form-field col-span-2">
@@ -3051,20 +3155,24 @@
 							/>
 						</div>
 					{/if}
-					{#snippet detalleMetrico()}
+					{#snippet notaTecnica(visible = false)}
 						<label class="form-field">
-							<span class="form-label">Descripción de la diferencia</span>
+							<span class={visible ? 'form-label' : 'sr-only'}>Nota técnica</span>
 							<textarea class="min-h-20 w-full border border-[color:var(--border)] p-2"
+								aria-describedby={`ayuda-nota-tecnica-${deviationIndex}`}
 								bind:value={deviation.observaciones}></textarea>
-							<span class="form-help">Añade solo el dato métrico que falte. Para una interpretación, usa Observación pública.</span>
 						</label>
+						<p id={`ayuda-nota-tecnica-${deviationIndex}`} class="form-help mt-1">Anota un dato métrico que los campos anteriores no recojan. Para explicar cómo interpretas el pasaje, usa Observación pública.</p>
 					{/snippet}
 					{#if deviation.relacion_norma === 'otra' && (!esRima || !deviation.notacion_rima_observada?.trim())}
-						<div class="col-span-full">{@render detalleMetrico()}</div>
+						<div class="col-span-full">{@render notaTecnica(true)}</div>
 					{:else}
-						<details class="col-span-full" open={Boolean(deviation.observaciones.trim())}>
-							<summary class="cursor-pointer text-sm">{deviation.observaciones.trim() ? 'Detalle métrico' : 'Añadir detalle métrico'}</summary>
-							<div class="mt-2">{@render detalleMetrico()}</div>
+						<details class="group/plegable-metrico col-span-full" open={Boolean(deviation.observaciones.trim())}>
+							<summary class="flex cursor-pointer list-none items-center gap-1.5 text-sm [&::-webkit-details-marker]:hidden">
+								<MetricDisclosureIcon class="text-[color:var(--muted-foreground)] group-open/plegable-metrico:rotate-90" />
+								<span>{deviation.observaciones.trim() ? 'Nota técnica' : 'Añadir nota técnica'}</span>
+							</summary>
+							<div class="mt-2">{@render notaTecnica()}</div>
 						</details>
 					{/if}
 					</div>

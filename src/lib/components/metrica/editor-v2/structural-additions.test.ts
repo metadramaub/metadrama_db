@@ -53,6 +53,33 @@ describe('extensión excepcional de un tramo atestiguado', () => {
 		expect(metricLengthError(rule(10), 1, 25, '', '', false, [exception(9, 13)])).not.toBeNull();
 	});
 
+	it.each(['fragmento_patron', 'otra_forma'] as const)(
+		'conserva las coplas y sus respuestas al recolocar el tramo como %s', (tratamiento) => {
+			const coplas = structuredClone(catalog);
+			Object.assign(coplas.configurations[0], { unidad_versos_min: 10, unidad_versos_max: 10 });
+			coplas.domain.sections = ['primera', 'segunda'].map((parte, indice) => ({
+				arquitectura_id: 'octosilaba', seccion_id: parte, nombre: parte,
+				orden: indice + 1, versos_min: 5, versos_max: 5, repeticiones_min: 1, repeticiones_max: 1
+			}));
+			const inicio = 1299;
+			const fin = 1403;
+			const iniciales = normalizeStructuredUnits(coplas, [], [], 'octosilaba', inicio, fin, [exception(1399, 1403)]);
+			const respuestas = iniciales.filter((u) => !u.realizacion_padre_id).map((u) => ({
+				realizacion_id: u.realizacion_id, grupo_eleccion_id: 'rima', opcion_eleccion_id: null,
+				valor_texto: 'abbab|ccddc', observaciones: null
+			}));
+			const desviaciones = [{ ...exception(1349, 1353), tratamiento_extension: tratamiento }];
+			const unidades = normalizeStructuredUnits(coplas, iniciales, respuestas, 'octosilaba', inicio, fin, desviaciones);
+			const raices = unidades.filter((u) => !u.realizacion_padre_id);
+			expect(raices.map((u) => u.realizacion_id)).toEqual(respuestas.map((r) => r.realizacion_id));
+			expect(unidades.filter((u) => u.realizacion_padre_id)).toHaveLength(20);
+			expect(raices[4]).toMatchObject({ v_ini: 1339, v_fin: 1348 });
+			expect(raices[5]).toMatchObject({ v_ini: 1354, v_fin: 1363 });
+			expect(metricStructureCoverage(inicio, fin, unidades, desviaciones).state).toBe('complete');
+			expect(normalizeStructuredUnits(coplas, unidades, respuestas, 'octosilaba', inicio, fin, desviaciones)).toEqual(unidades);
+		}
+	);
+
 	it.each([[17, 4, 17], [15, 3, 13]])(
 		'conserva las unidades completas ya anotadas al cambiar el final a %i', (end, completas, inicioExcepcion) => {
 			const unidades = normalizeStructuredUnits(catalog, [], [], 'octosilaba', 1, 16);

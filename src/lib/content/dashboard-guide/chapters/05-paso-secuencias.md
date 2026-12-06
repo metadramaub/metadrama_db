@@ -57,7 +57,7 @@ Al elegir la arquitectura, **Respuestas** indica cuántas preguntas obligatorias
 
 Cada pregunta lleva su ayuda al lado cuando la necesita. Las preguntas de posición (por ejemplo, qué versos llevan pie quebrado) se marcan directamente sobre la rejilla de versos.
 
-Si una pregunta de rima ofrece un esquema común, elígelo para las unidades que lo comparten y cambia la respuesta en la unidad que tenga otro. En la **copla real**, puedes escribir las dos quintillas en **Esquema de rima**, con cinco posiciones a cada lado de la barra vertical, como `abbab|ccddc`. Si completas ese campo, deja los selectores de las dos quintillas sin seleccionar.
+Si una pregunta de rima ofrece un esquema común, elígelo para las unidades que lo comparten y cambia la respuesta en la unidad que tenga otro. Si un tramo excepcional interrumpe el reparto, delimítalo primero para que **En todas** incluya las unidades de ambos lados. En la **copla real**, elige el esquema de cada quintilla. Si prefieres escribir las dos juntas, abre **Escribir el esquema de la copla completa** y usa cinco posiciones a cada lado de la barra vertical, como `abbab|ccddc`. Deja vacíos los selectores de las dos quintillas si usas esta opción.
 
 En la **seguidilla compuesta**, responde a la rima y a las vocales de la asonancia por separado en las partes que las pidan. La cuarteta puede llevar rima cruzada consonante. En el **soneto**, el esquema escrito se introduce en el bloque que describe, por ejemplo, en los tercetos.
 
@@ -71,6 +71,8 @@ En **Final acentual predominante**, marca **Mayoría de finales agudos** o **May
 
 Pulsa **Registrar una desviación** para anotar una diferencia respecto al patrón de la arquitectura. Si la arquitectura admite lo que observas, anótalo en **Respuestas**. Por ejemplo, la copla real de base octosilábica admite un hexasílabo en su décimo verso.
 
+El encabezado de cada desviación indica su tipo y sus versos. Púlsalo para plegar o abrir sus campos.
+
 Si el rango se aparta de la extensión esperada, el editor avisa en **Identificación métrica**. Si puede conservar unidades completas ya anotadas, el aviso indica cuántas se conservarán y qué versos quedan fuera del reparto. Revisa los límites y, si reconoces la forma, pulsa **Guardar igualmente**. Para precisar un tramo en **Estructura y número de versos**, elige qué quieres registrar y después delimita su rango. [Ejemplos de versos adicionales, fragmentos y formas integradas](/dashboard/guia/casos-raros-metrica#como-registro-una-laguna-o-una-diferencia-de-extension).
 
 Cada desviación declara:
@@ -79,7 +81,7 @@ Cada desviación declara:
 - **Relación con la norma**: qué le pasa. Si un verso es más corto o largo de lo esperado, elige **Menos sílabas de las esperadas** o **Más sílabas de las esperadas**.
 - Lo observado, cuando aplica (por ejemplo, qué metro tiene realmente el verso).
 - El rango de versos al que afecta, dentro del rango de la secuencia.
-- **Añadir detalle métrico** permite indicar un dato que no recogen los campos anteriores. La interpretación y el comentario crítico van en **Comentarios** de la secuencia, con el tipo **Observación pública**.
+- **Añadir nota técnica** permite anotar un dato métrico que los campos anteriores no recogen. La interpretación y el comentario crítico van en **Comentarios** de la secuencia, con el tipo **Observación pública**.
 
 Usa **Laguna textual** para marcar lugares de verso que quedan vacíos. Cada lugar cuenta como una posición del patrón. Si conoces cuántos faltan, reserva primero esas posiciones en la numeración de trabajo y luego márcalas. Si la edición imprime un verso recuperado de otro testimonio, anótalo como cualquier verso presente. Si se desconoce cuántos faltan, puedes indicarlo en una **Observación pública**. [Ejemplos y reglas de recuento](/dashboard/guia/casos-raros-metrica#como-registro-una-laguna-o-una-diferencia-de-extension).
 

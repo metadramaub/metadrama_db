@@ -78,7 +78,7 @@ observación pública.
 
 **Otra forma dentro de la tirada** identifica una estrofa integrada. La arquitectura y el
 esquema del catálogo se guardan en la desviación que delimita el tramo. También se puede
-escribir la rima observada o dejarla por precisar. **Fragmento de la misma forma** abre la
+escribir la rima observada o dejarla por precisar. **Tramo incompleto de la misma forma** abre la
 selección de posiciones del patrón. **Extensión excepcional, lectura por determinar** conserva
 el tramo y permite indicar si pertenece a la misma forma.
 La ficha muestra el tramo en el detalle de la secuencia. La tirada aporta una

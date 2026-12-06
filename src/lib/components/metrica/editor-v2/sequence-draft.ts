@@ -88,7 +88,7 @@ const DEVIATION_RELATIONS_BY_DIMENSION: Record<
 > = {
 	metro: ['menor_que_norma', 'mayor_que_norma', 'otra'],
 	rima: ['otra'],
-	estructura: ['falta', 'extension_excepcional', 'otra'],
+	estructura: ['falta', 'extension_excepcional'],
 	repeticion: ['falta', 'sobra', 'otra'],
 	rasgo: ['falta', 'sobra', 'otra']
 };
@@ -105,6 +105,9 @@ export function metricDeviationRelations(
 			? 'Laguna textual'
 			: DEVIATION_RELATION_LABELS[value]
 	}));
+	if (dimension === 'estructura' && current === 'otra') {
+		options.unshift({ value: current, label: 'Otra diferencia de estructura (anotación anterior)' });
+	}
 	if (dimension === 'estructura' && (current === 'menor_que_norma' || current === 'mayor_que_norma')) {
 		options.unshift({
 			value: current,

@@ -36,6 +36,12 @@ describe('vocabulario de las desviaciones', () => {
 		const relaciones = metricDeviationRelations('estructura').map((option) => option.value);
 		expect(relaciones).not.toContain('menor_que_norma');
 		expect(relaciones).not.toContain('mayor_que_norma');
+		expect(relaciones).not.toContain('otra');
+		expect(metricDeviationRelations('estructura', 'otra')[0]).toEqual({
+			value: 'otra',
+			label: 'Otra diferencia de estructura (anotación anterior)'
+		});
+		expect(defaultRelationFor('estructura', 'otra')).toBe('');
 		expect(metricDeviationRelations('estructura', 'menor_que_norma')[0]).toEqual({
 			value: 'menor_que_norma',
 			label: 'Menor extensión (anotación anterior)'
@@ -60,8 +66,8 @@ describe('vocabulario de las desviaciones', () => {
 		expect(repeticion).toEqual(['falta', 'sobra', 'otra']);
 	});
 
-	it('deja «Otra» disponible en todas, para lo que no encaje', () => {
-		for (const dimension of METRIC_DEVIATION_DIMENSIONS) {
+	it('deja «Otra» disponible en las dimensiones distintas de estructura', () => {
+		for (const dimension of METRIC_DEVIATION_DIMENSIONS.filter(({ value }) => value !== 'estructura')) {
 			const values = metricDeviationRelations(dimension.value).map((option) => option.value);
 			expect(values).toContain('otra');
 		}
