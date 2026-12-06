@@ -97,6 +97,8 @@ En *Triunfos de Amor y Fortuna*, Céfiro y Flora dicen sus nombres por separado 
 1. Registra los **vv. 2897–2901** como **Seguidilla — Simple**.
 2. En **Registrar una desviación**, elige **Estructura y número de versos → Número de versos distinto del esperado**. Marca el v. **2901** y elige **Misma forma → La estrofa incluye versos adicionales**.
 3. Abre **Medida y rima de los versos adicionales** y pulsa **Tomar del v. 2900**. El v. 2901 queda con cinco sílabas y la rima `a`, que tiene la asonancia *o-a*. En **Qué se va a registrar** se lee `7– 5a 7– 5a 5a`.
-4. Guarda los cinco versos y marca **Repetición** en el v. 2901. Usa **Cantado** en los versos que se cantan. [Caracterizaciones por rango](/dashboard/guia/paso-secuencias-metrica#caracterizaciones-por-rango).
+4. Guarda la secuencia si es nueva o has ampliado su rango. Pulsa **Marcar como repetición** en el registro del verso adicional. Se abre **Caracterizaciones** con **Repetición** y el v. 2901 ya seleccionados. Guarda la marca y usa **Cantado** en los versos que se cantan. [Caracterizaciones por rango](/dashboard/guia/paso-secuencias-metrica#caracterizaciones-por-rango).
 
-![Selección de Misma forma y La estrofa incluye versos adicionales para el v. 2901](/guia-editorial/triunfos-repeticion.png)
+![Registro del v. 2901 como verso adicional con el botón Marcar como repetición](/guia-editorial/triunfos-marcar-repeticion.jpg)
+
+![Diálogo de Caracterizaciones con Repetición y el v. 2901 preseleccionados](/guia-editorial/triunfos-caracterizacion-repeticion.jpg)

@@ -111,6 +111,7 @@
 		 *  por `onStateChange`. Para editar otra secuencia, remontar con `{#key}`. */
 		initialDraft: MetricSequenceDraft;
 		onStateChange?: (state: MetricSequenceEditorState) => void;
+		alMarcarRepeticion?: (rango: { v_ini: number; v_fin: number }) => void;
 		/**
 		 * El resto del formulario de la secuencia, que no es métrico: caracterizaciones por
 		 * rango, intervención de personajes, sinopsis. Se pinta a continuación de lo métrico,
@@ -2772,7 +2773,14 @@
 							</label>
 							{#if continuaElPatron(deviation)}
 								{@const referencia = referenciaAdicional(deviation)}
-									<p class="form-help sm:col-span-2 xl:col-span-6">Elige esta opción si los demás versos forman una estrofa completa. El tramo marcado cuenta en el pasaje.</p>
+								<p class="form-help col-span-full">Elige esta opción si los demás versos forman una estrofa completa. El tramo marcado cuenta en el pasaje.</p>
+								{#if props.alMarcarRepeticion}
+									<div class="col-span-full">
+										<button type="button" class="link-action text-sm" onclick={() => props.alMarcarRepeticion?.(deviation)}>
+											Marcar como repetición
+										</button>
+									</div>
+								{/if}
 								<details class="col-span-full border-l border-[color:var(--border)] pl-3"
 									open={untrack(() => Boolean(deviation.versos_adicionales?.length))}>
 									<summary class="cursor-pointer text-sm">Medida y rima de los versos adicionales</summary>

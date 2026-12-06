@@ -1064,6 +1064,21 @@
 		seccionesAbiertas = new Set(seccionesAbiertas).add(id);
 	}
 
+	async function marcarRepeticion(rango: { v_ini: number; v_fin: number }) {
+		if (props.readOnly || sidebarSaving) return;
+		const guardada = orderedSecuencias[editingIndex];
+		if (!guardada || rango.v_ini < guardada.v_ini || rango.v_fin > guardada.v_fin) {
+			pushToast('info', 'Guarda el rango de la secuencia antes de marcar la repetición.');
+			return;
+		}
+		const { v_ini, v_fin } = rango;
+		abrirSeccion('caracterizaciones');
+		await tick();
+		if (sidebarOpen && editingId === guardada.secuencia_id) {
+			caracterizaciones?.abrirRepeticion({ v_ini, v_fin });
+		}
+	}
+
 	/**
 	 * Cuántos comentarios tiene cada secuencia de la obra.
 	 *
@@ -1829,6 +1844,8 @@
 					catalog={props.catalogoMetrico as MetricCatalogForEditor}
 					initialDraft={borradorMetrico()}
 					onStateChange={recibirEstadoMetrico}
+					alMarcarRepeticion={!props.readOnly && props.caracterizacionRangoOptions.some((opcion) => opcion.termino === 'repeticion')
+						? marcarRepeticion : undefined}
 					bodyExtra={restoDelFormulario}
 					seccionAbierta={seccionesAbiertas.has('identificacion')}
 					alAlternarSeccion={() => alternarSeccion('identificacion')}

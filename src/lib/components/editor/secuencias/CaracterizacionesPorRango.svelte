@@ -240,29 +240,31 @@
 	 */
 	async function recargar() {
 		if (!browser) return;
+		const id = ++peticion;
 		if (!props.secuenciaId) {
 			items = [];
+			cargando = false;
 			return;
 		}
 		cargando = true;
-		const id = ++peticion;
-
-		const respuesta = await fetch(
-			`/api/obras/${props.obraId}/secuencias/${props.secuenciaId}/caracterizaciones`
-		);
-		if (id !== peticion) return;
-		cargando = false;
-
-		if (!respuesta.ok) {
-			const cuerpo = await respuesta.json().catch(() => ({}));
-			pushToast('error', cuerpo.message ?? 'No se pudieron cargar las caracterizaciones por rango');
-			return;
+		items = [];
+		try {
+			const respuesta = await fetch(
+				`/api/obras/${props.obraId}/secuencias/${props.secuenciaId}/caracterizaciones`
+			);
+			const carga = await respuesta.json().catch(() => ({}));
+			if (id !== peticion) return;
+			if (!respuesta.ok) {
+				pushToast('error', carga.message ?? 'No se pudieron cargar las caracterizaciones por rango');
+				return;
+			}
+			items = ordenar((carga.items ?? []) as CaracterizacionRangoItem[]);
+			notificarCanto();
+		} catch {
+			if (id === peticion) pushToast('error', 'No se pudieron cargar las caracterizaciones por rango');
+		} finally {
+			if (id === peticion) cargando = false;
 		}
-
-		const carga = await respuesta.json().catch(() => ({ items: [] }));
-		if (id !== peticion) return;
-		items = ordenar((carga.items ?? []) as CaracterizacionRangoItem[]);
-		notificarCanto();
 	}
 
 	function validar(avisar = true) {
@@ -320,12 +322,21 @@
 		return true;
 	}
 
-	export function abrirNueva() {
+	function abrirNueva(inicial = formInicial()) {
 		if (props.readOnly || !props.secuenciaId) return;
 		editandoId = null;
 		terminoNoOfrecido = null;
-		form = formInicial();
+		form = inicial;
 		modalAbierto = true;
+	}
+
+	export function abrirRepeticion(rango: Pick<FormState, 'v_ini' | 'v_fin'>) {
+		const tipo = props.opciones.find((opcion) => normalizarTermino(opcion.termino) === 'repeticion');
+		if (!tipo) return;
+		const existente = items.find((item) => item.tipo_caracterizacion_rango_id === tipo.termino_id
+			&& item.v_ini === rango.v_ini && item.v_fin === rango.v_fin);
+		if (existente) abrirEdicion(existente);
+		else abrirNueva({ ...rango, tipo_caracterizacion_rango_id: tipo.termino_id });
 	}
 
 	function abrirEdicion(caracterizacion: CaracterizacionRangoItem) {
@@ -357,8 +368,15 @@
 
 	async function guardar() {
 		if (!browser) return;
-		if (props.readOnly || guardando || !props.secuenciaId) return;
+		if (props.readOnly || cargando || guardando || !props.secuenciaId) return;
 		if (!validar(true)) return;
+		if (!editandoId && terminoElegido === 'repeticion' && items.some((item) =>
+			item.tipo_caracterizacion_rango_id === form.tipo_caracterizacion_rango_id &&
+			item.v_ini === form.v_ini && item.v_fin === form.v_fin)) {
+			cerrarModales();
+			pushToast('info', 'La repetición ya está marcada en ese rango.');
+			return;
+		}
 
 		guardando = true;
 		const editando = Boolean(editandoId);
@@ -444,7 +462,7 @@
 				{/if}
 			</span>
 		</h4>
-		<Button variant="secondary" onclick={abrirNueva} disabled={props.readOnly || !props.secuenciaId}>
+		<Button variant="secondary" onclick={() => abrirNueva()} disabled={props.readOnly || !props.secuenciaId}>
 			Añadir caracterización
 		</Button>
 	</div>
@@ -609,7 +627,7 @@
 				<Button variant="secondary" onclick={cerrarModales}>Cancelar</Button>
 				<Button
 					variant="success"
-					disabled={props.readOnly}
+					disabled={props.readOnly || cargando}
 					loading={guardando}
 					loadingLabel="Guardando…"
 					onclick={() => void guardar()}
