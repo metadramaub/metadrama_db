@@ -657,10 +657,37 @@
 			deviation.v_fin - deviation.v_ini + 1 < longitudDelPatron;
 	}
 
-	function puedeContinuarElPatron(deviation: MetricDeviationDraft): boolean {
-		const versosRestantes = draft.v_fin - draft.v_ini - (deviation.v_fin - deviation.v_ini);
-		return continuaElPatron(deviation) ||
-			versosRestantes >= (longitudDelPatron ?? selectedLengthRule?.minimo_versos ?? 1);
+	const opcionesDeEstructura = [
+		{ value: 'continuar_patron', label: 'Versos adicionales', rango: 'Rango de los versos adicionales' },
+		{ value: 'fragmento_patron', label: 'Fragmento de la misma forma', rango: 'Rango del fragmento' },
+		{ value: 'otra_forma', label: 'Otra forma dentro de la tirada', rango: 'Rango de la forma integrada' },
+		{ value: 'falta', label: 'Laguna textual', rango: 'Posiciones vacías' },
+		{ value: 'extension_excepcional', label: 'Extensión excepcional, lectura por determinar', rango: 'Rango de la excepción' },
+		{ value: 'otra', label: 'Otra diferencia de estructura', rango: 'Rango afectado' }
+	] as const;
+
+	function opcionDeEstructura(deviation: MetricDeviationDraft) {
+		if (continuaElPatron(deviation)) return 'continuar_patron';
+		if (esExtensionExcepcional(deviation) && deviation.tratamiento_extension !== 'misma_forma') {
+			return deviation.tratamiento_extension ?? 'extension_excepcional';
+		}
+		return deviation.relacion_norma;
+	}
+
+	function elegirOpcionDeEstructura(deviation: MetricDeviationDraft, opcion: string) {
+		if (opcion === 'continuar_patron' || opcion === 'fragmento_patron' || opcion === 'otra_forma') {
+			deviation.relacion_norma = 'extension_excepcional';
+			elegirTratamiento(deviation, opcion);
+			return;
+		}
+		deviation.relacion_norma = opcion as MetricDeviationDraft['relacion_norma'];
+		if (opcion === 'falta') setObserved(deviation, '');
+		elegirTratamiento(deviation, null);
+	}
+
+	function faltanVersosParaElPatron(deviation: MetricDeviationDraft): boolean {
+		const restantes = draft.v_fin - draft.v_ini - (deviation.v_fin - deviation.v_ini);
+		return restantes < (longitudDelPatron ?? selectedLengthRule?.minimo_versos ?? 1);
 	}
 
 	function elegirTratamiento(deviation: MetricDeviationDraft, tratamiento: MetricDeviationDraft['tratamiento_extension']) {
@@ -1807,6 +1834,9 @@
 			if (deviation.v_ini < draft.v_ini || deviation.v_fin > draft.v_fin) {
 				return `Las desviaciones deben quedar dentro del rango de la secuencia (${draft.v_ini}–${draft.v_fin}).`;
 			}
+			if (deviation.tratamiento_extension === 'continuar_patron' && faltanVersosParaElPatron(deviation)) {
+				return 'Acota el rango de los versos adicionales para dejar los versos que forman el patrón.';
+			}
 			if (deviation.arquitectura_del_tramo_id &&
 				!arquitecturasDelTramo(deviation).some((a) => a.arquitectura_id === deviation.arquitectura_del_tramo_id)) {
 				return `Revisa la forma elegida para el tramo ${deviation.v_ini}–${deviation.v_fin}.`;
@@ -2563,6 +2593,8 @@
 			{#each draft.desviaciones as deviation, deviationIndex}
 				{@const relaciones = metricDeviationRelations(deviation.dimension, deviation.relacion_norma)}
 				{@const esRima = deviation.dimension === 'rima'}
+				{@const esEstructura = deviation.dimension === 'estructura'}
+				{@const opcionEstructural = esEstructura ? opcionDeEstructura(deviation) : null}
 				{@const rimaComun = rimaComunPorFragmento.get(deviation)}
 				<div id={`desviacion-${deviationIndex}`} class="space-y-3 border-t border-[color:var(--border)] pt-3">
 					<!--
@@ -2618,7 +2650,22 @@
 							{/each}
 						</select>
 					</label>
-					{#if !esRima}
+					{#if esEstructura}
+						<label class="form-field xl:col-span-4">
+							<span class="form-label">¿Qué quieres registrar?</span>
+							<select class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
+								value={opcionEstructural}
+								onchange={(event) => elegirOpcionDeEstructura(deviation, event.currentTarget.value)}>
+								<option value="">Elige qué registrar</option>
+								{#each opcionesDeEstructura as opcion (opcion.value)}
+									<option value={opcion.value}>{opcion.label}</option>
+								{/each}
+								{#if opcionEstructural === 'menor_que_norma' || opcionEstructural === 'mayor_que_norma'}
+									<option value={opcionEstructural}>{relaciones.find((opcion) => opcion.value === opcionEstructural)?.label}</option>
+								{/if}
+							</select>
+						</label>
+					{:else if !esRima}
 						<label class="form-field xl:col-span-2">
 							<span class="form-label">Relación con la norma</span>
 							<select
@@ -2706,7 +2753,7 @@
 						decírselo al editor en el mismo instante en que pulsa el botón es regañarle por
 						no haber escrito todavía.
 					-->
-					{#if deviation.dimension && !deviation.relacion_norma}
+					{#if deviation.dimension && !esEstructura && !deviation.relacion_norma}
 						<p class="text-xs text-[color:var(--primary)] sm:col-span-2 xl:col-span-6">
 							Falta decir qué le pasa.
 						</p>
@@ -2716,30 +2763,40 @@
 						sin `min` siquiera, así que admitían cero y negativos, y nadie los miraba al
 						guardar: lo paraba la base, con un error crudo en vez de con un aviso.
 					-->
-					<label class="form-field">
-						<span class="form-label">V. inicial</span>
-						<input
-							type="number"
-							min={draft.v_ini}
-							max={draft.v_fin}
-							class="h-10 w-full border border-[color:var(--border)] px-2"
-							value={deviation.v_ini}
-							onchange={(event) =>
-								fijarRangoDeDesviacion(deviation, 'v_ini', Number(event.currentTarget.value))}
-						/>
-					</label>
-					<label class="form-field">
-						<span class="form-label">V. final</span>
-						<input
-							type="number"
-							min={deviation.v_ini}
-							max={draft.v_fin}
-							class="h-10 w-full border border-[color:var(--border)] px-2"
-							value={deviation.v_fin}
-							onchange={(event) =>
-								fijarRangoDeDesviacion(deviation, 'v_fin', Number(event.currentTarget.value))}
-						/>
-					</label>
+					{#snippet extremosDeLaDesviacion()}
+						<label class="form-field">
+							<span class="form-label">V. inicial</span>
+							<input
+								type="number"
+								min={draft.v_ini}
+								max={draft.v_fin}
+								class="h-10 w-full border border-[color:var(--border)] px-2"
+								value={deviation.v_ini}
+								onchange={(event) =>
+									fijarRangoDeDesviacion(deviation, 'v_ini', Number(event.currentTarget.value))}
+							/>
+						</label>
+						<label class="form-field">
+							<span class="form-label">V. final</span>
+							<input
+								type="number"
+								min={deviation.v_ini}
+								max={draft.v_fin}
+								class="h-10 w-full border border-[color:var(--border)] px-2"
+								value={deviation.v_fin}
+								onchange={(event) =>
+									fijarRangoDeDesviacion(deviation, 'v_fin', Number(event.currentTarget.value))}
+							/>
+						</label>
+					{/snippet}
+					{#if esEstructura && opcionEstructural}
+						<fieldset class="col-span-full grid gap-2 sm:grid-cols-2 xl:grid-cols-6">
+							<legend class="form-label mb-1">{opcionesDeEstructura.find((opcion) => opcion.value === opcionEstructural)?.rango ?? 'Rango afectado'}</legend>
+							{@render extremosDeLaDesviacion()}
+						</fieldset>
+					{:else if !esEstructura}
+						{@render extremosDeLaDesviacion()}
+					{/if}
 					{#if deviation.dimension === 'estructura' && deviation.relacion_norma === 'falta'}
 						<div class="form-help space-y-1 sm:col-span-2 xl:col-span-6">
 							<p>Marca las posiciones de verso vacías. Cada una cuenta en el patrón.</p>
@@ -2747,97 +2804,81 @@
 							<p>Si la edición imprime un verso recuperado de otro testimonio, anótalo como cualquier verso presente.</p>
 						</div>
 					{/if}
-					{#if esExtensionExcepcional(deviation)}
-						<label class="form-field sm:col-span-2 xl:col-span-3">
-							<span class="form-label">¿Cómo se interpreta este tramo?</span>
-							<select class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
-								value={deviation.tratamiento_extension === 'otra_forma' ? 'otra_forma' : deviation.tratamiento_extension ? 'misma_forma' : ''}
-								onchange={(event) => elegirTratamiento(deviation, (event.currentTarget.value || null) as MetricDeviationDraft['tratamiento_extension'])}>
-								<option value="">Por determinar</option>
-								<option value="misma_forma">Misma forma</option>
-								<option value="otra_forma">Otra forma dentro de la tirada</option>
-							</select>
+					{#if opcionEstructural === 'extension_excepcional'}
+						<label class="col-span-full flex items-center gap-2 text-sm">
+							<input type="checkbox" checked={deviation.tratamiento_extension === 'misma_forma'}
+								onchange={(event) => elegirTratamiento(deviation, event.currentTarget.checked ? 'misma_forma' : null)} />
+							El tramo pertenece a la misma forma
 						</label>
-						{#if deviation.tratamiento_extension && deviation.tratamiento_extension !== 'otra_forma'}
-							<label class="form-field sm:col-span-2 xl:col-span-3">
-								<span class="form-label">¿Qué ocurre con el patrón?</span>
-								<select class="h-10 w-full border border-[color:var(--border)] bg-white px-2 text-sm"
-									value={deviation.tratamiento_extension}
-									onchange={(event) => elegirTratamiento(deviation, event.currentTarget.value as MetricDeviationDraft['tratamiento_extension'])}>
-									<option value="misma_forma">Por determinar</option>
-									<option value="fragmento_patron">Se conserva parte de la estrofa</option>
-									{#if puedeContinuarElPatron(deviation)}
-										<option value="continuar_patron">La estrofa incluye versos adicionales</option>
-									{/if}
-								</select>
-							</label>
-							{#if continuaElPatron(deviation)}
-								{@const referencia = referenciaAdicional(deviation)}
-								<p class="form-help col-span-full">Elige esta opción si los demás versos forman una estrofa completa. El tramo marcado cuenta en el pasaje.</p>
-								{#if props.alMarcarRepeticion}
-									<div class="col-span-full">
-										<button type="button" class="link-action text-sm" onclick={() => props.alMarcarRepeticion?.(deviation)}>
-											Marcar como repetición
-										</button>
-									</div>
-								{/if}
-								<details class="col-span-full border-l border-[color:var(--border)] pl-3"
-									open={untrack(() => Boolean(deviation.versos_adicionales?.length))}>
-									<summary class="cursor-pointer text-sm">Medida y rima de los versos adicionales</summary>
-									<div class="mt-2 max-w-xl space-y-3">
-										{#each Array.from({ length: deviation.v_fin - deviation.v_ini + 1 }, (_, i) => deviation.v_ini + i) as verso (verso)}
-											{@const dato = deviation.versos_adicionales?.find((detalle) => detalle.verso === verso)}
-											{@const unidades = unidadesParaRimaAdicional(verso, unidadesDeRima)}
-											<div class="flex flex-wrap items-end gap-x-3 gap-y-2" role="group" aria-label={`Verso ${verso}`}>
-												<span class="self-center text-sm tabular-nums">v. {verso}</span>
-												<label class="form-field w-24">
-													<span class="form-label">Sílabas</span>
-													<input class="h-9 w-full border border-[color:var(--border)] px-2 text-sm" type="number" min="1" max="99"
-														value={dato?.silabas ?? ''} placeholder="—"
-														onchange={(event) => {
-															const silabas = event.currentTarget.valueAsNumber;
-															fijarDetalleAdicional(deviation, verso, { silabas: Number.isInteger(silabas) && silabas >= 1 && silabas <= 99 ? silabas : null });
-														}} />
-												</label>
-												<label class="form-field w-20">
-													<span class="form-label">Rima</span>
-													<input class="h-9 w-full border border-[color:var(--border)] px-2 text-sm" type="text" maxlength="1"
-														value={dato?.rima ?? ''} placeholder="—" aria-describedby={`ayuda-rima-adicional-${deviationIndex}`}
-														oninput={(event) => {
-															const texto = event.currentTarget.value.replace(/[–—]/gu, '-');
-															const rima = /^[A-Za-z-]$/u.test(texto) ? texto : null;
-															event.currentTarget.value = rima ?? '';
-															fijarDetalleAdicional(deviation, verso, { rima, unidad_rima: dato?.unidad_rima ?? (unidades.length === 1 ? unidades[0].v_ini : null) });
-														}} />
-												</label>
-												{#if dato?.rima && dato.rima !== '-' && (unidades.length > 1 ||
-													(dato.unidad_rima != null && !unidades.some((unidad) => unidad.v_ini === dato.unidad_rima)))}
-													<label class="form-field">
-														<span class="form-label">Rima de la estrofa</span>
-														<select class="h-9 border border-[color:var(--border)] bg-white px-2 text-sm" value={dato.unidad_rima ?? ''}
-															onchange={(event) => fijarDetalleAdicional(deviation, verso, { unidad_rima: Number(event.currentTarget.value) || null })}>
-															<option value="">Elige una estrofa</option>
-															{#each unidades as unidad}
-																<option value={unidad.v_ini}>Vv. {unidad.v_ini}–{unidad.v_fin}</option>
-															{/each}
-														</select>
-													</label>
-												{/if}
-												{#if referencia}
-													<button type="button" class="link-action my-1 text-xs"
-														onclick={() => fijarDetalleAdicional(deviation, verso, {
-															silabas: referencia.silabas ?? dato?.silabas ?? null,
-															rima: referencia.rima ?? dato?.rima ?? null,
-															unidad_rima: referencia.rima == null ? dato?.unidad_rima ?? null : referencia.unidad_rima
-														})}>Tomar del v. {referencia.verso}</button>
-												{/if}
-											</div>
-										{/each}
-										<p id={`ayuda-rima-adicional-${deviationIndex}`} class="form-help">Usa la letra de la estrofa. Un guion indica verso suelto. Puedes dejar los campos en blanco.</p>
-									</div>
-								</details>
-							{/if}
+					{/if}
+					{#if continuaElPatron(deviation)}
+						{@const referencia = referenciaAdicional(deviation)}
+						<p class="form-help col-span-full">
+							{#if faltanVersosParaElPatron(deviation)}Acota el rango de los versos adicionales para dejar los versos que forman el patrón.
+							{:else}Los versos adicionales cuentan en la secuencia. El patrón se comprueba con los demás versos.{/if}
+						</p>
+						{#if props.alMarcarRepeticion}
+							<div class="col-span-full">
+								<button type="button" class="link-action text-sm" onclick={() => props.alMarcarRepeticion?.(deviation)}>
+									Marcar como repetición
+								</button>
+							</div>
 						{/if}
+						<details class="col-span-full border-l border-[color:var(--border)] pl-3"
+							open={untrack(() => Boolean(deviation.versos_adicionales?.length))}>
+							<summary class="cursor-pointer text-sm">Medida y rima de los versos adicionales</summary>
+							<div class="mt-2 max-w-xl space-y-3">
+								{#each Array.from({ length: deviation.v_fin - deviation.v_ini + 1 }, (_, i) => deviation.v_ini + i) as verso (verso)}
+									{@const dato = deviation.versos_adicionales?.find((detalle) => detalle.verso === verso)}
+									{@const unidades = unidadesParaRimaAdicional(verso, unidadesDeRima)}
+									<div class="flex flex-wrap items-end gap-x-3 gap-y-2" role="group" aria-label={`Verso ${verso}`}>
+										<span class="self-center text-sm tabular-nums">v. {verso}</span>
+										<label class="form-field w-24">
+											<span class="form-label">Sílabas</span>
+											<input class="h-9 w-full border border-[color:var(--border)] px-2 text-sm" type="number" min="1" max="99"
+												value={dato?.silabas ?? ''} placeholder="—"
+												onchange={(event) => {
+													const silabas = event.currentTarget.valueAsNumber;
+													fijarDetalleAdicional(deviation, verso, { silabas: Number.isInteger(silabas) && silabas >= 1 && silabas <= 99 ? silabas : null });
+												}} />
+										</label>
+										<label class="form-field w-20">
+											<span class="form-label">Rima</span>
+											<input class="h-9 w-full border border-[color:var(--border)] px-2 text-sm" type="text" maxlength="1"
+												value={dato?.rima ?? ''} placeholder="—" aria-describedby={`ayuda-rima-adicional-${deviationIndex}`}
+												oninput={(event) => {
+													const texto = event.currentTarget.value.replace(/[–—]/gu, '-');
+													const rima = /^[A-Za-z-]$/u.test(texto) ? texto : null;
+													event.currentTarget.value = rima ?? '';
+													fijarDetalleAdicional(deviation, verso, { rima, unidad_rima: dato?.unidad_rima ?? (unidades.length === 1 ? unidades[0].v_ini : null) });
+												}} />
+										</label>
+										{#if dato?.rima && dato.rima !== '-' && (unidades.length > 1 ||
+											(dato.unidad_rima != null && !unidades.some((unidad) => unidad.v_ini === dato.unidad_rima)))}
+											<label class="form-field">
+												<span class="form-label">Rima de la estrofa</span>
+												<select class="h-9 border border-[color:var(--border)] bg-white px-2 text-sm" value={dato.unidad_rima ?? ''}
+													onchange={(event) => fijarDetalleAdicional(deviation, verso, { unidad_rima: Number(event.currentTarget.value) || null })}>
+													<option value="">Elige una estrofa</option>
+													{#each unidades as unidad}
+														<option value={unidad.v_ini}>Vv. {unidad.v_ini}–{unidad.v_fin}</option>
+													{/each}
+												</select>
+											</label>
+										{/if}
+										{#if referencia}
+											<button type="button" class="link-action my-1 text-xs"
+												onclick={() => fijarDetalleAdicional(deviation, verso, {
+													silabas: referencia.silabas ?? dato?.silabas ?? null,
+													rima: referencia.rima ?? dato?.rima ?? null,
+													unidad_rima: referencia.rima == null ? dato?.unidad_rima ?? null : referencia.unidad_rima
+												})}>Tomar del v. {referencia.verso}</button>
+										{/if}
+									</div>
+								{/each}
+								<p id={`ayuda-rima-adicional-${deviationIndex}`} class="form-help">Usa la letra de la estrofa. Un guion indica verso suelto. Puedes dejar los campos en blanco.</p>
+							</div>
+						</details>
 					{/if}
 					{#if esExtensionExcepcional(deviation) && deviation.tratamiento_extension === 'otra_forma'}
 						{@const arquitecturas = arquitecturasDelTramo(deviation)}

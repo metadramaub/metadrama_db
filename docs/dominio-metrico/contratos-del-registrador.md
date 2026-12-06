@@ -71,15 +71,16 @@ conserva la forma, el rango y las respuestas de secuencia. Si los límites ya an
 conservar unidades completas con su reparto, el aviso indica cuáles se conservan y en qué versos
 se registra la desviación. Si los límites son inciertos, la excepción abarca toda la secuencia.
 Cuando el editor reconoce el tramo excepcional dentro de una tirada, puede acotarlo en
-**Registrar una desviación**, en **Estructura → Número de versos distinto del esperado**. Cada tramo restante
+**Registrar una desviación → Estructura y número de versos**, eligiendo el caso antes de delimitarlo. Cada tramo restante
 debe cumplir la regla aplicable. Una tirada de 25 versos con una quintilla suelta en 11–15 puede
 conservar dos coplas reales, en 1–10 y 16–25. El comentario interpretativo se consigna en la
 observación pública.
 
 **Otra forma dentro de la tirada** identifica una estrofa integrada. La arquitectura y el
 esquema del catálogo se guardan en la desviación que delimita el tramo. También se puede
-escribir la rima observada o dejarla por precisar. Con **Misma forma**, **Se conserva parte
-de la estrofa** abre la selección de posiciones del patrón.
+escribir la rima observada o dejarla por precisar. **Fragmento de la misma forma** abre la
+selección de posiciones del patrón. **Extensión excepcional, lectura por determinar** conserva
+el tramo y permite indicar si pertenece a la misma forma.
 La ficha muestra el tramo en el detalle de la secuencia. La tirada aporta una
 secuencia al recuento y a las transiciones. El perfil toma la forma principal y el análisis
 conserva el dato del tramo para consultarlo.
@@ -111,7 +112,7 @@ Un verso suelto dentro de su secuencia puede asonar con un verso de la siguiente
 rima enlaza dos secuencias, indicamos en la **Observación pública** los versos y las asonancias
 que los unen. La rima por posición describe el patrón dentro de cada secuencia.
 
-**La estrofa incluye versos adicionales** se ofrece en **Misma forma**. Las posiciones señaladas
+**Versos adicionales** delimita los versos que se añaden al patrón. Las posiciones señaladas
 cuentan en el pasaje. El editor y la API comprueban la estrofa con los demás versos y conservan
 la correspondencia entre las posiciones del patrón y la numeración de trabajo. Los rangos
 solapados cuentan una sola vez. Las anotaciones antiguas `estructura / sobra` siguen siendo
