@@ -1161,7 +1161,10 @@
 		}
 	]);
 	let estadoMetrico = $state<MetricSequenceEditorState | null>(null);
-	let editorMetrico = $state<{ confirmarLongitudDeLaSecuencia: () => void }>();
+	let editorMetrico = $state<{
+		confirmarLongitudDeLaSecuencia: () => void;
+		confirmarRangoDeDesviacionEnEdicion: () => boolean;
+	}>();
 	let confirmacionLongitud: { confirmar: (aviso: string) => Promise<boolean> };
 	let metricaInicial = $state<string | null>(null);
 	const metricaActual = $derived(estadoMetrico ? JSON.stringify(estadoMetrico.draft) : null);

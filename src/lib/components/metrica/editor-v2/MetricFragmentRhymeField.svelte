@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 
+	type OpcionDeRima = { notacion: string; etiqueta: string };
+
 	const props = $props<{
 		id: string;
-		opciones: { notacion: string; etiqueta: string }[];
+		opciones: OpcionDeRima[];
 		valor?: string | null;
 		rimaComun?: string;
 		alCambiar: (valor: string | null) => void;
@@ -12,10 +14,10 @@
 
 	const ESCRITO = 'escrito';
 	let escribiendo = $state(false);
-	let campoEscrito: HTMLInputElement;
+	let campoEscrito = $state<HTMLInputElement | null>(null);
 	const tieneOpciones = $derived(props.opciones.length > 0);
 	const seleccion = $derived(
-		escribiendo || (props.valor && !props.opciones.some(({ notacion }) => notacion === props.valor))
+		escribiendo || (props.valor && !props.opciones.some(({ notacion }: OpcionDeRima) => notacion === props.valor))
 			? ESCRITO
 			: (props.valor ?? '')
 	);
