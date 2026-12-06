@@ -12,7 +12,7 @@
 	const overviewMetrics = $derived(data.overview ? [
 		{ label: 'Sin ficha', count: data.overview.sinFicha, href: '/dashboard/obras?scope=all&tipo=sin_ficha' },
 		{ label: 'Fichas básicas', count: data.overview.basicas, href: '/dashboard/obras?scope=all&tipo=basica' },
-		{ label: 'Fichas completas', count: data.overview.completas, href: '/dashboard/obras?scope=all&tipo=completa' }
+		{ label: 'Fichas normales', count: data.overview.normales, href: '/dashboard/obras?scope=all&tipo=normal' }
 	] : data.projectProgress ? [
 		{ label: 'Obras registradas', count: data.projectProgress.total },
 		{ label: 'En proceso', count: data.projectProgress.enProceso },
@@ -45,7 +45,7 @@
 				<div class="flex items-center gap-3">
 					<h2 class="font-display text-2xl">{data.overview ? 'Obras del proyecto' : 'Avance del proyecto'}</h2>
 					{#if data.overview}
-						{@render countBadge(data.overview.sinFicha + data.overview.basicas + data.overview.completas)}
+						{@render countBadge(data.overview.sinFicha + data.overview.basicas + data.overview.normales)}
 					{/if}
 				</div>
 				{#if data.overview}

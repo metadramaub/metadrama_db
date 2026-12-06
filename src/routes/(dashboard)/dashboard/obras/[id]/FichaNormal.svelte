@@ -32,7 +32,7 @@
 	import { runInternalSceneTransition } from '$lib/stores/scene-loader';
 	import { pushToast } from '$lib/stores/toast';
 
-	let { data } = $props<{ data: Extract<PageData, { pantalla: 'completa' }> }>();
+	let { data } = $props<{ data: Extract<PageData, { pantalla: 'normal' }> }>();
 
 	const TAB_IDS = ['datos', 'estructura', 'secuencias', 'autoria', 'observaciones', 'revision'] as const;
 	type TabId = (typeof TAB_IDS)[number];

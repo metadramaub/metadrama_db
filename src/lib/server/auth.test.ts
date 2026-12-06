@@ -18,7 +18,7 @@ function profile(roleTerm: string, userId = '00000000-0000-0000-0000-00000000000
 
 describe('buildObraCapabilities', () => {
 	it('solo el responsable y los gestores pueden iniciar un encargo pendiente',()=>{
-		const obra={editor_asignado:profile('editor').userId,tipo_ficha:'completa',procedencia_registro:'nuevo',inicio_elaboracion:null};
+		const obra={editor_asignado:profile('editor').userId,tipo_ficha:'normal',procedencia_registro:'nuevo',inicio_elaboracion:null};
 		expect(canStartComplete(profile('editor'),obra)).toBe(true);
 		expect(canStartComplete(profile('admin'),obra)).toBe(true);
 		expect(canStartComplete(profile('editor','00000000-0000-0000-0000-000000000099'),obra)).toBe(false);

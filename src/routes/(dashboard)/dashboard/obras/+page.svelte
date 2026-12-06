@@ -45,7 +45,7 @@
 	const tipos = [
 		{ id: 'sin_ficha', label: 'Sin ficha' },
 		{ id: 'basica', label: 'Básica' },
-		{ id: 'completa', label: 'Completa' }
+		{ id: 'normal', label: 'Normal' }
 	];
 	const ambitos = [{ id: 'mine', label: 'Mis obras' }, { id: 'all', label: 'Todas las obras' }];
 	const filtroActivo = $derived(Boolean(q || estado || editor || tipo || corpus || autor || desde != null || hasta != null));

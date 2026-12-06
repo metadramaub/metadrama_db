@@ -29,7 +29,7 @@ export async function createObras(
 				titulo: title.trim(),
 				titulo_normalizado: normalizeWorkTitle(title),
 				editor_asignado: editorId,
-				tipo_ficha: editorId ? 'completa' : 'sin_ficha',
+				tipo_ficha: editorId ? 'normal' : 'sin_ficha',
 				estado: draft.termino_id,
 				genero_id: genreId
 			}))

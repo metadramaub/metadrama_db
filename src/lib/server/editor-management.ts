@@ -1,4 +1,5 @@
 import { relacionObras } from '$lib/server/modelo-obras';
+import { TIPOS_FICHA_NORMAL } from '$lib/importador-metrico/tipo-ficha';
 import { modeloEditorialActivo } from '$lib/server/modelo-obras';
 import { error } from '@sveltejs/kit';
 import { requireEditorProfile } from '$lib/server/auth';
@@ -27,7 +28,7 @@ export async function loadAssignmentWorks(locals: App.Locals, soloDetalladas = f
 			.select(modeloEditorialActivo() ? 'obra_id,titulo,slug,estado,editor_asignado,updated_at,visible_publico,tipo_ficha,fecha_inicio_trad,fecha_fin_trad,dataciones,autores,corpus,importacion_id,inicio_elaboracion,procedencia_registro' : 'obra_id,titulo,slug,estado,editor_asignado,updated_at,visible_publico')
 			.order('obra_id')
 			.range(offset, offset + 499);
-		if(soloDetalladas && !modeloEditorialActivo()) query=query.eq('tipo_ficha','completa');
+		if(soloDetalladas && !modeloEditorialActivo()) query=query.in('tipo_ficha', TIPOS_FICHA_NORMAL);
 		const response=await query;
 		if (response.error) {
 			console.error('Error de consulta del inventario editorial', response.error);

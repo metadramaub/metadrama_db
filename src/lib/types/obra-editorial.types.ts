@@ -12,7 +12,7 @@ type CamposGarantizados =
 export type ObraEditorial = Omit<FilaGenerada, CamposGarantizados> & {
 	[K in Exclude<CamposGarantizados, 'tipo_ficha' | 'dataciones'>]: NonNullable<FilaGenerada[K]>;
 } & {
-	tipo_ficha: 'sin_ficha' | 'basica' | 'completa';
+	tipo_ficha: 'sin_ficha' | 'basica' | 'normal' | 'completa';
 	dataciones: Json;
 };
 

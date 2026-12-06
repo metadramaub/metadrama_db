@@ -1,4 +1,5 @@
 import { relacionObras } from '$lib/server/modelo-obras';
+import { TIPOS_FICHA_NORMAL } from '$lib/importador-metrico/tipo-ficha';
 import type { EditorProfile } from '$lib/types/obra.types';
 import type { Tables } from '$lib/types/database.types';
 import {
@@ -242,7 +243,7 @@ async function loadCommentContextLabels(
 export async function getDashboardKpis(locals: App.Locals, profile: EditorProfile, separarBasicas = false): Promise<DashboardKpis> {
 	const contar = () => {
 		const query = locals.supabase.from(relacionObras()).select('obra_id', { count: 'exact', head: true });
-		return separarBasicas ? query.eq('tipo_ficha', 'completa') : query;
+		return separarBasicas ? query.in('tipo_ficha', TIPOS_FICHA_NORMAL) : query;
 	};
 	const estadoIdsByTerm = await loadEstadoIdsByTerm(locals);
 	const borradorId = estadoIdsByTerm.get('borrador');
@@ -273,7 +274,7 @@ export async function getDashboardKpis(locals: App.Locals, profile: EditorProfil
 	}
 
 	let query = locals.supabase.from(relacionObras()).select('estado').eq('editor_asignado', profile.userId).limit(2000);
-	if (separarBasicas) query = query.eq('tipo_ficha', 'completa');
+	if (separarBasicas) query = query.in('tipo_ficha', TIPOS_FICHA_NORMAL);
 	const { data } = await query;
 	const rows = data ?? [];
 	const total = rows.length;
@@ -302,7 +303,7 @@ export async function getAssignedEditorObras(
 		.order('updated_at', { ascending: false })
 		.limit(200);
 
-	if (separarBasicas) query = query.eq('tipo_ficha', 'completa');
+	if (separarBasicas) query = query.in('tipo_ficha', TIPOS_FICHA_NORMAL);
 	const { data } = await query;
 	const rows = data ?? [];
 	const estadoMap = await loadEstadoTerms(
@@ -380,7 +381,7 @@ export async function getRecentActivity(
 		.order('created_at', { ascending: false })
 		.limit(300);
 
-	if (separarBasicas) stateChangesQuery = stateChangesQuery.eq('tipo_ficha', 'completa');
+	if (separarBasicas) stateChangesQuery = stateChangesQuery.in('tipo_ficha', TIPOS_FICHA_NORMAL);
 	if (scoped) {
 		if (scopeIds.length === 0) {
 			return [];
@@ -478,8 +479,8 @@ export async function getNotifications(
 		.limit(400);
 
 	if (separarBasicas) {
-		editAssignmentsQuery = editAssignmentsQuery.eq('tipo_ficha', 'completa');
-		stateChangesQuery = stateChangesQuery.eq('tipo_ficha', 'completa');
+		editAssignmentsQuery = editAssignmentsQuery.in('tipo_ficha', TIPOS_FICHA_NORMAL);
+		stateChangesQuery = stateChangesQuery.in('tipo_ficha', TIPOS_FICHA_NORMAL);
 	}
 
 	if (!admin) {
@@ -679,8 +680,8 @@ export async function countUnreadNotifications(
 	);
 
 	if (separarBasicas) {
-		editAssignmentsQuery = editAssignmentsQuery.eq('tipo_ficha', 'completa');
-		stateChangesQuery = stateChangesQuery.eq('tipo_ficha', 'completa');
+		editAssignmentsQuery = editAssignmentsQuery.in('tipo_ficha', TIPOS_FICHA_NORMAL);
+		stateChangesQuery = stateChangesQuery.in('tipo_ficha', TIPOS_FICHA_NORMAL);
 	}
 
 	if (!admin) {

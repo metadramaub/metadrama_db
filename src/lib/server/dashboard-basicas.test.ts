@@ -21,7 +21,7 @@ function entorno(conTipo = true) {
 		{
 			obra_id: 'detallada',
 			titulo: 'Detallada',
-			tipo_ficha: 'completa',
+			tipo_ficha: 'normal',
 			estado: 'borrador',
 			editor_asignado: 'editor'
 		},
@@ -49,6 +49,7 @@ function entorno(conTipo = true) {
 						return q;
 					},
 					in: (key: string, values: unknown[]) => {
+						if (key === 'tipo_ficha' && !conTipo) throw Error('No se esperaba un filtro por tipo');
 						rows = rows.filter((r) => values.includes(r[key as keyof typeof r]));
 						return q;
 					},
@@ -71,7 +72,7 @@ function entorno(conTipo = true) {
 }
 describe('contadores editoriales y fichas básicas', () => {
 	it.each(['admin', 'editor'])(
-		'el perfil %s cuenta solo las detalladas cuando se instala el importador',
+		'el perfil %s cuenta solo las fichas normales cuando se instala el importador',
 		async (role) => {
 			expect(await getDashboardKpis(entorno(), profile(role), true)).toEqual({
 				totalObras: 2,
@@ -81,7 +82,7 @@ describe('contadores editoriales y fichas básicas', () => {
 			});
 		}
 	);
-	it('las básicas asignadas no aparecen como fichas detalladas por completar', async () => {
+	it('las básicas asignadas no aparecen como fichas normales por completar', async () => {
 		expect(
 			(await getAssignedEditorObras(entorno(), profile('editor'), true)).map((r) => r.obraId)
 		).toEqual(['detallada', 'publicada']);

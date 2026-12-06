@@ -255,7 +255,7 @@ async function previsualizar(
 			...(data ?? []).map((o) => ({
 				obra_id: o.obra_id,
 				titulo: o.titulo,
-				tipo_ficha: 'completa' as const,
+				tipo_ficha: 'normal' as const,
 				autores: []
 			}))
 		);

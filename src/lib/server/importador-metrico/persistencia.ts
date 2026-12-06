@@ -40,7 +40,7 @@ const uuid = z.string().uuid();
 const coincidenciaSchema = z.object({
 	obra_id: uuid,
 	titulo: z.string(),
-	tipo_ficha: z.enum(['minima', 'basica', 'completa', 'sin_ficha']),
+	tipo_ficha: z.enum(['minima', 'basica', 'normal', 'completa', 'sin_ficha']),
 	autores: z.array(z.string())
 });
 export type CoincidenciaImportacion = z.infer<typeof coincidenciaSchema>;

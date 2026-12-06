@@ -13,7 +13,7 @@ import {
 import type { EditorProfile, ObraAccessFlags } from '$lib/types/obra.types';
 import type { ObraControlRow } from '$lib/types/control-obras.types';
 import { getEstadoTerm, getObraOrFail } from '$lib/server/obras';
-import { esFichaBasica, esObraSinFicha, requiereInicioCompleta } from '$lib/importador-metrico/tipo-ficha';
+import { esFichaBasica, esObraSinFicha, requiereInicioNormal } from '$lib/importador-metrico/tipo-ficha';
 
 type EventWithLocals = Pick<RequestEvent, 'locals'>;
 
@@ -96,7 +96,7 @@ export function canUseCustomAutoriaRanges(roleTerm: string): boolean {
 
 export function canStartComplete(profile: EditorProfile, obra: Pick<ObraControlRow, 'editor_asignado'> & Partial<ObraControlRow>): boolean {
 	return profile.activo && (isAdminOrIp(profile.roleTerm) || obra.editor_asignado === profile.userId)
-		&& (esObraSinFicha(obra) || requiereInicioCompleta(obra));
+		&& (esObraSinFicha(obra) || requiereInicioNormal(obra));
 }
 
 export function buildObraCapabilities(
@@ -107,7 +107,7 @@ export function buildObraCapabilities(
 ): ObraAccessFlags {
 	const adminOrIp = isAdminOrIp(profile.roleTerm);
 	const assignedEditor = obra.editor_asignado === profile.userId;
-	if (requiereInicioCompleta(obra)) {
+	if (requiereInicioNormal(obra)) {
 		return {canRead:adminOrIp||assignedEditor||assignedReviewer,canEditContent:false,canComment:false,
 			canReview:false,canChangeState:false,canPreviewPublicFicha:false,
 			canManageReviewers:adminOrIp,canToggleVisibility:false,canDeleteObra:adminOrIp};

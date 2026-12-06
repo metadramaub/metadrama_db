@@ -6,10 +6,10 @@ import { validationErrorResponse } from '$lib/server/http';
 import type { Tables } from '$lib/types/database.types';
 import { canManageAutoriaMetricProfile } from '$lib/utils/permissions';
 import { autoriaInputSchema } from '$lib/utils/validators';
-import { esFichaBasica, esObraSinFicha, requiereInicioCompleta } from '$lib/importador-metrico/tipo-ficha';
+import { esFichaBasica, esObraSinFicha, requiereInicioNormal } from '$lib/importador-metrico/tipo-ficha';
 
 function soloAutoriaGlobal(obra: object) {
-	return esObraSinFicha(obra) || esFichaBasica(obra) || requiereInicioCompleta(obra);
+	return esObraSinFicha(obra) || esFichaBasica(obra) || requiereInicioNormal(obra);
 }
 
 function buildValidationResponse(details: Array<{ path: string; message: string }>) {

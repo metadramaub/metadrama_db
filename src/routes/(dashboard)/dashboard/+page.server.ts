@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { TIPOS_FICHA_NORMAL } from '$lib/importador-metrico/tipo-ficha';
 import type { PageServerLoad } from './$types';
 import { getAssignedEditorObras, getNotifications, getPublishedAssignedSummary } from '$lib/server/dashboard';
 import { getInformesVisibles } from '$lib/server/migracion-informes';
@@ -17,20 +18,20 @@ export const load: PageServerLoad = async ({ locals, parent, depends }) => {
 		const listo = estados.find(({ termino }) => termino === 'listo_para_publicar')?.termino_id;
 		const contar = () => locals.supabase.from(relacionObras()).select('obra_id', { count: 'exact', head: true });
 		const publicado = estados.find(({ termino }) => termino === 'publicado')?.termino_id;
-		const [sinFicha, basicas, completas, listas, publicadas] = await Promise.all([
+		const [sinFicha, basicas, normales, listas, publicadas] = await Promise.all([
 			contar().eq('tipo_ficha', 'sin_ficha'),
 			contar().eq('tipo_ficha', 'basica'),
-			contar().eq('tipo_ficha', 'completa'),
-			listo ? contar().eq('tipo_ficha', 'completa').eq('estado', listo) : null,
-			publicado ? contar().eq('tipo_ficha', 'completa').eq('estado', publicado).eq('visible_publico', true) : null
+			contar().in('tipo_ficha', TIPOS_FICHA_NORMAL),
+			listo ? contar().in('tipo_ficha', TIPOS_FICHA_NORMAL).eq('estado', listo) : null,
+			publicado ? contar().in('tipo_ficha', TIPOS_FICHA_NORMAL).eq('estado', publicado).eq('visible_publico', true) : null
 		]);
-		if ([sinFicha, basicas, completas, listas, publicadas].some((result) => result?.error)) {
+		if ([sinFicha, basicas, normales, listas, publicadas].some((result) => result?.error)) {
 			throw error(500, 'No se pudo cargar el resumen de obras.');
 		}
 		return {
 			sinFicha: sinFicha.count ?? 0,
 			basicas: basicas.count ?? 0,
-			completas: completas.count ?? 0,
+			normales: normales.count ?? 0,
 			listas: listas?.count ?? 0,
 			publicadas: publicadas?.count ?? 0,
 			estadoListo: listo
@@ -47,8 +48,8 @@ export const load: PageServerLoad = async ({ locals, parent, depends }) => {
 			const contar = () => admin.from(relacionObras()).select('obra_id', { count: 'exact', head: true });
 			const [total, enProceso, publicadas, importadas] = await Promise.all([
 				contar(),
-				contar().eq('tipo_ficha', 'completa').not('editor_asignado', 'is', null).neq('estado', publicado),
-				contar().eq('tipo_ficha', 'completa').eq('estado', publicado).eq('visible_publico', true),
+				contar().in('tipo_ficha', TIPOS_FICHA_NORMAL).not('editor_asignado', 'is', null).neq('estado', publicado),
+				contar().in('tipo_ficha', TIPOS_FICHA_NORMAL).eq('estado', publicado).eq('visible_publico', true),
 				contar().eq('tipo_ficha', 'basica')
 			]);
 			if (total.error || enProceso.error || publicadas.error || importadas.error) return null;

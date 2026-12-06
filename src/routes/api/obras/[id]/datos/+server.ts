@@ -4,7 +4,7 @@ import type { RequestHandler } from './$types';
 import { getObraContext } from '$lib/server/auth';
 import { obraDatosPatchSchema } from '$lib/utils/validators';
 import { validationErrorResponse } from '$lib/server/http';
-import { esFichaBasica, esObraSinFicha, requiereInicioCompleta } from '$lib/importador-metrico/tipo-ficha';
+import { esFichaBasica, esObraSinFicha, requiereInicioNormal } from '$lib/importador-metrico/tipo-ficha';
 
 function normalizeTitulo(titulo: string) {
 	return titulo.normalize('NFD').replaceAll(/\p{M}/gu, '').trim().toLowerCase();
@@ -20,7 +20,7 @@ export const PATCH: RequestHandler = async ({ locals, params, request }) => {
 	}
 
 	const payload = parsed.data;
-	const soloDatos = esObraSinFicha(obra) || esFichaBasica(obra) || requiereInicioCompleta(obra);
+	const soloDatos = esObraSinFicha(obra) || esFichaBasica(obra) || requiereInicioNormal(obra);
 	if (soloDatos && payload.edicion !== undefined) {
 		return json({ message: 'La edición base se guarda desde la ficha.' }, { status: 409 });
 	}

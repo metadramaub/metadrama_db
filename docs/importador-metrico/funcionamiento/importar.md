@@ -27,7 +27,7 @@ No hay estados de «propuesta» o «revisada» que deba aprobar quien importa.
 
 El lápiz al final de la fila permite cambiar la identificación, arquitectura, remates y datos
 adicionales admitidos. Lo ya extraído debe quedar visible; «Añadir datos» es para incorporar
-información que aún no está registrada. No se exige la exhaustividad de la ficha detallada.
+información que aún no está registrada. No se exige la exhaustividad de la ficha normal.
 
 - Un cambio de forma produce otra secuencia. Dividir requiere límites explícitos; la nota de
   la edición puede proponer un corte, pero no autoriza a inventar posiciones.

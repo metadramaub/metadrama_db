@@ -41,7 +41,7 @@
 	{#if fixedEditor}
 		<p class="text-sm">Editor responsable: <strong>{editors.find((editor) => editor.user_id === defaultEditor)?.nombre_completo}</strong></p>
 	{:else}
-	<label class="form-field"><span class="form-label">Editor responsable de la completa</span><select class="w-full border border-[color:var(--border)] bg-white p-2" required={!allowUnassigned} bind:value={editorId} disabled={saving}><option value="">{allowUnassigned ? 'Sin encargo de completa' : 'Seleccionar editor'}</option>{#each activeEditors as editor}<option value={editor.user_id}>{editor.nombre_completo}</option>{/each}</select></label>
+	<label class="form-field"><span class="form-label">Editor responsable de la ficha normal</span><select class="w-full border border-[color:var(--border)] bg-white p-2" required={!allowUnassigned} bind:value={editorId} disabled={saving}><option value="">{allowUnassigned ? 'Sin encargo de ficha normal' : 'Seleccionar editor'}</option>{#each activeEditors as editor}<option value={editor.user_id}>{editor.nombre_completo}</option>{/each}</select></label>
 	{/if}
 	<label class="form-field"><span class="form-label">Títulos (uno por línea)</span><textarea class="work-titles w-full border border-[color:var(--border)] bg-white p-2" rows="5" placeholder={'Título de la primera obra\nTítulo de la segunda obra'} required bind:value={titles} disabled={saving}></textarea></label>
 	{#if message}<p role="alert" class="text-sm text-[color:var(--danger)]">{message}</p>{/if}

@@ -301,10 +301,10 @@
 								<a class={acciones + ' ' + accionNeutra} href={'/dashboard/importador?obra=' + obra.obra_id}
 									aria-label="Importar básica" title="Importar básica"><Upload size={16} aria-hidden="true" /></a>
 								{#if props.onStart}
-									{@render accion(FilePlus2, 'Iniciar completa', () => props.onStart?.(obra.obra_id), true)}
+									{@render accion(FilePlus2, 'Iniciar ficha normal', () => props.onStart?.(obra.obra_id), true)}
 								{/if}
 							{:else if obra.canStartComplete && props.onStart}
-								{@render accion(FilePlus2, 'Iniciar completa', () => {
+								{@render accion(FilePlus2, 'Iniciar ficha normal', () => {
 									if (obra.importacion_id) dispatch('open', obra.obra_id);
 									else props.onStart?.(obra.obra_id);
 								}, true)}

@@ -18,9 +18,9 @@
 
 <section class="card space-y-4 p-5">
 	<h1 class="text-lg font-semibold">{data.titulo}</h1>
-	<p>La ficha completa está encargada y todavía no se ha iniciado.</p>
+	<p>La ficha normal está encargada y todavía no se ha iniciado.</p>
 	{#if data.puedeIniciar}
-		<Button loading={guardando} onclick={iniciar}>Iniciar ficha completa</Button>
+		<Button loading={guardando} onclick={iniciar}>Iniciar ficha normal</Button>
 	{:else}
 		<p>El editor responsable iniciará la elaboración.</p>
 	{/if}

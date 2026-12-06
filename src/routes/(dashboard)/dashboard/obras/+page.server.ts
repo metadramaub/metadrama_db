@@ -7,7 +7,7 @@ import { resolveDashboardObrasScopePlan } from '$lib/server/dashboard-obras';
 import { loadAssignmentWorks } from '$lib/server/editor-management';
 import { error } from '@sveltejs/kit';
 import type { ObraControlRow } from '$lib/types/control-obras.types';
-import { esFichaBasica, esObraSinFicha, requiereInicioCompleta } from '$lib/importador-metrico/tipo-ficha';
+import { esFichaBasica, esObraSinFicha, normalizarTipoFicha, requiereInicioNormal, TIPOS_FICHA_NORMAL } from '$lib/importador-metrico/tipo-ficha';
 import { displayTerm } from '$lib/utils/vocabulario';
 import { formatObraAutoriaPropuestas } from '$lib/utils/autoria-format';
 import { z } from 'zod';
@@ -47,7 +47,7 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 		.from(relacionObras())
 		.select(modeloEditorialActivo() ? 'obra_id,titulo,slug,estado,editor_asignado,updated_at,visible_publico,tipo_ficha,fecha_inicio_trad,fecha_fin_trad,dataciones,autores,corpus,importacion_id,inicio_elaboracion,procedencia_registro' : OBRAS_LIST_SELECT)
 		.order('updated_at', { ascending: false });
-	if (capacidadImportador && !modeloEditorialActivo()) query = query.eq('tipo_ficha', 'completa');
+	if (capacidadImportador && !modeloEditorialActivo()) query = query.in('tipo_ficha', TIPOS_FICHA_NORMAL);
 
 	if (scope === 'mine') {
 		const scopePlan = resolveDashboardObrasScopePlan(scope, profile.userId, reviewerAssignedIds);
@@ -155,7 +155,7 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 		profile,
 		scope,
 		filtrosInicio: {
-			tipo: isAdminOrIp ? url.searchParams.get('tipo') ?? '' : '',
+			tipo: isAdminOrIp ? normalizarTipoFicha(url.searchParams.get('tipo')) ?? '' : '',
 			editor: isAdminOrIp ? url.searchParams.get('editor') ?? '' : '',
 			estado: isAdminOrIp ? url.searchParams.get('estado') ?? '' : ''
 		},
@@ -166,7 +166,7 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 			const estadoTerm = estadoItem?.termino.toLowerCase() ?? '';
 			const basica = esFichaBasica(obra);
 			const sinFicha = esObraSinFicha(obra);
-			const porIniciar = requiereInicioCompleta(obra);
+			const porIniciar = requiereInicioNormal(obra);
 			const estadoEditorial = basica || sinFicha ? null : porIniciar ? 'por_iniciar' : obra.estado;
 			const capabilities = buildObraCapabilities(
 				profile,
@@ -176,6 +176,7 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 			);
 			return {
 				...obra,
+				tipo_ficha: normalizarTipoFicha(obra.tipo_ficha),
 				autoriaLabel: autoriaPorObra.get(obra.obra_id),
 				puedeEditarMetadatos: isAdminOrIp && (sinFicha || basica || porIniciar),
 				canStartComplete: modeloEditorialActivo() && canStartComplete(profile, obra),
@@ -184,7 +185,7 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 				estadoTerm,
 				estadoEditorial,
 				estadoLabel: estadoEditorial === 'por_iniciar' ? 'Por iniciar' : estadoEditorial && estadoItem ? etiquetaEstado(estadoItem) : '—',
-				tipoFichaLabel: sinFicha ? 'Sin ficha' : basica ? 'Básica' : 'Completa',
+				tipoFichaLabel: sinFicha ? 'Sin ficha' : basica ? 'Básica' : 'Normal',
 				editorNombre: obra.editor_asignado
 					? (editoresMap.get(obra.editor_asignado) ?? 'Sin nombre')
 					: 'Sin asignar',

@@ -17,7 +17,7 @@ Una obra existe antes de tener ficha. `obras` conserva identidad, títulos y gé
 `obras_dataciones` reúne sus propuestas de fecha. Las propuestas de autoría y evidencias siguen
 en sus tablas actuales. Se reutilizan
 las evidencias tradicional y estilometría léxica, sin crear columnas paralelas por proveedor.
-Admin e IP pueden editar estos datos desde el listado antes de iniciar una ficha completa.
+Admin e IP pueden editar estos datos desde el listado antes de iniciar una ficha normal.
 La columna de autoría une con «y» a quienes integran una propuesta y con «o» las propuestas alternativas.
 
 `fichas_completas`, opcional y única por obra, reúne encargo, responsable, fecha de asignación,
@@ -73,11 +73,11 @@ elaboración de dos formas:
 
 - **Reutilizar jornadas y secuencias.** Se usa la edición base de la básica. Las formas y
   arquitecturas compatibles se muestran como propuestas en las secuencias que conservan su rango.
-  La ficha completa comienza sin anotaciones métricas confirmadas.
+  La ficha normal comienza sin anotaciones métricas confirmadas.
 - **Empezar desde cero.** Se elige la edición base. Se retiran las filas de estructura importadas
   tras comprobar sus dependencias y se conserva la ficha básica confirmada.
 
-La pantalla de la completa enlaza a la última básica corregida, en solo lectura. El registro
+La pantalla de la ficha normal enlaza a la última básica corregida, en solo lectura. El registro
 de importación conserva también la extracción original. La edición de la básica se abre en
 la misma ruta de obra, con las pestañas de datos, autoría y secuencias.
 
@@ -85,6 +85,11 @@ El listado global y la gestión de corpus/asignaciones son exclusivos de admin/I
 mantienen sus encargos y la consulta autorizada de la importación de origen. No se elimina
 incidentalmente el permiso de consulta de básicas concedido por la capacidad de importación.
 Las pertenencias a corpus son múltiples, sin jerarquías obligatorias. Plus es «Sin corpus».
+
+El inventario usa **Ficha básica** y **Ficha normal**. El contrato de `tipo_ficha` usa
+`basica`, `normal` y `sin_ficha`. El cambio de nombre de la ficha normal se calcula en la vista
+editorial, sobre las fichas ya guardadas. Para el despliegue, primero se publica la aplicación
+que admite ambos valores y después se aplica la migración `20261206122000`.
 
 ## Traslado de campos
 
@@ -95,10 +100,10 @@ Las pertenencias a corpus son múltiples, sin jerarquías obligatorias. Plus es 
 | `bibliografia`, `observaciones` | `fichas_completas` para el análisis del editor; las notas de importación permanecen en sus documentos |
 | `sin_figuras_donaire`, `sin_personajes_sobrenaturales`, `sin_eventos_sobrenaturales` | `fichas_completas`, con funciones y controles adaptados |
 | `estado`, `visible_publico`, `fecha_cambio_estado`, `fecha_publicacion`, `autor_ficha_publico` | `fichas_completas` |
-| `obras.tipo_ficha` | Proyección por importación y elaboración existentes; `basica` en contratos nuevos |
+| `obras.tipo_ficha` | `obras_editoriales.tipo_ficha` proyecta `normal`, `basica` o `sin_ficha` a partir de la ficha editorial o de la importación existentes |
 | `fecha_inicio_trad`, `fecha_fin_trad`, `fuente_fecha` | `obras_dataciones`, clase `referencia`, con fuente copiada literalmente |
 | `fecha_inicio_metadrama`, `fecha_fin_metadrama` | `obras_dataciones`, clase `metrica` |
-| Revisores e historial | Se conservan tablas y datos; obras_revisores exige una ficha completa mediante FK |
+| Revisores e historial | Se conservan tablas y datos; obras_revisores exige una ficha normal mediante FK |
 
 Título, variantes, slug y género siguen en `obras`. `total_versos` sigue ligado a la estructura
 de trabajo, sin duplicarlo en el nuevo registro.

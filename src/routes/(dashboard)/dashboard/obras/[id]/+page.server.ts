@@ -1,7 +1,7 @@
 import type { Actions, PageServerLoad } from './$types';
 import { error as httpError, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
-import { esFichaBasica, esObraSinFicha, requiereInicioCompleta } from '$lib/importador-metrico/tipo-ficha';
+import { esFichaBasica, esObraSinFicha, requiereInicioNormal } from '$lib/importador-metrico/tipo-ficha';
 import { cargarFichaBasica, guardarMetricaBasica } from '$lib/server/importador-metrico/ficha-basica';
 import { enunciationType } from '$lib/metrica/enunciation';
 import { countAutoriaGroupsWithProposals } from '$lib/server/autoria';
@@ -42,7 +42,7 @@ export const load: PageServerLoad = async ({ locals, params, depends, url }) => 
 		return { pantalla: 'basica' as const, obra, basica, generoOptions, roleTerm: profile.roleTerm,
 			editores: editores.data ?? [], pestaña };
 	}
-	if (requiereInicioCompleta(obra)) {
+	if (requiereInicioNormal(obra)) {
 		if (!obra.importacion_id) throw redirect(303, `/dashboard/obras/${obra.obra_id}/iniciar`);
 		return { pantalla: 'encargada' as const, obra,
 			puedeIniciar: gestor || obra.editor_asignado === profile.userId };
@@ -199,7 +199,7 @@ export const load: PageServerLoad = async ({ locals, params, depends, url }) => 
 		: null;
 
 	return {
-		pantalla: 'completa' as const,
+		pantalla: 'normal' as const,
 		propuestasBasica: (propuestasBasica?.data ?? []) as { secuencia_id: string; forma: string; arquitectura: string | null }[],
 		profile,
 		obra,
@@ -238,7 +238,7 @@ export const actions: Actions = {
 		if (!esFichaBasica(obra) || !obra.importacion_id) return fail(409, { mensaje: 'La básica ya no está en edición.' });
 		return guardarMetricaBasica(event, obra.importacion_id);
 	},
-	encargarCompleta: async (event) => {
+	encargarNormal: async (event) => {
 		const { obra, profile } = await getObraContext(event, event.params.id);
 		if (!['admin', 'ip'].includes(profile.roleTerm)) return fail(403, { mensaje: 'Solo admin o IP pueden encargar la ficha.' });
 		const formulario = await event.request.formData();

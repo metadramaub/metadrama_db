@@ -2,7 +2,7 @@
 
 Incorpora declaraciones métricas de ediciones críticas como fichas básicas privadas. La IA
 transcribe las fotos; el importador normaliza, permite corregir y guarda una copia de lo confirmado.
-Las fichas detalladas mantienen su anotación v2 y prevalecen al publicarse.
+Las fichas normales mantienen su anotación v2 y prevalecen al publicarse.
 
 ## Trabajo actual
 
