@@ -188,9 +188,14 @@ conserva cuatro unidades en *El prado de Valencia* (vv. 1456–1465, 1486–1495
 los vv. 1456–1460, 1491–1495, 1732–1736, 1927–1931 y 417–421. Cotejar con Ana las tiradas
 que contienen esos tramos, incluidas las coplas contiguas, para fijar dónde se emparejan las
 quintillas y dónde queda una suelta. Una inversión o un cambio de esquema puede mantener la
-agrupación de dos en dos. Cuando el análisis identifica una quintilla suelta integrada en la
-tirada, registrar su forma y su rima como parte de la secuencia de coplas reales.
-Queda por decidir en la reunión qué recuento debe mostrar por defecto el perfil métrico.
+agrupación de dos en dos. El cotejo y las correcciones de las obras corresponden a las editoras.
+
+**Revisar el registro de un tramo entre dos coplas reales.** El editor aplica juntos los dos
+extremos para evitar que un reparto provisional borre las respuestas de las coplas. Verificado
+en una vista de prueba con los límites de *Los amantes*, vv. 1299–1403, y el tramo en 1349–1353,
+tanto como fragmento de copla como quintilla integrada. Queda verificar el guardado y la
+reapertura en una ficha editorial con los esquemas cotejados, según el
+[criterio de anotación](../src/lib/content/dashboard-guide/chapters/13-casos-raros-metrica.md).
 
 **A11 · Comprobar cómo se muestran las rimas al reunir partes.** Revisar el renombrado de letras
 entre partes y el aviso de rimas compartidas (A5), incluido el caso en que una respuesta cubre

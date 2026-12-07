@@ -223,6 +223,9 @@ grados que conserva el componente de pantalla. Las formas pequeñas siguen figur
 Guardan **slugs** (`termino`) para filtrar por solapamiento (`&&`/GIN). La etiqueta visible se
 resuelve en lectura (§1.9):
 - **`formas_presentes`** — formas raíz presentes.
+- **`formas_busqueda`** amplía la faceta de formas del buscador con los tramos registrados como formas
+  integradas. Se deriva de `formas_presentes` y las desviaciones de la ficha precomputada. El perfil
+  sigue contando los versos bajo la forma principal de la secuencia.
 - **`tipos_forma_presentes`** — `forma_espanola` / `forma_italiana`, derivados de la tradición.
 - **`metros_presentes`** — **la unión de dos cosas**: los metros que la arquitectura fija en sus
   esquemas y los que la anotación responde. Hacen falta las dos: la medida de toda forma isosilábica

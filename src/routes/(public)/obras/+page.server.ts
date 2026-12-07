@@ -26,6 +26,22 @@ import { loadPublicArtifact, publicArtifactKeys } from '$lib/server/public-artif
 import type { Tables } from '$lib/types/database.types';
 import type { ObrasIndexArtifactItem, ObrasIndexArtifactPayload } from '$lib/types/public-artifacts.types';
 
+type ResumenRow = Pick<
+	Tables<'obras_resumen'>,
+	| 'autores'
+	| 'tramos'
+	| 'jornadas_tramos'
+	| 'cuadros_tramos'
+	| 'numero_efectivo_formas'
+	| 'densidad_transiciones'
+	| 'n_formas_distintas'
+	| 'formas_presentes'
+	| 'metros_presentes'
+	| 'tipos_forma_presentes'
+	| 'variaciones_presentes'
+	| 'subtipos_presentes'
+> & Pick<ObrasIndexArtifactItem, 'finales_acentuales_presentes' | 'formas_busqueda'>;
+
 type PublicCatalogObra = Pick<
 	ObraEditorial,
 	| 'obra_id'
@@ -73,7 +89,7 @@ type ObraRow = Pick<
 	| 'updated_at'
 	| 'visible_publico'
 	| 'editor_asignado'
->;
+> & { obras_resumen: ResumenRow | ResumenRow[] | null };
 
 function emptyFilterOptions(): CatalogFilterOptions {
 	return {
@@ -241,7 +257,7 @@ function buildMetricFacetOptions(
 	};
 }
 
-export const load: PageServerLoad = async ({ locals, setHeaders, url }) => {
+export const load = (async ({ locals, setHeaders, url }) => {
 	await requireSectionVisible(locals, 'catalogo');
 
 	const [viewer, sections, publicadoId] = await Promise.all([
@@ -302,6 +318,7 @@ export const load: PageServerLoad = async ({ locals, setHeaders, url }) => {
 				densidad_transiciones: item.densidad_transiciones,
 				n_formas_distintas: item.n_formas_distintas,
 				formas_presentes: item.formas_presentes,
+				formas_busqueda: item.formas_busqueda,
 				metros_presentes: item.metros_presentes,
 				tipos_forma_presentes: item.tipos_forma_presentes,
 				variaciones_presentes: item.variaciones_presentes,
@@ -314,7 +331,7 @@ export const load: PageServerLoad = async ({ locals, setHeaders, url }) => {
 			.from(relacionObrasPublicas())
 			.select(
 				'obra_id,slug,titulo,fecha_inicio_trad,fecha_fin_trad,fecha_inicio_metadrama,fecha_fin_metadrama,total_versos,genero_id,updated_at,visible_publico,editor_asignado,' +
-					'obras_resumen(autores,tramos,jornadas_tramos,cuadros_tramos,numero_efectivo_formas,densidad_transiciones,n_formas_distintas,formas_presentes,metros_presentes,tipos_forma_presentes,variaciones_presentes,subtipos_presentes)'
+					'obras_resumen(autores,tramos,jornadas_tramos,cuadros_tramos,numero_efectivo_formas,densidad_transiciones,n_formas_distintas,formas_presentes,formas_busqueda,metros_presentes,tipos_forma_presentes,variaciones_presentes,subtipos_presentes)'
 			)
 			.eq('estado', publicadoId)
 			.order('titulo');
@@ -359,53 +376,18 @@ export const load: PageServerLoad = async ({ locals, setHeaders, url }) => {
 		wantsMetricFilters ||
 		isCatalogMetricSortVisible(catalogVisibility) ||
 		isCatalogPerfilMetricoVisible(catalogVisibility);
-	type ResumenRow = Pick<
-		Tables<'obras_resumen'>,
-		| 'autores'
-		| 'tramos'
-		| 'jornadas_tramos'
-		| 'cuadros_tramos'
-		| 'numero_efectivo_formas'
-		| 'densidad_transiciones'
-		| 'n_formas_distintas'
-		| 'formas_presentes'
-		| 'metros_presentes'
-		| 'tipos_forma_presentes'
-		| 'variaciones_presentes'
-		| 'subtipos_presentes'
-	> & Pick<ObrasIndexArtifactItem, 'finales_acentuales_presentes'>;
-	/**
-	 * El resumen de una obra, que llegó incrustado en la consulta.
-	 *
-	 * **Y no sale del servidor si su sección está apagada.** El perfil venía antes de una consulta
-	 * aparte que solo se hacía cuando era visible; ahora llega siempre —viaja con la obra—, así que
-	 * la puerta se pone aquí: una sección apagada devuelve `null`, no un `{#if}` en la pantalla.
-	 */
-	const resumenDe = (obra: ObraRow): ResumenRow | null => {
-		if (!wantsMetric) return null;
-		const incrustado = (obra as unknown as { obras_resumen?: ResumenRow | ResumenRow[] | null })
-			.obras_resumen;
-		return (Array.isArray(incrustado) ? incrustado[0] : incrustado) ?? null;
-	};
-
-	/** Quién firma, que no depende de la sección métrica. */
-	const autoresDe = (obra: ObraRow): string[] => {
-		const incrustado = (obra as unknown as { obras_resumen?: ResumenRow | ResumenRow[] | null })
-			.obras_resumen;
-		const fila = Array.isArray(incrustado) ? incrustado[0] : incrustado;
-		return [...(fila?.autores ?? [])].sort((a, b) => a.localeCompare(b, 'es'));
-	};
 
 	const obras: PublicCatalogObra[] = obraRows.map((fila): PublicCatalogObra => {
-		const { editor_asignado, genero_id, ...obra } = fila;
-		const resumen = resumenDe(fila);
+		const { editor_asignado, genero_id, obras_resumen, ...obra } = fila;
+		const incrustado = Array.isArray(obras_resumen) ? obras_resumen[0] : obras_resumen;
+		const resumen = wantsMetric ? incrustado : null;
 		return {
 			...obra,
 			genero_term: genero_id ? (generoTermById.get(genero_id) ?? null) : null,
 			es_obra_asignada: Boolean(viewer.userId) && editor_asignado === viewer.userId,
 			// **Quién firma viene guardado.** Solo cuenta el grupo de atribución con una sola
 			// propuesta, que es la regla que este mismo cargador aplicaba reconstruyéndola.
-			autoria_autores: autoresDe(fila),
+			autoria_autores: [...(incrustado?.autores ?? [])].sort((a, b) => a.localeCompare(b, 'es')),
 			tramos: (resumen?.tramos as CatalogTramo[] | null) ?? null,
 			jornadas_tramos: (resumen?.jornadas_tramos as CatalogStructureTramo[] | null) ?? null,
 			cuadros_tramos: (resumen?.cuadros_tramos as CatalogStructureTramo[] | null) ?? null,
@@ -414,7 +396,7 @@ export const load: PageServerLoad = async ({ locals, setHeaders, url }) => {
 			n_formas_distintas: resumen?.n_formas_distintas ?? null,
 			// Las facetas solo se serializan al cliente si el panel de filtros métricos
 			// es visible (respeta scope_minimo y evita payload innecesario).
-			formas_presentes: wantsMetricFilters ? (resumen?.formas_presentes ?? null) : null,
+			formas_presentes: wantsMetricFilters ? (resumen?.formas_busqueda ?? resumen?.formas_presentes ?? null) : null,
 			metros_presentes: wantsMetricFilters ? (resumen?.metros_presentes ?? null) : null,
 			tipos_forma_presentes: wantsMetricFilters ? (resumen?.tipos_forma_presentes ?? null) : null,
 			finales_acentuales_presentes: wantsMetricFilters ? (resumen?.finales_acentuales_presentes ?? null) : null,
@@ -456,4 +438,4 @@ export const load: PageServerLoad = async ({ locals, setHeaders, url }) => {
 		filterOptions,
 		initialFilters: parseCatalogFilters(url.searchParams, filterOptions, catalogVisibility)
 	};
-};
+}) satisfies PageServerLoad;

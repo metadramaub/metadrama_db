@@ -3492,6 +3492,7 @@ export type Database = {
           cuadros_tramos: Json | null
           densidad_transiciones: number | null
           ficha: Json | null
+          formas_busqueda: string[]
           formas_presentes: string[] | null
           intervencion_donaire: string | null
           intervencion_femenina: string | null
@@ -3523,6 +3524,7 @@ export type Database = {
           cuadros_tramos?: Json | null
           densidad_transiciones?: number | null
           ficha?: Json | null
+          formas_busqueda?: never
           formas_presentes?: string[] | null
           intervencion_donaire?: string | null
           intervencion_femenina?: string | null
@@ -3553,6 +3555,7 @@ export type Database = {
           cuadros_tramos?: Json | null
           densidad_transiciones?: number | null
           ficha?: Json | null
+          formas_busqueda?: never
           formas_presentes?: string[] | null
           intervencion_donaire?: string | null
           intervencion_femenina?: string | null
@@ -5026,6 +5029,10 @@ export type Database = {
           >
         }
         Returns: string
+      }
+      formas_busqueda_de_la_ficha: {
+        Args: { p_ficha: Json; p_formas: string[] }
+        Returns: string[]
       }
       formas_de_la_obra: {
         Args: { p_obra_id: string }

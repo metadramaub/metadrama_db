@@ -37,6 +37,7 @@ export type ObrasIndexArtifactItem = {
 	densidad_transiciones: number | null;
 	n_formas_distintas: number | null;
 	formas_presentes: string[];
+	formas_busqueda?: string[];
 	metros_presentes: string[];
 	tipos_forma_presentes: string[];
 	variaciones_presentes: string[];
