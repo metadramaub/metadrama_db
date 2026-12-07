@@ -43,6 +43,11 @@
 	let jornadas = $state(untrack(() => [...props.jornadasInitial]));
 	let cuadros = $state(untrack(() => [...props.cuadrosInitial]));
 
+	$effect(() => {
+		jornadas = [...props.jornadasInitial];
+		cuadros = [...props.cuadrosInitial];
+	});
+
 	type SidebarMode = 'jornada-new' | 'jornada-edit' | 'cuadro-new' | 'cuadro-edit' | null;
 	type ActiveSidebarMode = Exclude<SidebarMode, null>;
 	type JornadaFormState = {
@@ -51,8 +56,6 @@
 		v_fin: number;
 	};
 	type CuadroFormState = {
-		jornada_id: string;
-		cuadro_num: number;
 		v_ini: number;
 		v_fin: number;
 	};
@@ -67,7 +70,7 @@
 	};
 	type PendingSidebarAction =
 		| { kind: 'new-jornada' }
-		| { kind: 'new-cuadro'; jornada: EditorJornadaRow }
+		| { kind: 'new-cuadro' }
 		| { kind: 'jornada'; target: EditorJornadaRow }
 		| { kind: 'cuadro'; target: EditorCuadroRow };
 	type DeleteTarget = {
@@ -98,12 +101,7 @@
 		v_fin: 2
 	});
 
-	let cuadroForm = $state<CuadroFormState>({
-		jornada_id: untrack(() => props.jornadasInitial[0]?.jornada_id ?? ''),
-		cuadro_num: 1,
-		v_ini: untrack(() => props.jornadasInitial[0]?.v_ini ?? 1),
-		v_fin: untrack(() => props.jornadasInitial[0]?.v_fin ?? 2)
-	});
+	let cuadroForm = $state<CuadroFormState>({ v_ini: 1, v_fin: 1 });
 
 	function sortByVIni<T extends { v_ini: number }>(items: T[]): T[] {
 		return [...items].sort((a, b) => a.v_ini - b.v_ini);
@@ -120,7 +118,7 @@
 		return cuadros.find((item) => item.cuadro_id === cuadroId) ?? null;
 	}
 
-	function getCuadros(jornadaId: string) {
+	function getCuadros(jornadaId: string | null) {
 		return sortByVIni(cuadros.filter((item) => item.jornada_id === jornadaId));
 	}
 
@@ -129,14 +127,6 @@
 		return maxVFin > 0 ? maxVFin + 1 : 1;
 	}
 
-	function getSuggestedCuadroStart(jornadaId: string): number {
-		const jornada = getJornadaById(jornadaId);
-		if (!jornada) return 1;
-		const maxVFin = cuadros
-			.filter((item) => item.jornada_id === jornadaId)
-			.reduce((max, item) => Math.max(max, Number(item.v_fin) || 0), 0);
-		return maxVFin > 0 ? maxVFin + 1 : jornada.v_ini;
-	}
 
 	function emitStructureChange() {
 		props.onStructureChange?.({
@@ -154,15 +144,9 @@
 		};
 	}
 
-	function resetCuadroForm(jornadaId?: string) {
-		const selectedJornadaId = jornadaId ?? jornadas[0]?.jornada_id ?? '';
-		const suggestedStart = getSuggestedCuadroStart(selectedJornadaId);
-		cuadroForm = {
-			jornada_id: selectedJornadaId,
-			cuadro_num: selectedJornadaId ? getCuadros(selectedJornadaId).length + 1 : 1,
-			v_ini: suggestedStart,
-			v_fin: suggestedStart + 1
-		};
+	function resetCuadroForm() {
+		const inicio = cuadros.reduce((max, cuadro) => Math.max(max, cuadro.v_fin), 0) + 1;
+		cuadroForm = { v_ini: inicio, v_fin: inicio };
 	}
 
 	function sidebarSnapshot(): string {
@@ -179,8 +163,6 @@
 			return JSON.stringify({
 				mode: sidebarMode,
 				id: editingCuadroId,
-				jornada_id: cuadroForm.jornada_id,
-				cuadro_num: Number(cuadroForm.cuadro_num),
 				v_ini: Number(cuadroForm.v_ini),
 				v_fin: Number(cuadroForm.v_fin)
 			});
@@ -218,8 +200,6 @@
 			Number.isFinite(Number(jornada?.v_ini)) &&
 			Number.isFinite(Number(jornada?.v_fin)) &&
 			Boolean(cuadro) &&
-			typeof cuadro?.jornada_id === 'string' &&
-			Number.isFinite(Number(cuadro?.cuadro_num)) &&
 			Number.isFinite(Number(cuadro?.v_ini)) &&
 			Number.isFinite(Number(cuadro?.v_fin))
 		);
@@ -247,7 +227,8 @@
 	function restoreLocalDraft() {
 		if (!draftRecovery) return;
 		jornadaForm = { ...draftRecovery.draft.value.jornadaForm };
-		cuadroForm = { ...draftRecovery.draft.value.cuadroForm };
+		const { v_ini, v_fin } = draftRecovery.draft.value.cuadroForm;
+		cuadroForm = { v_ini, v_fin };
 		draftRecovery = null;
 		pushToast('info', 'Borrador local recuperado. Pulsa Guardar para enviarlo a Supabase.');
 	}
@@ -284,8 +265,6 @@
 
 	function parseCuadroPayload() {
 		return {
-			jornada_id: cuadroForm.jornada_id,
-			cuadro_num: Number(cuadroForm.cuadro_num),
 			v_ini: Number(cuadroForm.v_ini),
 			v_fin: Number(cuadroForm.v_fin)
 		};
@@ -306,15 +285,7 @@
 
 	function validateCuadroForm(showToast = true) {
 		const payload = parseCuadroPayload();
-		if (!payload.jornada_id) {
-			if (showToast) pushToast('error', 'Selecciona una jornada');
-			return false;
-		}
-		if (!Number.isFinite(payload.cuadro_num) || payload.cuadro_num < 1) {
-			if (showToast) pushToast('error', 'Cuadro inválido');
-			return false;
-		}
-		if (!Number.isFinite(payload.v_ini) || !Number.isFinite(payload.v_fin) || payload.v_ini >= payload.v_fin) {
+		if (!Number.isInteger(payload.v_ini) || !Number.isInteger(payload.v_fin) || payload.v_ini < 1 || payload.v_ini > payload.v_fin) {
 			if (showToast) pushToast('error', 'Rango de versos inválido');
 			return false;
 		}
@@ -354,6 +325,7 @@
 
 		const result = await response.json();
 		const savedJornada = result.jornada as EditorJornadaRow;
+		cuadros = result.cuadros;
 
 		if (wasEditing && editingJornadaId) {
 			jornadas = sortByVIni(
@@ -398,24 +370,11 @@
 		}
 
 		const result = await response.json();
-		const savedCuadro = result.cuadro as EditorCuadroRow;
-
-		if (wasEditing && editingCuadroId) {
-			cuadros = sortByVIni(
-				cuadros.map((item) => (item.cuadro_id === editingCuadroId ? savedCuadro : item))
-			);
-		} else {
-			cuadros = sortByVIni([...cuadros, savedCuadro]);
-			editingCuadroId = savedCuadro.cuadro_id;
+		cuadros = result.cuadros;
+		if (!wasEditing) {
+			editingCuadroId = result.cuadro.cuadro_id;
 			sidebarMode = 'cuadro-edit';
 		}
-
-		cuadroForm = {
-			jornada_id: savedCuadro.jornada_id,
-			cuadro_num: savedCuadro.cuadro_num,
-			v_ini: savedCuadro.v_ini,
-			v_fin: savedCuadro.v_fin
-		};
 
 		emitStructureChange();
 		pushToast('success', wasEditing ? 'Cuadro actualizado' : 'Cuadro creado');
@@ -499,11 +458,11 @@
 		prepareLocalDraftRecovery();
 	}
 
-	function openNewCuadro(jornada: EditorJornadaRow) {
+	function openNewCuadro() {
 		if (props.readOnly) return;
 		editingJornadaId = null;
 		editingCuadroId = null;
-		resetCuadroForm(jornada.jornada_id);
+		resetCuadroForm();
 		sidebarMode = 'cuadro-new';
 		setSidebarBaselineFromCurrent();
 		pendingSidebarAction = null;
@@ -515,8 +474,6 @@
 		editingJornadaId = null;
 		editingCuadroId = cuadro.cuadro_id;
 		cuadroForm = {
-			jornada_id: cuadro.jornada_id,
-			cuadro_num: cuadro.cuadro_num,
 			v_ini: cuadro.v_ini,
 			v_fin: cuadro.v_fin
 		};
@@ -535,13 +492,13 @@
 		openNewJornada();
 	}
 
-	function requestOpenNewCuadro(jornada: EditorJornadaRow) {
+	function requestOpenNewCuadro() {
 		if (props.readOnly || sidebarSaving) return;
 		if (sidebarMode && refreshSidebarDirty()) {
-			pendingSidebarAction = { kind: 'new-cuadro', jornada };
+			pendingSidebarAction = { kind: 'new-cuadro' };
 			return;
 		}
-		openNewCuadro(jornada);
+		openNewCuadro();
 	}
 
 	function requestOpenEditJornada(jornada: EditorJornadaRow) {
@@ -600,7 +557,7 @@
 			return;
 		}
 		if (action.kind === 'new-cuadro') {
-			openNewCuadro(action.jornada);
+			openNewCuadro();
 			return;
 		}
 		if (action.kind === 'jornada') {
@@ -634,7 +591,7 @@
 			kind: 'jornada',
 			id: jornada.jornada_id,
 			title: `Eliminar Jornada ${jornada.jornada_num}`,
-			description: 'Se eliminarán también los cuadros asociados.'
+			description: 'Se conservarán los cuadros de esta jornada.'
 		};
 	}
 
@@ -664,7 +621,7 @@
 					return;
 				}
 				jornadas = jornadas.filter((item) => item.jornada_id !== target.id);
-				cuadros = cuadros.filter((item) => item.jornada_id !== target.id);
+				cuadros = (await response.json()).cuadros;
 				if (editingJornadaId === target.id) {
 					performCloseSidebar();
 				}
@@ -678,7 +635,7 @@
 					pushToast('error', body.message ?? 'No se pudo eliminar el cuadro');
 					return;
 				}
-				cuadros = cuadros.filter((item) => item.cuadro_id !== target.id);
+				cuadros = (await response.json()).cuadros;
 				if (editingCuadroId === target.id) {
 					performCloseSidebar();
 				}
@@ -733,7 +690,7 @@
 		const mode = sidebarMode;
 		const readOnly = props.readOnly;
 		const trackJornada = `${jornadaForm.jornada_num}|${jornadaForm.v_ini}|${jornadaForm.v_fin}`;
-		const trackCuadro = `${cuadroForm.jornada_id}|${cuadroForm.cuadro_num}|${cuadroForm.v_ini}|${cuadroForm.v_fin}`;
+		const trackCuadro = `${cuadroForm.v_ini}|${cuadroForm.v_fin}`;
 		void trackJornada;
 		void trackCuadro;
 
@@ -772,18 +729,150 @@
 	});
 </script>
 
+{#snippet camposCuadro()}
+	<label class="grid gap-1">
+		<span class="text-xs text-[color:var(--muted-foreground)]">Verso inicial</span>
+		<input
+			type="number"
+			min="1"
+			bind:value={cuadroForm.v_ini}
+			disabled={props.readOnly || sidebarSaving}
+			onkeydown={handleInlineRangeKeydown}
+			class="w-28 rounded-md border border-[color:var(--border)] bg-white px-2 py-1.5"
+		/>
+	</label>
+	<label class="grid gap-1">
+		<span class="text-xs text-[color:var(--muted-foreground)]">Verso final</span>
+		<input
+			type="number"
+			min="1"
+			bind:value={cuadroForm.v_fin}
+			disabled={props.readOnly || sidebarSaving}
+			onkeydown={handleInlineRangeKeydown}
+			class="w-28 rounded-md border border-[color:var(--border)] bg-white px-2 py-1.5"
+		/>
+	</label>
+{/snippet}
+
+{#snippet listaCuadros(items: EditorCuadroRow[])}
+	<div class="bg-white">
+		{#each items as cuadro (cuadro.cuadro_id)}
+			<div
+				class={`border-t px-3 py-2 text-sm first:border-t-0 ${
+					structureOverlapIds.has(cuadro.cuadro_id)
+						? 'border-[color:var(--danger)] bg-red-50'
+						: 'border-[color:var(--border)]'
+				}`}
+			>
+				<div class="flex flex-wrap items-start justify-between gap-3">
+					{#if sidebarMode === 'cuadro-edit' && editingCuadroId === cuadro.cuadro_id}
+						<div class="flex min-w-0 flex-wrap items-end gap-3">
+							<span class="pb-2 font-medium">Cuadro {cuadro.cuadro_num}</span>
+							{@render camposCuadro()}
+						</div>
+					{:else}
+						<div class="min-w-0">
+							<span class="font-medium">Cuadro {cuadro.cuadro_num}</span>
+							<span class="ml-2 text-xs text-[color:var(--muted-foreground)]">
+								vv. {cuadro.v_ini}-{cuadro.v_fin}
+							</span>
+						</div>
+					{/if}
+					<div class="flex items-center gap-1">
+						{#if sidebarMode === 'cuadro-edit' && editingCuadroId === cuadro.cuadro_id}
+							{#if !props.readOnly}
+								<Button
+									variant="success"
+								onclick={() => void saveInlineStructure()}
+									disabled={sidebarSaving}
+									loading={sidebarSaving}
+									loadingLabel="Guardando…"
+								>
+									Guardar
+								</Button>
+							{/if}
+							<Button variant="secondary" onclick={cancelInlineEdit} disabled={sidebarSaving}>Cancelar</Button>
+						{:else}
+							<button
+								type="button"
+								class="p-1 text-[color:var(--muted-foreground)] hover:text-[color:var(--success)] disabled:opacity-40"
+								aria-label={props.readOnly ? 'Ver cuadro' : 'Editar cuadro'}
+								onclick={() => requestOpenEditCuadro(cuadro)}
+								disabled={props.readOnly && !props.canComment}
+							>
+								{#if props.readOnly}<Eye size={16} />{:else}<Pencil size={16} />{/if}
+							</button>
+						{/if}
+						<button
+							type="button"
+							class="p-1 text-[color:var(--muted-foreground)] hover:text-[color:var(--danger)] disabled:opacity-40"
+							aria-label="Eliminar cuadro"
+							onclick={() => openDeleteCuadro(cuadro)}
+							disabled={props.readOnly || sidebarSaving}
+						>
+							<Trash2 size={16} />
+						</button>
+					</div>
+				</div>
+				{#if sidebarMode === 'cuadro-edit' && editingCuadroId === cuadro.cuadro_id}
+					<div class="mt-3 border-t border-[color:var(--border)] pt-3">
+						{#key editingCuadroId}
+							<InternalCommentsPanel
+								obraId={props.obraId}
+								canComment={Boolean(props.canComment)}
+								title="Comentarios internos"
+								context={{ cuadro_id: cuadro.cuadro_id }}
+								focusComentarioId={props.focusComentarioId}
+								reloadKey={props.commentsReloadKey}
+							/>
+						{/key}
+					</div>
+				{/if}
+			</div>
+		{/each}
+	</div>
+{/snippet}
+
 <section class="space-y-4">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-lg font-semibold">Jornadas y cuadros</h2>
+		{#if !props.readOnly}
+			<Button variant="ghost" onclick={requestOpenNewCuadro} disabled={sidebarSaving}>
+				<Plus size={16} />
+				Añadir cuadro
+			</Button>
+		{/if}
 	</div>
 
 	<RangeConsistencyAlert issues={structureOverlapIssues} />
 
-	{#if jornadas.length === 0}
+	{#if sidebarMode === 'cuadro-new'}
+		<div class="flex flex-wrap items-end justify-between gap-3 border border-dashed border-[color:var(--border)] bg-white px-3 py-3 text-sm">
+			<div class="flex flex-wrap items-end gap-3">
+				{@render camposCuadro()}
+			</div>
+			<div class="flex items-center gap-1">
+				<Button
+					variant="success"
+					onclick={() => void saveInlineStructure()}
+					disabled={props.readOnly || sidebarSaving}
+					loading={sidebarSaving}
+					loadingLabel="Guardando…"
+				>
+					Guardar
+				</Button>
+				<Button variant="secondary" onclick={cancelInlineEdit} disabled={sidebarSaving}>Cancelar</Button>
+			</div>
+		</div>
+	{/if}
+
+	{#if jornadas.length === 0 && cuadros.length === 0 && sidebarMode !== 'cuadro-new'}
 		<p class="bg-white px-3 py-2 text-sm text-[color:var(--muted-foreground)]">
-			No hay jornadas registradas.
+			No hay cuadros ni jornadas registrados.
 		</p>
-	{:else}
+	{/if}
+
+	{#if jornadas.length > 0}
 		<div>
 			{#each sortByVIni(jornadas) as jornada}
 				<section
@@ -863,171 +952,25 @@
 						</div>
 					</div>
 
-					<div class="bg-white">
-						{#if getCuadros(jornada.jornada_id).length === 0}
-							<p class="px-3 py-2 text-sm text-[color:var(--muted-foreground)]">
-								Sin cuadros en esta jornada.
-							</p>
-						{:else}
-							{#each getCuadros(jornada.jornada_id) as cuadro}
-								<div
-									class={`border-t px-3 py-2 text-sm first:border-t-0 ${
-										structureOverlapIds.has(cuadro.cuadro_id)
-											? 'border-[color:var(--danger)] bg-red-50'
-											: 'border-[color:var(--border)]'
-									}`}
-								>
-									<div class="flex flex-wrap items-start justify-between gap-3">
-										{#if sidebarMode === 'cuadro-edit' && editingCuadroId === cuadro.cuadro_id}
-											<div class="flex min-w-0 flex-wrap items-end gap-3">
-												<span class="pb-2 font-medium">Cuadro {cuadro.cuadro_num}</span>
-												<label class="grid gap-1">
-													<span class="text-xs text-[color:var(--muted-foreground)]">Verso inicial</span>
-													<input
-														type="number"
-														bind:value={cuadroForm.v_ini}
-														disabled={props.readOnly || sidebarSaving}
-														onkeydown={handleInlineRangeKeydown}
-														class="w-28 rounded-md border border-[color:var(--border)] bg-white px-2 py-1.5"
-													/>
-												</label>
-												<label class="grid gap-1">
-													<span class="text-xs text-[color:var(--muted-foreground)]">Verso final</span>
-													<input
-														type="number"
-														bind:value={cuadroForm.v_fin}
-														disabled={props.readOnly || sidebarSaving}
-														onkeydown={handleInlineRangeKeydown}
-														class="w-28 rounded-md border border-[color:var(--border)] bg-white px-2 py-1.5"
-													/>
-												</label>
-											</div>
-										{:else}
-											<div class="min-w-0">
-												<span class="font-medium">Cuadro {cuadro.cuadro_num}</span>
-												<span class="ml-2 text-xs text-[color:var(--muted-foreground)]">
-													vv. {cuadro.v_ini}-{cuadro.v_fin}
-												</span>
-											</div>
-										{/if}
-										<div class="flex items-center gap-1">
-											{#if sidebarMode === 'cuadro-edit' && editingCuadroId === cuadro.cuadro_id}
-												{#if !props.readOnly}
-													<Button
-														variant="success"
-													onclick={() => void saveInlineStructure()}
-														disabled={sidebarSaving}
-														loading={sidebarSaving}
-														loadingLabel="Guardando…"
-													>
-														Guardar
-													</Button>
-												{/if}
-												<Button variant="secondary" onclick={cancelInlineEdit} disabled={sidebarSaving}>Cancelar</Button>
-											{:else}
-												<button
-													type="button"
-													class="p-1 text-[color:var(--muted-foreground)] hover:text-[color:var(--success)] disabled:opacity-40"
-													aria-label={props.readOnly ? 'Ver cuadro' : 'Editar cuadro'}
-													onclick={() => requestOpenEditCuadro(cuadro)}
-													disabled={props.readOnly && !props.canComment}
-												>
-													{#if props.readOnly}<Eye size={16} />{:else}<Pencil size={16} />{/if}
-												</button>
-											{/if}
-											<button
-												type="button"
-												class="p-1 text-[color:var(--muted-foreground)] hover:text-[color:var(--danger)] disabled:opacity-40"
-												aria-label="Eliminar cuadro"
-												onclick={() => openDeleteCuadro(cuadro)}
-												disabled={props.readOnly || sidebarSaving}
-											>
-												<Trash2 size={16} />
-											</button>
-										</div>
-									</div>
-									{#if sidebarMode === 'cuadro-edit' && editingCuadroId === cuadro.cuadro_id}
-										<div class="mt-3 border-t border-[color:var(--border)] pt-3">
-											{#key editingCuadroId}
-												<InternalCommentsPanel
-													obraId={props.obraId}
-													canComment={Boolean(props.canComment)}
-													title="Comentarios internos"
-													context={{ cuadro_id: cuadro.cuadro_id }}
-													focusComentarioId={props.focusComentarioId}
-													reloadKey={props.commentsReloadKey}
-												/>
-											{/key}
-										</div>
-									{/if}
-								</div>
-							{/each}
-						{/if}
-					</div>
-
-					{#if sidebarMode === 'cuadro-new' && cuadroForm.jornada_id === jornada.jornada_id}
-						<div class="border border-dashed border-[color:var(--border)] bg-white px-3 py-3 text-sm">
-							<div class="flex flex-wrap items-end justify-between gap-3">
-								<div class="flex min-w-0 flex-wrap items-end gap-3">
-									<label class="grid gap-1">
-										<span class="text-xs text-[color:var(--muted-foreground)]">Cuadro #</span>
-										<input
-											type="number"
-											bind:value={cuadroForm.cuadro_num}
-											min="1"
-											disabled={props.readOnly || sidebarSaving}
-											onkeydown={handleInlineRangeKeydown}
-											class="w-24 rounded-md border border-[color:var(--border)] bg-white px-2 py-1.5"
-										/>
-									</label>
-									<label class="grid gap-1">
-										<span class="text-xs text-[color:var(--muted-foreground)]">Verso inicial</span>
-										<input
-											type="number"
-											bind:value={cuadroForm.v_ini}
-											disabled={props.readOnly || sidebarSaving}
-											onkeydown={handleInlineRangeKeydown}
-											class="w-28 rounded-md border border-[color:var(--border)] bg-white px-2 py-1.5"
-										/>
-									</label>
-									<label class="grid gap-1">
-										<span class="text-xs text-[color:var(--muted-foreground)]">Verso final</span>
-										<input
-											type="number"
-											bind:value={cuadroForm.v_fin}
-											disabled={props.readOnly || sidebarSaving}
-											onkeydown={handleInlineRangeKeydown}
-											class="w-28 rounded-md border border-[color:var(--border)] bg-white px-2 py-1.5"
-										/>
-									</label>
-								</div>
-								<div class="flex items-center gap-1">
-									<Button
-										variant="success"
-										onclick={() => void saveInlineStructure()}
-										disabled={props.readOnly || sidebarSaving}
-										loading={sidebarSaving}
-										loadingLabel="Guardando…"
-									>
-										Guardar
-									</Button>
-									<Button variant="secondary" onclick={cancelInlineEdit} disabled={sidebarSaving}>Cancelar</Button>
-								</div>
-							</div>
-						</div>
+					{#if getCuadros(jornada.jornada_id).length}
+						{@render listaCuadros(getCuadros(jornada.jornada_id))}
+					{:else}
+						<p class="bg-white px-3 py-2 text-sm text-[color:var(--muted-foreground)]">
+							Sin cuadros en esta jornada.
+						</p>
 					{/if}
-
-					<Button
-						variant="ghost"
-						onclick={() => requestOpenNewCuadro(jornada)}
-						disabled={props.readOnly || sidebarSaving}
-					>
-						<Plus size={16} />
-						Añadir cuadro
-					</Button>
 				</section>
 			{/each}
 		</div>
+	{/if}
+
+	{#if getCuadros(null).length}
+		<section class="space-y-2">
+			{#if jornadas.length}
+				<h3 class="text-sm font-semibold">Fuera de jornada</h3>
+			{/if}
+			{@render listaCuadros(getCuadros(null))}
+		</section>
 	{/if}
 
 	{#if sidebarMode === 'jornada-new'}

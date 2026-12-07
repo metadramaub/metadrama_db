@@ -43,6 +43,17 @@ describe('sequence-structure', () => {
 		]);
 	});
 
+	it('resuelve cuadros cuando la obra no tiene jornadas', () => {
+		const resolved = resolveSequenceStructures({
+			secuencias: [{ secuencia_id: 's1', v_ini: 40, v_fin: 80 }],
+			jornadas: [],
+			cuadros: cuadros.slice(0, 2).map((cuadro) => ({ ...cuadro, jornada_id: null }))
+		});
+
+		expect(resolved[0]?.jornada.label).toBe('Sin jornada');
+		expect(resolved[0]?.tramos.map((tramo) => tramo.cuadroId)).toEqual(['c1', 'c2']);
+	});
+
 	it('ordena por versos y conserva el indice visual', () => {
 		const resolved = resolveSequenceStructures({
 			secuencias: [

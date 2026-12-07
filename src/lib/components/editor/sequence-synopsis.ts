@@ -5,10 +5,10 @@ import {
 	type SequenceStructureTramo
 } from '$lib/utils/sequence-structure';
 import type { Tables } from '$lib/types/database.types';
+import type { EditorCuadroRow } from '$lib/types/editor.types';
 import { bandaDeCuadros, type TramoDeBanda } from '$lib/metrica/banda-de-cuadros';
 
 type JornadaRow = Pick<Tables<'jornadas'>, 'jornada_id' | 'jornada_num' | 'v_ini' | 'v_fin'>;
-type CuadroRow = Pick<Tables<'cuadros'>, 'cuadro_id' | 'cuadro_num' | 'jornada_id' | 'v_ini' | 'v_fin'>;
 
 /**
  * Lo que la sinopsis necesita saber de una secuencia. **Solo habla el catálogo nuevo**: la ficha
@@ -88,7 +88,7 @@ export type SequenceSynopsisJornadaGroup = {
 type BuildSequenceSynopsisGroupsArgs = {
 	secuencias: SequenceSynopsisSequenceLike[];
 	jornadas: JornadaRow[];
-	cuadros: CuadroRow[];
+	cuadros: EditorCuadroRow[];
 };
 
 function buildItems(cards: SequenceSynopsisCard[], groupKey: string): SequenceSynopsisGroupItem[] {
@@ -105,7 +105,7 @@ export function buildSequenceSynopsisGroups(args: BuildSequenceSynopsisGroupsArg
 		jornadas: args.jornadas,
 		cuadros: args.cuadros
 	});
-	// Los cuadros con su rango, numerados de corrido: la banda no sabe de jornadas.
+	// La banda sitúa los cuadros por su rango y muestra el número de su grupo.
 	const rangosDeCuadro = [...(args.cuadros ?? [])]
 		.filter((cuadro) => cuadro.v_ini !== null && cuadro.v_fin !== null)
 		.sort((a, b) => (a.v_ini ?? 0) - (b.v_ini ?? 0))

@@ -7,8 +7,11 @@ export type EditorJornadaRow = Pick<
 
 export type EditorCuadroRow = Pick<
 	Tables<'cuadros'>,
-	'cuadro_id' | 'cuadro_num' | 'jornada_id' | 'v_ini' | 'v_fin'
->;
+	'cuadro_id' | 'v_ini' | 'v_fin'
+> & {
+	cuadro_num: number;
+	jornada_id: string | null;
+};
 
 export type EditorSecuenciaRow = Pick<
 	Tables<'secuencias_metricas'>,

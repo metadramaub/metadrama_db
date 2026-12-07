@@ -382,8 +382,8 @@ function aplicar(guion, autores, catalogo, vocabulario, admin) {
 		),
 		...guion.cuadros.map(
 			(c) =>
-				`insert into public.cuadros (jornada_id, cuadro_num, v_ini, v_fin)
-				 values (${lit(jornadaIds.get(c.jornada))}::uuid, ${c.numero}, ${c.v_ini}, ${c.v_fin});`
+				`insert into public.cuadros (obra_id, v_ini, v_fin)
+				 values (${lit(obraId)}::uuid, ${c.v_ini}, ${c.v_fin});`
 		),
 		`insert into public.grupos_atribucion (grupo_atribucion_id, obra_id)
 		 values (${lit(grupoId)}::uuid, ${lit(obraId)}::uuid);`,

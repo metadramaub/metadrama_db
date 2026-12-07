@@ -1,3 +1,4 @@
+import { loadCuadrosDeObra } from '$lib/server/cuadros';
 import { relacionObras } from '$lib/server/modelo-obras';
 import { isHttpError, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
@@ -28,21 +29,14 @@ export const GET: RequestHandler = async ({ locals, params }) => {
 	const secuenciasRows = (secuencias.data ?? []) as Tables<'secuencias_metricas'>[];
 	const comentariosRows = (comentarios.data ?? []) as Tables<'comentarios_internos'>[];
 
-	const jornadaIds = jornadasRows.map((item) => item.jornada_id);
-	const { data: cuadros } =
-		jornadaIds.length > 0
-			? await locals.supabase
-					.from('cuadros')
-					.select('*')
-					.in('jornada_id', jornadaIds)
-					.order('v_ini')
-			: { data: [] };
+	const { cuadros, error: cuadrosError } = await loadCuadrosDeObra(locals.supabase, obra.obra_id);
+	if (cuadrosError) return json({ error: 'db_error', message: cuadrosError.message }, { status: 500 });
 
 	return json({
 		obra,
 		profile,
 		jornadas: jornadasRows,
-		cuadros: (cuadros ?? []) as Tables<'cuadros'>[],
+		cuadros,
 		secuencias: secuenciasRows,
 		comentarios: comentariosRows
 	});

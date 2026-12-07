@@ -172,8 +172,9 @@
 	const totalVersos = $derived.by(() => {
 		const fromObra = obra.total_versos ?? 0;
 		const fromJornadas = jornadas.reduce((max, j) => Math.max(max, j.v_fin), 0);
+		const fromCuadros = cuadros.reduce((max, c) => Math.max(max, c.v_fin), 0);
 		const fromSecuencias = secuenciasOrdenadas.reduce((max, s) => Math.max(max, s.v_fin), 0);
-		return Math.max(1, fromObra, fromJornadas, fromSecuencias);
+		return Math.max(1, fromObra, fromJornadas, fromCuadros, fromSecuencias);
 	});
 	const tabs = $derived.by(() => {
 		const items: { id: TabId; label: string }[] = [];
@@ -397,22 +398,15 @@
 
 	const schemeEntries = $derived(secuenciasToSchemeEntries(secuenciasOrdenadas, data.arquitecturasPorForma));
 
-	/** Los cuadros con su rango, numerados de corrido: la banda no sabe de jornadas. */
 	const cuadrosConRango = $derived(
-		[...cuadros]
-			.sort((a, b) => a.v_ini - b.v_ini)
-			.map((cuadro, indice) => ({
-				numero: indice + 1,
-				v_ini: cuadro.v_ini,
-				v_fin: cuadro.v_fin
-			}))
+		cuadros.map((cuadro) => ({
+			numero: cuadro.cuadro_num,
+			jornada_id: cuadro.jornada_id,
+			v_ini: cuadro.v_ini,
+			v_fin: cuadro.v_fin
+		}))
 	);
-	/**
-	 * Los cortes del código de barras de pantalla, **con lo que empieza en cada uno**: al pasar por
-	 * la raya se lee «Jornada 2 · desde el v. 1011», que es como se cita. Los cuadros se numeran de
-	 * corrido, como en el resto de la ficha. Un cuadro que acaba donde acaba la jornada no lleva raya
-	 * propia: ahí ya está la de la jornada.
-	 */
+	/** La raya anuncia lo que empieza detrás del corte. El corte de jornada tiene prioridad. */
 	const rayasDeJornada = $derived(
 		jornadas
 			.slice(0, -1)
@@ -423,9 +417,9 @@
 			.filter((corte) => corte.verse > 0 && corte.verse < totalVersos)
 	);
 	const rayasDeCuadro = $derived(
-		cuadrosConRango
-			.slice(0, -1)
-			.map((cuadro) => ({ verse: cuadro.v_fin, title: `Cuadro ${cuadro.numero + 1}` }))
+		cuadros
+			.slice(1)
+			.map((cuadro) => ({ verse: cuadro.v_ini - 1, title: `Cuadro ${cuadro.cuadro_num}` }))
 			.filter(
 				(corte) =>
 					corte.verse > 0 &&
@@ -713,15 +707,19 @@
 		}))
 	);
 
+	const estructuraSinJornada = $derived(
+		cuadrosConRango.filter((cuadro) => cuadro.jornada_id === null)
+	);
+
 	const hasBibliografia = $derived((obra.bibliografia ?? '').trim().length > 0);
 	// **La estructura son jornadas y cuadros.** El recuento de secuencias métricas estaba aquí y no
 	// pertenece: cómo está partida la obra es un dato de la obra, y en cuántas tiradas está
 	// versificada es un dato del verso. Vive en el resumen métrico, con la longitud media y los
 	// extremos, que es lo que lo hace legible.
-	const estructuraItems = $derived.by(() => [
+	const estructuraItems = $derived([
 		{ label: jornadas.length === 1 ? 'jornada' : 'jornadas', value: jornadas.length },
 		{ label: cuadros.length === 1 ? 'cuadro' : 'cuadros', value: cuadros.length }
-	]);
+	].filter((item) => item.value > 0));
 
 	$effect(() => {
 		if (tabs.some((tab) => tab.id === activeTab)) return;
@@ -753,7 +751,7 @@
 					Cerrar
 				</button>
 			</div>
-			<StructureOutline jornadas={estructuraJornadas} totalVersos={totalVersos} />
+			<StructureOutline jornadas={estructuraJornadas} cuadrosSinJornada={estructuraSinJornada} totalVersos={totalVersos} />
 		</div>
 	</div>
 {/if}
@@ -841,11 +839,11 @@
 				     vive aquí y no en el esquema métrico. -->
 				<dd class="mt-1 font-semibold">{totalVersos} vv.</dd>
 				<dd class="mt-1">
-					{#if estructuraJornadas.length > 0}
+					{#if estructuraItems.length > 0}
 						<button
 							type="button"
 							class="group inline-flex items-center gap-1.5 border-l-2 border-[color:var(--gray-800)] bg-[color:var(--gray-50)] px-2 py-1 text-left hover:bg-[color:var(--gray-100)]"
-							title="Ver el desglose en jornadas y cuadros"
+							title="Ver la estructura de la obra"
 							onclick={() => (estructuraAbierta = true)}
 						>
 							{#each estructuraItems as item, indice (item.label)}
@@ -860,16 +858,6 @@
 								aria-hidden="true"
 							/>
 						</button>
-					{:else}
-						<span class="inline-flex items-center gap-1.5 border-l-2 border-[color:var(--border)] bg-[color:var(--gray-50)] px-2 py-1">
-							{#each estructuraItems as item, indice (item.label)}
-								{#if indice > 0}<span class="text-[color:var(--muted-foreground)]">—</span>{/if}
-								<span>
-									<span class="font-semibold">{item.value}</span>
-									<span class="text-xs text-[color:var(--muted-foreground)]">{item.label}</span>
-								</span>
-							{/each}
-						</span>
 					{/if}
 				</dd>
 			</div>

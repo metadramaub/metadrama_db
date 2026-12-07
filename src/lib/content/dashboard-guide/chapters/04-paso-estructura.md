@@ -1,12 +1,14 @@
-En la pestaña **Estructura** organizas la arquitectura del texto por jornadas y cuadros, con sus rangos de versos.
+En la pestaña **Estructura** registras los cuadros de la obra y, cuando el texto se divide en jornadas, también sus jornadas.
 
 > [!TIP]
 > Puedes completar las secuencias métricas antes de declarar la estructura. Si el análisis métrico te ayuda a comprobar primero la numeración, empieza por las secuencias y vuelve después a jornadas y cuadros.
 
 ## Qué puedes registrar
 
-- en cada **jornada**: número de jornada, verso inicial y verso final;
-- en cada **cuadro**: jornada a la que pertenece, número de cuadro (numeración reiniciada en cada jornada), verso inicial y verso final.
+- En **Añadir cuadro**, indica el verso inicial y el final. Puedes registrar los cuadros desde el principio, aunque todavía falten las jornadas.
+- En **Añadir jornada**, indica el número de jornada y su rango de versos. Si el texto no se divide en jornadas, deja esta parte vacía.
+
+El sistema coloca cada cuadro en la jornada que contiene todo su rango. Los cuadros se numeran por orden de verso, desde 1 en cada jornada o desde 1 en toda la obra si no hay jornadas. Al añadir, editar o eliminar una jornada, el sistema actualiza la agrupación y los números. Los cuadros y sus comentarios se conservan. Si hay jornadas registradas, los cuadros que quedan fuera se muestran en **Fuera de jornada**.
 
 ## Cómo delimitar los cuadros
 
@@ -20,8 +22,8 @@ Aunque la bibliografía no sea unánime, desde METADRAMA seguimos estos criterio
 > Si una delimitación de cuadro es dudosa, consúltala o deja un comentario interno de revisión en ese cuadro. No cierres una delimitación como válida mientras siga sin aclararse.
 
 > [!DANGER]
-> En borrador puedes guardar temporalmente jornadas o cuadros solapados para corregir una numeración paso a paso. Al guardar, el sistema los marcará en rojo y detallará qué rangos entran en conflicto. Debes resolver todas las incoherencias antes de enviar la obra a revisión o publicarla.
+> En borrador puedes guardar solapamientos y cuadros que cruzan el límite de una jornada. Al guardar, el sistema señala los rangos en conflicto. Debes resolverlos antes de pasar a vista previa o publicar.
 >
-> Los extremos de los rangos son inclusivos: `1–10` y `10–20` se solapan; para que sean consecutivos, el segundo rango debe empezar en `11`. Además, cada cuadro debe quedar completamente dentro del rango de su jornada.
+> Los extremos de los rangos son inclusivos. `1–10` y `10–20` se solapan. Para que sean consecutivos, el segundo rango debe empezar en `11`.
 
-Antes de pasar la obra a revisión, cada jornada debe contener al menos un cuadro y no puede haber números de jornada duplicados ni números de cuadro repetidos dentro de una misma jornada.
+Para pasar la obra a revisión, registra al menos un cuadro. Cada jornada que hayas registrado debe contener al menos un cuadro y tener un número distinto. La cobertura de las secuencias se comprueba con los rangos de los cuadros y las jornadas disponibles.

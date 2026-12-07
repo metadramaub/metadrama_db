@@ -3,7 +3,7 @@ import type { RequestHandler } from './$types';
 import { cuadroInputSchema } from '$lib/utils/validators';
 import { conflictResponse, validationErrorResponse } from '$lib/server/http';
 import { getObraContext } from '$lib/server/auth';
-import type { Tables } from '$lib/types/database.types';
+import { loadCuadrosDeObra } from '$lib/server/cuadros';
 import { stateAllowsRangeEditing } from '$lib/utils/range-consistency';
 
 export const PATCH: RequestHandler = async ({ locals, params, request }) => {
@@ -17,43 +17,29 @@ export const PATCH: RequestHandler = async ({ locals, params, request }) => {
 		return validationErrorResponse(parsed.error);
 	}
 
-	const payload = parsed.data;
-	const { data: jornada } = await locals.supabase
-		.from('jornadas')
-		.select('*')
-		.eq('jornada_id', payload.jornada_id)
-		.eq('obra_id', params.id)
-		.single();
-	const jornadaRow = (jornada ?? null) as Tables<'jornadas'> | null;
-
-	if (!jornadaRow) {
-		return json(
-			{ error: 'validation_error', message: 'Jornada inválida para esta obra' },
-			{ status: 422 }
-		);
-	}
-	if (payload.v_ini < jornadaRow.v_ini || payload.v_fin > jornadaRow.v_fin) {
-		return json(
-			{ error: 'validation_error', message: 'El cuadro debe estar dentro del rango de la jornada' },
-			{ status: 422 }
-		);
-	}
-
 	const { data, error } = await locals.supabase
 		.from('cuadros')
-		.update(payload)
+		.update(parsed.data)
+		.eq('obra_id', params.id)
 		.eq('cuadro_id', params.cuadroId)
-		.select('*')
-		.single();
+		.select('cuadro_id')
+		.maybeSingle();
 
-	if (error || !data) {
+	if (error) {
 		return json(
-			{ error: 'db_error', message: error?.message ?? 'No se pudo actualizar el cuadro' },
+			{ error: 'db_error', message: error.message },
 			{ status: 500 }
 		);
 	}
 
-	return json({ cuadro: data });
+	if (!data) return json({ error: 'not_found', message: 'Cuadro no encontrado' }, { status: 404 });
+
+	const estructura = await loadCuadrosDeObra(locals.supabase, params.id);
+	if (estructura.error) return json({ error: 'db_error', message: estructura.error.message }, { status: 500 });
+	return json({
+		cuadro: estructura.cuadros.find((cuadro) => cuadro.cuadro_id === data.cuadro_id),
+		cuadros: estructura.cuadros
+	});
 };
 
 export const DELETE: RequestHandler = async ({ locals, params }) => {
@@ -61,7 +47,13 @@ export const DELETE: RequestHandler = async ({ locals, params }) => {
 	if (!stateAllowsRangeEditing(estadoTerm)) {
 		return conflictResponse('Mueve la obra a borrador antes de editar sus rangos.');
 	}
-	const { error } = await locals.supabase.from('cuadros').delete().eq('cuadro_id', params.cuadroId);
+	const { data, error } = await locals.supabase
+		.from('cuadros')
+		.delete()
+		.eq('obra_id', params.id)
+		.eq('cuadro_id', params.cuadroId)
+		.select('cuadro_id')
+		.maybeSingle();
 	if (error) {
 		return json(
 			{ error: 'db_error', message: error.message ?? 'No se pudo eliminar el cuadro' },
@@ -69,5 +61,9 @@ export const DELETE: RequestHandler = async ({ locals, params }) => {
 		);
 	}
 
-	return json({ ok: true });
+	if (!data) return json({ error: 'not_found', message: 'Cuadro no encontrado' }, { status: 404 });
+
+	const estructura = await loadCuadrosDeObra(locals.supabase, params.id);
+	if (estructura.error) return json({ error: 'db_error', message: estructura.error.message }, { status: 500 });
+	return json({ ok: true, cuadros: estructura.cuadros });
 };

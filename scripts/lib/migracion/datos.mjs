@@ -73,10 +73,9 @@ const SQL_CARACTERIZACIONES = `
 const SQL_JORNADAS = `select obra_id, jornada_num, v_ini, v_fin from public.jornadas order by obra_id, v_ini`;
 
 const SQL_CUADROS = `
-	select j.obra_id, j.jornada_num, c.cuadro_num, c.v_ini, c.v_fin
-	from public.cuadros c
-	join public.jornadas j on j.jornada_id = c.jornada_id
-	order by j.obra_id, c.v_ini
+	select obra_id, jornada_num, cuadro_num, v_ini, v_fin
+	from public.cuadros_estructura
+	order by obra_id, v_ini
 `;
 
 /**

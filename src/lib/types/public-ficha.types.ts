@@ -40,7 +40,7 @@ export interface PublicFichaJornada {
 
 export interface PublicFichaCuadro {
 	cuadro_id: string;
-	jornada_id: string;
+	jornada_id: string | null;
 	cuadro_num: number;
 	v_ini: number;
 	v_fin: number;

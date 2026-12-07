@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { buildSequenceSynopsisGroups } from './sequence-synopsis';
 import type { Tables } from '$lib/types/database.types';
+import type { EditorCuadroRow } from '$lib/types/editor.types';
 
 type SecuenciaRow = Tables<'secuencias_metricas'>;
 type JornadaRow = Pick<Tables<'jornadas'>, 'jornada_id' | 'jornada_num' | 'v_ini' | 'v_fin'>;
-type CuadroRow = Pick<Tables<'cuadros'>, 'cuadro_id' | 'cuadro_num' | 'jornada_id' | 'v_ini' | 'v_fin'>;
+type CuadroRow = EditorCuadroRow;
 
 function createSecuencia(overrides: Partial<SecuenciaRow> = {}): SecuenciaRow {
 	return {

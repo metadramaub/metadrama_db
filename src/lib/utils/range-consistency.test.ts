@@ -19,7 +19,7 @@ describe('range consistency', () => {
 		expect(issues[0]).toMatchObject({ scope: 'secuencias', leftId: 'a', rightId: 'b' });
 	});
 
-	it('checks cuadros only within their jornada', () => {
+	it('detects an overlap within a jornada and accepts consecutive cuadros in another', () => {
 		const issues = analyzeStructureRangeConsistency(
 			[
 				{ jornada_id: 'j1', jornada_num: 1, v_ini: 1, v_fin: 100 },
@@ -37,10 +37,25 @@ describe('range consistency', () => {
 		expect(collectRangeConsistencyIds(issues)).toEqual(new Set(['c1', 'c2']));
 	});
 
-	it('detects cuadros left outside their jornada after editing it', () => {
+	it('allows cuadros without jornadas and detects overlaps across derived groups', () => {
+		const cuadros = [
+			{ cuadro_id: 'c1', cuadro_num: 1, jornada_id: 'j1', v_ini: 1, v_fin: 50 },
+			{ cuadro_id: 'c2', cuadro_num: 1, jornada_id: null, v_ini: 50, v_fin: 60 },
+			{ cuadro_id: 'c3', cuadro_num: 2, jornada_id: null, v_ini: 61, v_fin: 61 }
+		];
+		expect(analyzeStructureRangeConsistency([], cuadros.slice(1))).toEqual([]);
+		expect(analyzeStructureRangeConsistency(
+			[{ jornada_id: 'j1', jornada_num: 1, v_ini: 1, v_fin: 50 }], cuadros
+		)).toMatchObject([
+			{ kind: 'overlap', leftId: 'c1', rightId: 'c2' },
+			{ kind: 'out_of_bounds', leftId: 'j1', rightId: 'c2' }
+		]);
+	});
+
+	it('detects cuadros crossing a boundary after editing a jornada', () => {
 		const issues = analyzeStructureRangeConsistency(
 			[{ jornada_id: 'j1', jornada_num: 1, v_ini: 1, v_fin: 50 }],
-			[{ cuadro_id: 'c1', cuadro_num: 1, jornada_id: 'j1', v_ini: 1, v_fin: 60 }]
+			[{ cuadro_id: 'c1', cuadro_num: 1, jornada_id: null, v_ini: 1, v_fin: 60 }]
 		);
 
 		expect(issues).toHaveLength(1);

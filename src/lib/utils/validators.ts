@@ -133,13 +133,11 @@ export const jornadaInputSchema = z
 
 export const cuadroInputSchema = z
 	.object({
-		jornada_id: z.string().uuid(),
-		cuadro_num: z.number().int().positive(),
 		v_ini: z.number().int().positive(),
 		v_fin: z.number().int().positive()
 	})
-	.refine((input) => input.v_ini < input.v_fin, {
-		message: 'El verso inicial debe ser menor que el final',
+	.refine((input) => input.v_ini <= input.v_fin, {
+		message: 'El verso inicial no puede ser mayor que el final',
 		path: ['v_ini']
 	});
 

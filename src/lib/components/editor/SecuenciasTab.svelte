@@ -665,8 +665,9 @@
 			: null
 	);
 	const totalVersosEstructura = $derived.by(() => {
-		if (jornadasSorted.length === 0) return null;
-		const maxVFin = jornadasSorted.reduce((max, jornada) => Math.max(max, Number(jornada.v_fin) || 0), 0);
+		const maxVFin = [...jornadasSorted, ...cuadrosSorted].reduce(
+			(max, tramo) => Math.max(max, tramo.v_fin), 0
+		);
 		return maxVFin > 0 ? maxVFin : null;
 	});
 	const totalVersosDeclaradosFiltrados = $derived.by(() =>
@@ -677,7 +678,7 @@
 		return totalVersosDeclaradosFiltrados - totalVersosEstructura;
 	});
 	const cuadrosByJornada = $derived.by(() => {
-		const grouped = new Map<string, EditorCuadroRow[]>();
+		const grouped = new Map<string | null, EditorCuadroRow[]>();
 		for (const cuadro of cuadrosSorted) {
 			const items = grouped.get(cuadro.jornada_id) ?? [];
 			items.push(cuadro);
@@ -1566,7 +1567,7 @@
 	<div class="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-4">
 		<aside class="secuencias-structure-index hidden lg:sticky lg:top-4 lg:block lg:h-fit lg:self-start">
 			<div class="card secuencias-structure-index__head">Índice de estructura</div>
-			{#if jornadasSorted.length === 0}
+			{#if jornadasSorted.length === 0 && cuadrosSorted.length === 0}
 				<p class="card secuencias-structure-index__empty-text">Sin estructura registrada.</p>
 			{:else}
 				<ul class="card secuencias-structure-list">
@@ -1587,6 +1588,20 @@
 							{/if}
 						</li>
 					{/each}
+					{#if cuadrosByJornada.get(null)?.length}
+						<li class="secuencias-structure-list__item">
+							{#if jornadasSorted.length}
+								<p class="secuencias-structure-list__jornada">Fuera de jornada</p>
+							{/if}
+							<ul class="secuencias-structure-sublist">
+								{#each cuadrosByJornada.get(null) ?? [] as cuadro (cuadro.cuadro_id)}
+									<li class="secuencias-structure-sublist__item">
+										Cuadro {cuadro.cuadro_num} (vv. {cuadro.v_ini}-{cuadro.v_fin})
+									</li>
+								{/each}
+							</ul>
+						</li>
+					{/if}
 				</ul>
 			{/if}
 			<div class="card mt-4 space-y-2">

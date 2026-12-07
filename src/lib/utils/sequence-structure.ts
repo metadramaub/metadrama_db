@@ -14,7 +14,7 @@ export type SequenceStructureJornadaLike = {
 export type SequenceStructureCuadroLike = {
 	cuadro_id: string;
 	cuadro_num: number;
-	jornada_id: string;
+	jornada_id: string | null;
 	v_ini: number;
 	v_fin: number;
 };
@@ -158,13 +158,9 @@ export function resolveSequenceStructures<
 	return secuencias.map((sequence, index) => {
 		const jornada =
 			jornadas.find((item) => sequence.v_ini >= item.v_ini && sequence.v_fin <= item.v_fin) ?? null;
-		const cuadrosSolapados = jornada
-			? cuadros.filter(
-					(cuadro) =>
-						cuadro.jornada_id === jornada.jornada_id &&
-						overlaps(sequence.v_ini, sequence.v_fin, cuadro.v_ini, cuadro.v_fin)
-				)
-			: [];
+		const cuadrosSolapados = cuadros.filter((cuadro) =>
+			overlaps(sequence.v_ini, sequence.v_fin, cuadro.v_ini, cuadro.v_fin)
+		);
 
 		const tramos = cuadrosSolapados
 			.map((cuadro) => {

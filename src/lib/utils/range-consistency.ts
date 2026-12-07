@@ -25,7 +25,7 @@ type JornadaLike = {
 type CuadroLike = {
 	cuadro_id: string;
 	cuadro_num: number;
-	jornada_id: string;
+	jornada_id: string | null;
 	v_ini: number;
 	v_fin: number;
 };
@@ -38,8 +38,7 @@ type SecuenciaLike = {
 
 function findRangeOverlaps(
 	items: RangeLike[],
-	scope: RangeConsistencyScope,
-	contextLabel = ''
+	scope: RangeConsistencyScope
 ): RangeConsistencyIssue[] {
 	const sorted = [...items].sort(
 		(a, b) => a.v_ini - b.v_ini || a.v_fin - b.v_fin || a.id.localeCompare(b.id)
@@ -56,7 +55,7 @@ function findRangeOverlaps(
 				scope,
 				leftId: left.id,
 				rightId: right.id,
-				message: `${left.label} (vv. ${left.v_ini}-${left.v_fin}) y ${right.label} (vv. ${right.v_ini}-${right.v_fin}) se solapan${contextLabel}.`
+				message: `${left.label} (vv. ${left.v_ini}-${left.v_fin}) y ${right.label} (vv. ${right.v_ini}-${right.v_fin}) se solapan.`
 			});
 		}
 	}
@@ -78,46 +77,39 @@ export function analyzeStructureRangeConsistency(
 		'jornadas'
 	);
 	const jornadaById = new Map(jornadas.map((jornada) => [jornada.jornada_id, jornada]));
-	const cuadrosByJornada = new Map<string, CuadroLike[]>();
-
-	for (const cuadro of cuadros) {
-		const current = cuadrosByJornada.get(cuadro.jornada_id) ?? [];
-		current.push(cuadro);
-		cuadrosByJornada.set(cuadro.jornada_id, current);
-	}
-
-	const cuadroIssues = [...cuadrosByJornada.entries()].flatMap(([jornadaId, items]) => {
-		const jornada = jornadaById.get(jornadaId);
-		const contextLabel = jornada ? ` dentro de la Jornada ${jornada.jornada_num}` : '';
-		return findRangeOverlaps(
-			items.map((cuadro) => ({
-				id: cuadro.cuadro_id,
-				label: `Cuadro ${cuadro.cuadro_num}`,
-				v_ini: cuadro.v_ini,
-				v_fin: cuadro.v_fin
-			})),
-			'cuadros',
-			contextLabel
-		);
-	});
-	const cuadroContainmentIssues = cuadros.flatMap((cuadro): RangeConsistencyIssue[] => {
-		const jornada = jornadaById.get(cuadro.jornada_id);
-		if (
-			!jornada ||
-			(cuadro.v_ini >= jornada.v_ini && cuadro.v_fin <= jornada.v_fin)
-		) {
-			return [];
-		}
-		return [
-			{
+	const labels = new Map(
+		cuadros.map((cuadro) => {
+			const jornada = cuadro.jornada_id ? jornadaById.get(cuadro.jornada_id) : null;
+			const grupo = jornada
+				? ` de la Jornada ${jornada.jornada_num}`
+				: jornadas.length > 0 ? ' fuera de jornada' : '';
+			return [cuadro.cuadro_id, `Cuadro ${cuadro.cuadro_num}${grupo}`] as const;
+		})
+	);
+	const cuadroIssues = findRangeOverlaps(
+		cuadros.map((cuadro) => ({
+			id: cuadro.cuadro_id,
+			label: labels.get(cuadro.cuadro_id) ?? 'Cuadro',
+			v_ini: cuadro.v_ini,
+			v_fin: cuadro.v_fin
+		})),
+		'cuadros'
+	);
+	const cuadroContainmentIssues = cuadros.flatMap((cuadro): RangeConsistencyIssue[] =>
+		jornadas
+			.filter((jornada) => {
+				const solapa = cuadro.v_ini <= jornada.v_fin && cuadro.v_fin >= jornada.v_ini;
+				const contenido = cuadro.v_ini >= jornada.v_ini && cuadro.v_fin <= jornada.v_fin;
+				return solapa && !contenido;
+			})
+			.map((jornada) => ({
 				kind: 'out_of_bounds',
 				scope: 'cuadros',
 				leftId: jornada.jornada_id,
 				rightId: cuadro.cuadro_id,
-				message: `Cuadro ${cuadro.cuadro_num} (vv. ${cuadro.v_ini}-${cuadro.v_fin}) queda fuera del rango de la Jornada ${jornada.jornada_num} (vv. ${jornada.v_ini}-${jornada.v_fin}).`
-			}
-		];
-	});
+				message: `${labels.get(cuadro.cuadro_id)} (vv. ${cuadro.v_ini}-${cuadro.v_fin}) cruza un límite de la Jornada ${jornada.jornada_num} (vv. ${jornada.v_ini}-${jornada.v_fin}).`
+			}))
+	);
 
 	return [...jornadaIssues, ...cuadroIssues, ...cuadroContainmentIssues];
 }

@@ -1080,6 +1080,13 @@ export type Database = {
             foreignKeyName: "atribuciones_jornada_id_fkey"
             columns: ["jornada_id"]
             isOneToOne: false
+            referencedRelation: "cuadros_estructura"
+            referencedColumns: ["jornada_id"]
+          },
+          {
+            foreignKeyName: "atribuciones_jornada_id_fkey"
+            columns: ["jornada_id"]
+            isOneToOne: false
             referencedRelation: "jornadas"
             referencedColumns: ["jornada_id"]
           },
@@ -1303,6 +1310,20 @@ export type Database = {
             referencedColumns: ["cuadro_id"]
           },
           {
+            foreignKeyName: "comentarios_internos_cuadro_id_fkey"
+            columns: ["cuadro_id"]
+            isOneToOne: false
+            referencedRelation: "cuadros_estructura"
+            referencedColumns: ["cuadro_id"]
+          },
+          {
+            foreignKeyName: "comentarios_internos_jornada_id_fkey"
+            columns: ["jornada_id"]
+            isOneToOne: false
+            referencedRelation: "cuadros_estructura"
+            referencedColumns: ["jornada_id"]
+          },
+          {
             foreignKeyName: "comentarios_internos_jornada_id_fkey"
             columns: ["jornada_id"]
             isOneToOne: false
@@ -1443,8 +1464,7 @@ export type Database = {
         Row: {
           created_at: string
           cuadro_id: string
-          cuadro_num: number
-          jornada_id: string
+          obra_id: string
           updated_at: string
           v_fin: number
           v_ini: number
@@ -1453,8 +1473,7 @@ export type Database = {
         Insert: {
           created_at?: string
           cuadro_id?: string
-          cuadro_num: number
-          jornada_id: string
+          obra_id: string
           updated_at?: string
           v_fin: number
           v_ini: number
@@ -1462,19 +1481,32 @@ export type Database = {
         Update: {
           created_at?: string
           cuadro_id?: string
-          cuadro_num?: number
-          jornada_id?: string
+          obra_id?: string
           updated_at?: string
           v_fin?: number
           v_ini?: number
         }
         Relationships: [
           {
-            foreignKeyName: "cuadros_jornada_id_fkey"
-            columns: ["jornada_id"]
+            foreignKeyName: "cuadros_obra_id_fkey"
+            columns: ["obra_id"]
             isOneToOne: false
-            referencedRelation: "jornadas"
-            referencedColumns: ["jornada_id"]
+            referencedRelation: "obras"
+            referencedColumns: ["obra_id"]
+          },
+          {
+            foreignKeyName: "cuadros_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_consulta_publica"
+            referencedColumns: ["obra_id"]
+          },
+          {
+            foreignKeyName: "cuadros_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_editoriales"
+            referencedColumns: ["obra_id"]
           },
         ]
       }
@@ -2758,6 +2790,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "grupos_atribucion_jornada_id_fkey"
+            columns: ["jornada_id"]
+            isOneToOne: false
+            referencedRelation: "cuadros_estructura"
+            referencedColumns: ["jornada_id"]
+          },
           {
             foreignKeyName: "grupos_atribucion_jornada_id_fkey"
             columns: ["jornada_id"]
@@ -4535,6 +4574,43 @@ export type Database = {
         }
         ComputedFields: never
         Relationships: []
+      }
+      cuadros_estructura: {
+        Row: {
+          created_at: string | null
+          cuadro_id: string | null
+          cuadro_num: number | null
+          jornada_id: string | null
+          jornada_num: number | null
+          obra_id: string | null
+          updated_at: string | null
+          v_fin: number | null
+          v_ini: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "cuadros_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["obra_id"]
+          },
+          {
+            foreignKeyName: "cuadros_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_consulta_publica"
+            referencedColumns: ["obra_id"]
+          },
+          {
+            foreignKeyName: "cuadros_obra_id_fkey"
+            columns: ["obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_editoriales"
+            referencedColumns: ["obra_id"]
+          },
+        ]
       }
       grupos_eleccion_metrica_resueltos: {
         Row: {

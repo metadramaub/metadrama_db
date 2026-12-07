@@ -22,8 +22,12 @@ begin
  perform pg_temp.exigir(fallo,'Encargo sin inicio no admite contenido');
  perform public.iniciar_ficha_completa(propia,null,true);
  update public.obras_editoriales set edicion='Edición de ensayo reversible',dataciones='[{"clase":"referencia","inicio":null,"fin":1600,"fin_inclusivo":false,"fuente":"Fuente reversible"},{"clase":"metrica","inicio":1590,"fin":1595,"aproximada":true}]' where obra_id=propia;
+ insert into public.cuadros(obra_id,v_ini,v_fin) values(propia,1,4);
+ perform pg_temp.exigir((select cuadro_num=1 and jornada_id is null from public.cuadros_estructura where obra_id=propia),'Cuadro registrado sin jornada');
  insert into public.jornadas(obra_id,jornada_num,v_ini,v_fin) values(propia,1,1,4) returning jornada_id into jornada;
- insert into public.cuadros(jornada_id,cuadro_num,v_ini,v_fin) values(jornada,1,1,4);
+ perform pg_temp.exigir((select jornada_id=jornada from public.cuadros_estructura where obra_id=propia),'La jornada se deriva del rango');
+ delete from public.jornadas where jornada_id=jornada;
+ perform pg_temp.exigir((select cuadro_num=1 and jornada_id is null from public.cuadros_estructura where obra_id=propia),'Borrar jornada conserva el cuadro');
  insert into public.secuencias_metricas(obra_id,v_ini,v_fin,n_versos) values(propia,1,4,4);
  perform pg_temp.exigir((select dataciones @> '[{"clase":"referencia","fin":1600,"fin_inclusivo":false}]'::jsonb from public.obras_editoriales where obra_id=propia),'Fechas con límites persistidas');
  fallo:=false;begin update public.obras set titulo='No debe escribirse' where obra_id=propia;exception when insufficient_privilege then fallo:=true;end;

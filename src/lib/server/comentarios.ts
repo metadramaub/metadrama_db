@@ -1,3 +1,4 @@
+import type { EditorCuadroRow } from '$lib/types/editor.types';
 import type { Tables } from '$lib/types/database.types';
 import { loadInternalVocabulario } from '$lib/server/catalogos-internos';
 
@@ -24,10 +25,7 @@ export type ComentarioContextMaps = {
 		string,
 		Pick<Tables<'jornadas'>, 'jornada_id' | 'jornada_num' | 'v_ini' | 'v_fin'>
 	>;
-	cuadroById: Map<
-		string,
-		Pick<Tables<'cuadros'>, 'cuadro_id' | 'cuadro_num' | 'jornada_id' | 'v_ini' | 'v_fin'>
-	>;
+	cuadroById: Map<string, EditorCuadroRow>;
 };
 
 export async function loadComentarioContextMaps(
@@ -56,16 +54,16 @@ export async function loadComentarioContextMaps(
 				}),
 		cuadroIds.length > 0
 			? locals.supabase
-					.from('cuadros')
+					.from('cuadros_estructura')
 					.select('cuadro_id,cuadro_num,jornada_id,v_ini,v_fin')
 					.in('cuadro_id', cuadroIds)
 			: Promise.resolve({
-					data: [] as Pick<Tables<'cuadros'>, 'cuadro_id' | 'cuadro_num' | 'jornada_id' | 'v_ini' | 'v_fin'>[]
+					data: []
 				})
 	]);
 
 	const secuenciaRows = secuenciasResp.data ?? [];
-	const cuadroRows = cuadrosResp.data ?? [];
+	const cuadroRows = (cuadrosResp.data ?? []) as EditorCuadroRow[];
 	const jornadaIds = [
 		...new Set([
 			...directJornadaIds,

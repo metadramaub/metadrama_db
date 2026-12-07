@@ -9,6 +9,7 @@
 
 	const props = $props<{
 		jornadas: StructureOutlineJornada[];
+		cuadrosSinJornada?: StructureOutlineJornada['cuadros'];
 		/** Cuántas secuencias caen en cada cuadro, por si se quiere enseñar. */
 		secuenciasPorCuadro?: Record<string, number>;
 		totalVersos?: number;
@@ -23,6 +24,27 @@
 		return `${Math.max(2, (versos(v_ini, v_fin) / total) * 100)}%`;
 	};
 </script>
+
+{#snippet listaCuadros(cuadros: StructureOutlineJornada['cuadros'], jornadaNumero: number | null)}
+	<ol class="structure-outline__cuadros" class:structure-outline__cuadros--directos={jornadaNumero === null}>
+		{#each cuadros as cuadro (cuadro.numero)}
+			<li>
+				<span class="structure-outline__cuadro">Cuadro {cuadro.numero}</span>
+				<span class="structure-outline__rango">
+					vv. {cuadro.v_ini}-{cuadro.v_fin}
+					<span class="structure-outline__cuantos">
+						({versos(cuadro.v_ini, cuadro.v_fin)} vv.)
+					</span>
+				</span>
+				{#if props.secuenciasPorCuadro?.[`${jornadaNumero}-${cuadro.numero}`]}
+					<span class="structure-outline__cuantos">
+						— {props.secuenciasPorCuadro[`${jornadaNumero}-${cuadro.numero}`]} secuencias
+					</span>
+				{/if}
+			</li>
+		{/each}
+	</ol>
+{/snippet}
 
 <ol class="structure-outline">
 	{#each props.jornadas as jornada (jornada.numero)}
@@ -46,29 +68,20 @@
 			{/if}
 
 			{#if jornada.cuadros.length > 0}
-				<ol class="structure-outline__cuadros">
-					{#each jornada.cuadros as cuadro (cuadro.numero)}
-						<li>
-							<span class="structure-outline__cuadro">Cuadro {cuadro.numero}</span>
-							<span class="structure-outline__rango">
-								vv. {cuadro.v_ini}-{cuadro.v_fin}
-								<span class="structure-outline__cuantos">
-									({versos(cuadro.v_ini, cuadro.v_fin)} vv.)
-								</span>
-							</span>
-							{#if props.secuenciasPorCuadro?.[`${jornada.numero}-${cuadro.numero}`]}
-								<span class="structure-outline__cuantos">
-									— {props.secuenciasPorCuadro[`${jornada.numero}-${cuadro.numero}`]} secuencias
-								</span>
-							{/if}
-						</li>
-					{/each}
-				</ol>
+				{@render listaCuadros(jornada.cuadros, jornada.numero)}
 			{:else}
 				<p class="structure-outline__vacio">Sin cuadros registrados.</p>
 			{/if}
 		</li>
 	{/each}
+	{#if props.cuadrosSinJornada?.length}
+		<li>
+			{#if props.jornadas.length}
+				<p class="structure-outline__titulo">Fuera de jornada</p>
+			{/if}
+			{@render listaCuadros(props.cuadrosSinJornada, null)}
+		</li>
+	{/if}
 </ol>
 
 <style>
@@ -116,6 +129,12 @@
 		margin-left: 1rem;
 		border-left: 1px solid var(--border);
 		padding-left: 0.75rem;
+	}
+
+	.structure-outline__cuadros--directos {
+		margin-left: 0;
+		border-left: 0;
+		padding-left: 0;
 	}
 
 	.structure-outline__cuadro {

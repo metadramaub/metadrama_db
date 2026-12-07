@@ -3,7 +3,7 @@ import type { RequestHandler } from './$types';
 import { cuadroInputSchema } from '$lib/utils/validators';
 import { conflictResponse, validationErrorResponse } from '$lib/server/http';
 import { getObraContext } from '$lib/server/auth';
-import type { Tables } from '$lib/types/database.types';
+import { loadCuadrosDeObra } from '$lib/server/cuadros';
 import { stateAllowsRangeEditing } from '$lib/utils/range-consistency';
 
 export const POST: RequestHandler = async ({ locals, params, request }) => {
@@ -17,32 +17,10 @@ export const POST: RequestHandler = async ({ locals, params, request }) => {
 		return validationErrorResponse(parsed.error);
 	}
 
-	const payload = parsed.data;
-	const { data: jornada } = await locals.supabase
-		.from('jornadas')
-		.select('*')
-		.eq('jornada_id', payload.jornada_id)
-		.eq('obra_id', params.id)
-		.single();
-	const jornadaRow = (jornada ?? null) as Tables<'jornadas'> | null;
-
-	if (!jornadaRow) {
-		return json(
-			{ error: 'validation_error', message: 'Jornada inválida para esta obra' },
-			{ status: 422 }
-		);
-	}
-	if (payload.v_ini < jornadaRow.v_ini || payload.v_fin > jornadaRow.v_fin) {
-		return json(
-			{ error: 'validation_error', message: 'El cuadro debe estar dentro del rango de la jornada' },
-			{ status: 422 }
-		);
-	}
-
 	const { data, error } = await locals.supabase
 		.from('cuadros')
-		.insert(payload)
-		.select('*')
+		.insert({ ...parsed.data, obra_id: params.id })
+		.select('cuadro_id')
 		.single();
 	if (error || !data) {
 		return json(
@@ -51,5 +29,10 @@ export const POST: RequestHandler = async ({ locals, params, request }) => {
 		);
 	}
 
-	return json({ cuadro: data }, { status: 201 });
+	const estructura = await loadCuadrosDeObra(locals.supabase, params.id);
+	if (estructura.error) return json({ error: 'db_error', message: estructura.error.message }, { status: 500 });
+	return json({
+		cuadro: estructura.cuadros.find((cuadro) => cuadro.cuadro_id === data.cuadro_id),
+		cuadros: estructura.cuadros
+	}, { status: 201 });
 };

@@ -342,15 +342,12 @@
 		}, 400);
 	}
 
-	function onExternalChange(payload: { table: string; jornada_id?: string | null }) {
+	function onExternalChange(payload: { table: string }) {
 		if (payload.table === 'comentarios_internos') {
 			commentsReloadKey += 1;
 			return;
 		}
 		const dirty = get(currentObraStore).dirty;
-		if (payload.table === 'cuadros' && payload.jornada_id && !jornadaIds.has(payload.jornada_id)) {
-			return;
-		}
 		if (dirty) {
 			if (!$currentObraStore.conflict) {
 				setConflict(true);
@@ -502,14 +499,17 @@
 						schema: 'public',
 						table: 'cuadros'
 					},
-					(payload) =>
-						onExternalChange({
-							table: 'cuadros',
-							jornada_id:
-								(payload.new as { jornada_id?: string } | null)?.jornada_id ??
-								(payload.old as { jornada_id?: string } | null)?.jornada_id ??
-								null
-						})
+					(payload) => {
+						const next = payload.new as { obra_id?: string } | null;
+						const prev = payload.old as { obra_id?: string; cuadro_id?: string } | null;
+						if (
+							next?.obra_id === data.obra.obra_id ||
+							prev?.obra_id === data.obra.obra_id ||
+							cuadrosLive.some((cuadro) => cuadro.cuadro_id === prev?.cuadro_id)
+						) {
+							onExternalChange({ table: 'cuadros' });
+						}
+					}
 				)
 				.subscribe();
 			cleanupChannel = () => {

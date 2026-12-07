@@ -48,7 +48,7 @@ type JornadaChecklistData = {
 type CuadroChecklistData = {
 	cuadro_id: string;
 	cuadro_num: number;
-	jornada_id: string;
+	jornada_id: string | null;
 	v_ini: number;
 	v_fin: number;
 };
@@ -142,8 +142,8 @@ function analyzeSpaceInauguration(secuencias: SecuenciaChecklistData[]): {
 		done: true,
 		detail:
 			otras === 0
-				? 'La primera secuencia de la primera jornada inaugura espacio'
-				: `La primera secuencia de la primera jornada inaugura espacio, y ${pluralize(otras, 'secuencia más lo hace', 'secuencias más lo hacen')}`
+				? 'La primera secuencia de la obra inaugura espacio'
+				: `La primera secuencia de la obra inaugura espacio, y ${pluralize(otras, 'secuencia más lo hace', 'secuencias más lo hacen')}`
 	};
 }
 
@@ -154,12 +154,12 @@ function analyzeSpaceInauguration(secuencias: SecuenciaChecklistData[]): {
  * la estructura, que es quien dice del verso uno al último, y se devuelven los tramos que faltan.
  */
 function findUncoveredRanges(
-	jornadas: JornadaChecklistData[],
+	estructura: { v_ini: number; v_fin: number }[],
 	secuencias: SecuenciaChecklistData[]
 ): { v_ini: number; v_fin: number }[] {
-	if (jornadas.length === 0 || secuencias.length === 0) return [];
-	const start = Math.min(...jornadas.map((jornada) => jornada.v_ini));
-	const end = Math.max(...jornadas.map((jornada) => jornada.v_fin));
+	if (estructura.length === 0 || secuencias.length === 0) return [];
+	const start = Math.min(...estructura.map((tramo) => tramo.v_ini));
+	const end = Math.max(...estructura.map((tramo) => tramo.v_fin));
 	const ordered = [...secuencias].sort((a, b) => a.v_ini - b.v_ini || a.v_fin - b.v_fin);
 	const gaps: { v_ini: number; v_fin: number }[] = [];
 	let cursor = start;
@@ -180,7 +180,7 @@ export function buildRevisionChecklist(
 		!input.obra.edicion?.trim() ? 'edición base' : null
 	].filter((value): value is string => Boolean(value));
 
-	const cuadrosByJornada = new Map<string, CuadroChecklistData[]>();
+	const cuadrosByJornada = new Map<string | null, CuadroChecklistData[]>();
 	for (const cuadro of input.cuadros) {
 		const current = cuadrosByJornada.get(cuadro.jornada_id) ?? [];
 		current.push(cuadro);
@@ -193,26 +193,6 @@ export function buildRevisionChecklist(
 	const duplicateJornadaNumbers = duplicateValues(
 		input.jornadas.map((jornada) => jornada.jornada_num)
 	);
-	const jornadasWithDuplicateCuadros = input.jornadas.filter(
-		(jornada) =>
-			duplicateValues(
-				(cuadrosByJornada.get(jornada.jornada_id) ?? []).map(
-					(cuadro) => cuadro.cuadro_num
-				)
-			).length > 0
-	);
-	const numberingIssueCount =
-		duplicateJornadaNumbers.length + jornadasWithDuplicateCuadros.length;
-	const numberingIssueDetails = [
-		duplicateJornadaNumbers.length > 0
-			? `Jornadas repetidas: ${duplicateJornadaNumbers.join(', ')}`
-			: null,
-		jornadasWithDuplicateCuadros.length > 0
-			? `Cuadros repetidos en ${jornadasWithDuplicateCuadros
-					.map((jornada) => `jornada ${jornada.jornada_num}`)
-					.join(', ')}`
-			: null
-	].filter((value): value is string => Boolean(value));
 
 	const pendingSequenceCount = input.secuencias.filter(hasPendingSequenceFields).length;
 	const missingSynopsisCount = input.secuencias.filter(
@@ -227,7 +207,8 @@ export function buildRevisionChecklist(
 			? 'estructura'
 			: 'secuencias';
 	const spaceInauguration = analyzeSpaceInauguration(input.secuencias);
-	const uncovered = findUncoveredRanges(input.jornadas, input.secuencias);
+	const estructura = [...input.jornadas, ...input.cuadros];
+	const uncovered = findUncoveredRanges(estructura, input.secuencias);
 	const uncoveredVerses = uncovered.reduce((sum, gap) => sum + (gap.v_fin - gap.v_ini + 1), 0);
 	const tieneFecha = input.obra.fecha_inicio_trad != null || input.obra.fecha_fin_trad != null;
 	const tieneFuenteFecha = Boolean((input.obra.fuente_fecha ?? '').trim());
@@ -249,23 +230,22 @@ export function buildRevisionChecklist(
 			{
 				id: 'structure',
 				label: 'Estructura definida',
-				done: input.jornadas.length > 0 && jornadasWithoutCuadros.length === 0,
+				done: input.cuadros.length > 0 && jornadasWithoutCuadros.length === 0,
 				detail:
-					input.jornadas.length === 0
-						? 'No hay jornadas'
+					input.cuadros.length === 0
+						? 'No hay cuadros'
 						: jornadasWithoutCuadros.length > 0
 							? `${pluralize(jornadasWithoutCuadros.length, 'jornada sin cuadros', 'jornadas sin cuadros')}`
-							: `${pluralize(input.jornadas.length, 'jornada', 'jornadas')}, ${pluralize(input.cuadros.length, 'cuadro', 'cuadros')}`,
+							: pluralize(input.cuadros.length, 'cuadro', 'cuadros'),
 				targetTab: 'estructura'
 			},
 			{
 				id: 'structure-numbering',
-				label: 'Numeración de la estructura sin duplicados',
-				done: numberingIssueCount === 0,
-				detail:
-					numberingIssueCount === 0
-						? ''
-						: numberingIssueDetails.join('. '),
+				label: 'Numeración de jornadas sin duplicados',
+				done: duplicateJornadaNumbers.length === 0,
+				detail: duplicateJornadaNumbers.length > 0
+					? `Jornadas repetidas: ${duplicateJornadaNumbers.join(', ')}`
+					: '',
 				targetTab: 'estructura'
 			},
 			{
@@ -300,9 +280,9 @@ export function buildRevisionChecklist(
 			{
 				id: 'sequence-coverage',
 				label: 'Las secuencias cubren toda la obra',
-				done: input.jornadas.length > 0 && input.secuencias.length > 0 && uncovered.length === 0,
+				done: estructura.length > 0 && input.secuencias.length > 0 && uncovered.length === 0,
 				detail:
-					input.jornadas.length === 0
+					estructura.length === 0
 						? 'No hay estructura con la que comparar'
 						: input.secuencias.length === 0
 							? 'No hay secuencias'

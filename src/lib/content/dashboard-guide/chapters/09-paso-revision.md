@@ -9,7 +9,7 @@ La pestaña **Revisión** te sirve para cerrar el ciclo de la obra.
 Las **comprobaciones necesarias** revisan:
 
 - que estén completos el título, el género y la edición base;
-- que exista una estructura, que cada jornada tenga cuadros y que no haya numeraciones duplicadas;
+- que haya al menos un cuadro y que cada jornada registrada tenga cuadros y un número distinto;
 - que existan secuencias, que cada una tenga forma anotada y que no conserven caracterizaciones sin responder;
 - que los rangos sean coherentes;
 - que las secuencias cubran la obra entera, del primer verso de la estructura al último, sin huecos entre ellas;
@@ -38,6 +38,6 @@ Como editor asignado a una obra, puedes mover estos estados:
 > [!TIP]
 > Todo el contenido de la obra debe quedar completo antes de pasarla a revisión. Antes de terminar, revisa las dudas abiertas: si una decisión sigue siendo discutible, deja un comentario interno en el punto exacto que deba revisarse.
 
-El checklist también comprueba los rangos de jornadas, cuadros y secuencias. Si encuentra solapamientos o cuadros fuera de su jornada, muestra el número de incoherencias. Pulsa **Revisar** para abrir **Estructura** o **Secuencias**, donde se detallan los rangos afectados y se señalan en rojo. Las opciones `vista_previa`, `listo_para_publicar` y `publicado` quedan deshabilitadas mientras exista cualquier comprobación necesaria pendiente.
+El checklist también comprueba los rangos de jornadas, cuadros y secuencias. Si encuentra solapamientos o cuadros que cruzan un límite de jornada, muestra el número de incoherencias. Pulsa **Revisar** para abrir **Estructura** o **Secuencias**, donde se detallan los rangos afectados y se señalan en rojo. Las opciones `vista_previa`, `listo_para_publicar` y `publicado` quedan deshabilitadas mientras exista cualquier comprobación necesaria pendiente.
 
 Los rangos solo pueden corregirse en `borrador`. Si la obra ya está en otro estado, devuélvela primero a `borrador`, ajusta los elementos señalados en rojo y vuelve después a la pestaña **Revisión**.

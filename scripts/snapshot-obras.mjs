@@ -159,14 +159,12 @@ select
 		'genero', genero.termino,
 		'editor_asignado_nombre', ed.nombre_completo,
 		'jornadas', coalesce((
-			select jsonb_agg(
-				to_jsonb(j) || jsonb_build_object('cuadros', coalesce((
-					select jsonb_agg(to_jsonb(cu) order by cu.cuadro_num)
-					from public.cuadros cu where cu.jornada_id = j.jornada_id
-				), '[]'::jsonb))
-				order by j.jornada_num
-			)
+			select jsonb_agg(to_jsonb(j) order by j.jornada_num)
 			from public.jornadas j where j.obra_id = o.obra_id
+		), '[]'::jsonb),
+		'cuadros', coalesce((
+			select jsonb_agg(to_jsonb(c) order by c.v_ini, c.v_fin, c.cuadro_id)
+			from public.cuadros_estructura c where c.obra_id = o.obra_id
 		), '[]'::jsonb),
 		'secuencias', coalesce(s.filas, '[]'::jsonb),
 		'atribuciones', coalesce(atr.filas, '[]'::jsonb),

@@ -1,3 +1,4 @@
+import { loadCuadrosDeObra } from '$lib/server/cuadros';
 import type { ObraEditorial } from '$lib/types/obra-editorial.types';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { countAutoriaGroupsWithProposals } from '$lib/server/autoria';
@@ -10,10 +11,6 @@ import {
 type JornadaChecklistRow = Pick<
 	Tables<'jornadas'>,
 	'jornada_id' | 'jornada_num' | 'v_ini' | 'v_fin'
->;
-type CuadroChecklistRow = Pick<
-	Tables<'cuadros'>,
-	'cuadro_id' | 'cuadro_num' | 'jornada_id' | 'v_ini' | 'v_fin'
 >;
 type SecuenciaChecklistRow = Pick<
 	Tables<'secuencias_metricas'>,
@@ -53,18 +50,13 @@ export async function loadObraRevisionChecklist(
 
 	const jornadas = (jornadasResult.data ?? []) as JornadaChecklistRow[];
 	const jornadaIds = jornadas.map((jornada) => jornada.jornada_id);
-	const [cuadrosResult, autoriaGroupCount] = await Promise.all([
-		jornadaIds.length > 0
-			? supabase
-					.from('cuadros')
-					.select('cuadro_id,cuadro_num,jornada_id,v_ini,v_fin')
-					.in('jornada_id', jornadaIds)
-			: Promise.resolve({ data: [] as CuadroChecklistRow[], error: null }),
+	const [{ cuadros, error: cuadrosError }, autoriaGroupCount] = await Promise.all([
+		loadCuadrosDeObra(supabase, obra.obra_id),
 		countAutoriaGroupsWithProposals(supabase, obra.obra_id, jornadaIds)
 	]);
 
-	if (cuadrosResult.error) {
-		return { summary: null, errorMessage: cuadrosResult.error.message };
+	if (cuadrosError) {
+		return { summary: null, errorMessage: cuadrosError.message };
 	}
 
 	// Cuáles de estas secuencias tienen forma, que es estar anotadas con el catálogo: la forma vive
@@ -87,7 +79,7 @@ export async function loadObraRevisionChecklist(
 		summary: buildRevisionChecklist({
 			obra,
 			jornadas,
-			cuadros: (cuadrosResult.data ?? []) as CuadroChecklistRow[],
+			cuadros,
 			secuencias: secuencias.map((fila) => ({
 				...fila,
 				tiene_anotacion_metrica: anotadas.has(fila.secuencia_id)

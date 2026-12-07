@@ -147,7 +147,7 @@
 							     derecha marca dónde cae el corte cuando cae en mitad de la secuencia, que es lo
 							     único que el texto no puede decir por sí solo. -->
 							<td class="metric-scheme__cuadro-celda">
-								{#each aperturas as tramo (tramo.numero)}
+								{#each aperturas as tramo (tramo.desde)}
 									<!-- **La etiqueta va a la altura del corte.** Puesta arriba de la fila caía
 									     dentro del cuadro anterior, que es lo contrario de lo que dice. -->
 									<span class="metric-scheme__cuadro-texto" style={`top:${tramo.desde * 100}%`}>
@@ -204,7 +204,7 @@
 					class:metric-scheme__fila--clicable={Boolean(props.onOpen)}
 					onclick={props.onOpen ? abrirDesdeFila : undefined}
 				>
-					{#each aperturas as tramo (tramo.numero)}
+					{#each aperturas as tramo (tramo.desde)}
 						{#if tramo.verso === entrada.v_ini}
 							<p class="metric-scheme__cuadro-nombre">Cuadro {tramo.numero}</p>
 						{/if}
@@ -229,7 +229,7 @@
 						</dl>
 					{/if}
 					{@render desviaciones(entrada.desviaciones)}
-					{#each aperturas as tramo (tramo.numero)}
+					{#each aperturas as tramo (tramo.desde)}
 						{#if tramo.verso !== entrada.v_ini}
 							<p class="text-xs">
 								<span class="metric-scheme__cuadro-nombre">Cuadro {tramo.numero}</span>

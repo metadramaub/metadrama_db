@@ -101,6 +101,21 @@ describe('revision checklist', () => {
 		);
 	});
 
+	it('uses cuadros for structure and sequence coverage without jornadas', () => {
+		const input = completeInput();
+		input.jornadas = [];
+		input.cuadros[0].jornada_id = null;
+		const checks = () => buildRevisionChecklist(input).required;
+
+		expect(checks().find((item) => item.id === 'structure')?.done).toBe(true);
+		expect(checks().find((item) => item.id === 'sequence-coverage')?.done).toBe(true);
+		input.cuadros[0].v_fin = 120;
+		expect(checks().find((item) => item.id === 'sequence-coverage')).toMatchObject({
+			done: false,
+			detail: expect.stringContaining('101-120')
+		});
+	});
+
 	it('accepts a documented authorship group regardless of ambiguity', () => {
 		const input = completeInput();
 		input.autoriaGroupCount = 2;
@@ -167,7 +182,7 @@ describe('inauguración de espacio', () => {
 		input.secuencias[0].inaugura_espacio = true;
 		expect(item(input, 'space-inauguration')).toMatchObject({
 			done: true,
-			detail: 'La primera secuencia de la primera jornada inaugura espacio'
+			detail: 'La primera secuencia de la obra inaugura espacio'
 		});
 	});
 });

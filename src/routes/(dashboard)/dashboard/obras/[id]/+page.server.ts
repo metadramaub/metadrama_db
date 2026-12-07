@@ -1,3 +1,4 @@
+import { loadCuadrosDeObra } from '$lib/server/cuadros';
 import type { Actions, PageServerLoad } from './$types';
 import { error as httpError, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
@@ -9,10 +10,9 @@ import { getObraContext } from '$lib/server/auth';
 import { loadInternalVocabulario } from '$lib/server/catalogos-internos';
 import { loadMetricCatalog } from '$lib/server/catalogo-metrico';
 import type { Tables } from '$lib/types/database.types';
-import type { EditorCuadroRow, EditorJornadaRow, EditorSecuenciaRow } from '$lib/types/editor.types';
+import type { EditorJornadaRow, EditorSecuenciaRow } from '$lib/types/editor.types';
 
 const JORNADAS_EDITOR_SELECT = 'jornada_id,jornada_num,obra_id,v_ini,v_fin';
-const CUADROS_EDITOR_SELECT = 'cuadro_id,cuadro_num,jornada_id,v_ini,v_fin';
 const SECUENCIAS_EDITOR_SELECT =
 	'secuencia_id,obra_id,v_ini,v_fin,n_versos,estrofa_tipo_id,inaugura_espacio,versos_partidos,generos_intervinientes,intervencion_figuras_donaire,intervencion_personajes_sobrenaturales,evento_sobrenatural,sinopsis';
 
@@ -71,15 +71,8 @@ export const load: PageServerLoad = async ({ locals, params, depends, url }) => 
 
 	const jornadas = (jornadasResp.data ?? []) as EditorJornadaRow[];
 	const jornadaIds = jornadas.map((jornada) => jornada.jornada_id);
-	const cuadrosResp =
-		jornadaIds.length > 0
-			? await locals.supabase
-					.from('cuadros')
-					.select(CUADROS_EDITOR_SELECT)
-					.in('jornada_id', jornadaIds)
-					.order('v_ini')
-			: { data: [] };
-	const cuadros = (cuadrosResp.data ?? []) as EditorCuadroRow[];
+	const { cuadros, error: cuadrosError } = await loadCuadrosDeObra(locals.supabase, obra.obra_id);
+	if (cuadrosError) throw httpError(500, 'No se pudieron cargar los cuadros de la obra.');
 	const secuencias = (secuenciasResp.data ?? []) as EditorSecuenciaRow[];
 	const autoriaGroupCount = await countAutoriaGroupsWithProposals(
 		locals.supabase,
