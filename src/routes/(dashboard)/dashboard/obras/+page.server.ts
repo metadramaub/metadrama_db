@@ -106,8 +106,8 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 		...new Set(obraRows.map((obra) => obra.editor_asignado).filter(Boolean) as string[])
 	];
 
-	const [estadoOptions, editoresResp, editoresOptionsResp] = await Promise.all([
-		loadInternalVocabulario(locals.supabase, ['estado']),
+	const [vocabulario, editoresResp, editoresOptionsResp] = await Promise.all([
+		loadInternalVocabulario(locals.supabase, isAdminOrIp ? ['estado', 'genero'] : ['estado']),
 		editorIds.length > 0
 			? locals.supabase.from('editores').select('user_id,nombre_completo').in('user_id', editorIds)
 			: Promise.resolve({ data: [] }),
@@ -128,6 +128,8 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 		throw error(500, `No se pudo cargar el listado de editores: ${editoresOptionsError.message}`);
 	}
 
+	const estadoOptions = vocabulario.filter((opcion) => opcion.categoria === 'estado');
+	const generoPiezaBreve = vocabulario.find((opcion) => opcion.categoria === 'genero' && opcion.termino === 'pieza_breve_inicial');
 	const estadoMap = new Map(
 		estadoOptions.map((estadoItem) => [estadoItem.termino_id, estadoItem])
 	);
@@ -179,6 +181,7 @@ export const load: PageServerLoad = async ({ locals, parent, url }) => {
 				tipo_ficha: normalizarTipoFicha(obra.tipo_ficha),
 				autoriaLabel: autoriaPorObra.get(obra.obra_id),
 				puedeEditarMetadatos: isAdminOrIp && (sinFicha || basica || porIniciar),
+				puedeImportarBasica: isAdminOrIp && sinFicha && (!generoPiezaBreve || obra.genero_id !== generoPiezaBreve.termino_id),
 				canStartComplete: modeloEditorialActivo() && canStartComplete(profile, obra),
 				reviewer_ids:
 					allAssignmentWorks?.find((work) => work.obra_id === obra.obra_id)?.reviewer_ids ?? [],

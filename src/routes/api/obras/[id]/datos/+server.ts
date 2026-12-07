@@ -47,6 +47,7 @@ export const PATCH: RequestHandler = async ({ locals, params, request }) => {
 			titulo_normalizado: normalizeTitulo(tituloToPersist),
 			variantes_titulo: payload.variantes_titulo,
 			genero_id: payload.genero_id,
+			genero_literal: payload.genero_literal,
 			...fechas,
 			edicion: payload.edicion
 		})

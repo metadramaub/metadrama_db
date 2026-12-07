@@ -12,6 +12,22 @@ const instant = (slug: string, intento = '01') => readFileSync(
 );
 
 describe('revisión de la fuente con los originales del piloto 2', () => {
+	it('conserva el rótulo literal aparte del género y permite corregirlo o borrarlo', () => {
+		const entrada = JSON.parse(instant('el-perro-del-hortelano'));
+		entrada.metadatos.genero_literal = 'Tragicomedia';
+		const texto = JSON.stringify(entrada);
+		const vista = analizarEntrada(texto);
+		expect(vista.errores).toEqual([]);
+		expect(vista.datos?.metadatos).toMatchObject({
+			genero: 'comedia_o_tragicomedia',
+			genero_literal: 'Tragicomedia'
+		});
+		expect(analizarEntrada(texto, { genero_literal: '  Comedia famosa  ' }).datos?.metadatos.genero_literal)
+			.toBe('Comedia famosa');
+		expect(analizarEntrada(texto, { genero_literal: '' }).datos?.metadatos).not.toHaveProperty('genero_literal');
+		expect(extraccionOriginal(texto).metadatos).toMatchObject({ genero_literal: 'Tragicomedia' });
+	});
+
 	it('localiza la carta del Perro dentro del romance, sin sumar versos', () => {
 		const texto = instant('el-perro-del-hortelano');
 		const vista = analizarEntrada(texto);

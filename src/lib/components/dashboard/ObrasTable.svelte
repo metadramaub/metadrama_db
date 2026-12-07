@@ -30,6 +30,7 @@
 		autores?: string[];
 		autoriaLabel?: string;
 		puedeEditarMetadatos?: boolean;
+		puedeImportarBasica?: boolean;
 		corpus?: string[];
 		dataciones?: unknown;
 		fecha_inicio_trad?: number|null;
@@ -298,8 +299,10 @@
 									aria-label="Editar datos de la obra" title="Editar datos de la obra"><Pencil size={16} aria-hidden="true" /></a>
 							{/if}
 							{#if props.control && obra.tipo_ficha === 'sin_ficha'}
-								<a class={acciones + ' ' + accionNeutra} href={'/dashboard/importador?obra=' + obra.obra_id}
-									aria-label="Importar básica" title="Importar básica"><Upload size={16} aria-hidden="true" /></a>
+								{#if obra.puedeImportarBasica}
+									<a class={acciones + ' ' + accionNeutra} href={'/dashboard/importador?obra=' + obra.obra_id}
+										aria-label="Importar básica" title="Importar básica"><Upload size={16} aria-hidden="true" /></a>
+								{/if}
 								{#if props.onStart}
 									{@render accion(FilePlus2, 'Iniciar ficha normal', () => props.onStart?.(obra.obra_id), true)}
 								{/if}

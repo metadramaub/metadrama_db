@@ -24,6 +24,10 @@
           "type": "string",
           "minLength": 1
         },
+        "genero_literal": {
+          "type": "string",
+          "maxLength": 2000
+        },
         "edicion_base": {
           "type": "string",
           "minLength": 1

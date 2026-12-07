@@ -72,6 +72,7 @@ export const obraDatosPatchSchema = z
 			.array(z.string().trim())
 			.transform((items) => items.map((item) => item.trim()).filter(Boolean)).optional(),
 		genero_id: optionalNullableUuidPatch,
+		genero_literal: optionalNullableTextPatch(2000),
 		fecha_inicio_trad: nullableYear,
 		fecha_fin_trad: nullableYear,
 		fuente_fecha: z.string().max(20000).nullable().optional(),

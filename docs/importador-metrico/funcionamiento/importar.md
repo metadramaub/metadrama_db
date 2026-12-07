@@ -19,6 +19,12 @@ crea juntos el registro, sus propuestas de autoría y la ficha métrica.
 La datación de referencia admite un solo límite, límites exclusivos y fechas aproximadas.
 La edición base y los datos de la extracción se introducen en **Fuente de la importación**.
 
+El rótulo literal del género es opcional y conserva la denominación de la fuente. Se puede
+corregir durante la preparación, de forma independiente del género de catálogo. Al confirmar
+la importación, se guarda en la copia confirmada y se incorpora a la obra si su campo está
+vacío. Si la obra ya tiene un rótulo editorial, sigue siendo el que figura en su ficha.
+Las piezas breves iniciales en verso se registran desde el editor de obras.
+
 La forma original y las notas de la edición se conservan. La tabla muestra lo que se registrará:
 forma, arquitectura y datos estructurados adicionales, separados de los textos de notas y fuente.
 No hay estados de «propuesta» o «revisada» que deba aprobar quien importa.

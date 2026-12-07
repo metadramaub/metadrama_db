@@ -51,7 +51,7 @@ const campos = JSON.parse(camposRaw);
 const referencia = {
 	...catalogo,
 	generos: JSON.parse(auditoriaRaw)
-		.vocabularios.filter((v: { categoria: string }) => v.categoria === 'genero')
+		.vocabularios.filter((v: { categoria: string; termino: string }) => v.categoria === 'genero' && v.termino !== 'loa')
 		.map((v: { termino: string }) => v.termino),
 	metros: catalogo.metros.map((m: { slug: string }) => m.slug),
 	secciones: [...(catalogo.secciones ?? []), ...campos.secciones_cancion]
@@ -66,6 +66,7 @@ export const metadatosIniciales = (): MetadatosEditables => ({
 	titulo: '',
 	autor_nombre: '',
 	genero: 'comedia_o_tragicomedia',
+	genero_literal: '',
 	edicion_base: '',
 	fecha_inicio: '',
 	fecha_fin: '',
@@ -109,6 +110,7 @@ function leerMetadatos(raw: unknown): MetadatosEditables {
 		titulo: cadena(m.titulo),
 		autor_nombre: cadena(m.autor_nombre ?? m.autoria),
 		genero: cadena(m.genero) || (literalGenero ? generoLiteral ?? '' : 'comedia_o_tragicomedia'),
+		genero_literal: literalGenero,
 		edicion_base: cadena(m.edicion_base),
 		fecha_inicio: cadena(m.fecha_inicio),
 		fecha_fin: cadena(m.fecha_fin),
@@ -224,7 +226,7 @@ export function analizarEntrada(
 			? objeto(entrada.procedencia) : objeto(objeto(minima.procedencia).ejecucion);
 		resultado.metadatos = { ...leerMetadatos(minima.metadatos), ...leerEjecucion(ejecucionOriginal), ...cambios };
 		const { ia_generador, ia_modelo, ia_modo, ia_plan, ia_parametros,
-			inicio_inclusivo, fin_inclusivo, fecha_aproximada, ...datosObra } = resultado.metadatos;
+			inicio_inclusivo, fin_inclusivo, fecha_aproximada, genero_literal, ...datosObra } = resultado.metadatos;
 		const metadatos = {
 			...datosObra,
 			fecha_inicio: resultado.metadatos.fecha_inicio.trim() ? Number(resultado.metadatos.fecha_inicio) : null,
@@ -315,6 +317,9 @@ export function analizarEntrada(
 			throw new Error(
 				'Formato no admitido. Se acepta extracción 0.1, ficha mínima 0.2 o importación preparada 0.2.'
 			);
+		const rotulo = genero_literal?.trim();
+		if (rotulo) datos.metadatos.genero_literal = rotulo;
+		else delete datos.metadatos.genero_literal;
 		if (entrada.esquema === 'versologia-extraccion/0.1' || Object.keys(ejecucionOriginal).length ||
 			[ia_generador, ia_modelo, ia_modo, ia_plan, ia_parametros].some(Boolean)) {
 			datos.procedencia.ejecucion = {

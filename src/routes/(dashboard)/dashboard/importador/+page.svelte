@@ -79,6 +79,7 @@
 	const obraBorrador = $derived({
 		obra_id: peticionId, titulo: metadatos.titulo, variantes_titulo: variantesBorrador,
 		genero_id: generos.find((g) => g.termino === metadatos.genero)?.termino_id ?? null,
+		genero_literal: metadatos.genero_literal ?? null,
 		fecha_inicio_trad: null, fecha_fin_trad: null, fuente_fecha: null,
 		fecha_inicio_metadrama: null, fecha_fin_metadrama: null, edicion: null,
 		dataciones: [datacion]
@@ -118,6 +119,7 @@
 	function cambiarDatosBorrador(datos: ObraDatosPatchInput) {
 		metadatos.titulo = datos.titulo ?? '';
 		metadatos.genero = generos.find((g) => g.termino_id === datos.genero_id)?.termino ?? '';
+		metadatos.genero_literal = datos.genero_literal ?? '';
 		variantesBorrador = datos.variantes_titulo ?? [];
 		const fecha = datos.dataciones?.find((d) => d.clase === 'referencia');
 		if (fecha) cambiarDatacion(fecha);
@@ -356,6 +358,13 @@
 					<input type="hidden" name="fecha_aproximada" value={metadatos.fecha_aproximada ?? 'false'} />
 					<input type="hidden" name="fuente_fecha" value={metadatos.fuente_fecha} />
 				</div>
+				{/if}
+				{#if !autoriaInicial}
+					<label class="form-field sm:col-span-2">
+						<span class="form-label">Rótulo literal en la fuente importada <span class="font-normal">(opcional)</span></span>
+						<input name="genero_literal" bind:value={metadatos.genero_literal} oninput={cambioMetadatos} maxlength={2000}
+							class="w-full rounded-md border border-[color:var(--border)] px-3 py-2" />
+					</label>
 				{/if}
 				<label class="form-field sm:col-span-2">
 					<span class="form-label">Edición base <span class="required" aria-label="obligatorio">*</span></span>

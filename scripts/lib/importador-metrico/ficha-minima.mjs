@@ -57,6 +57,7 @@ export const fichaMinimaSchema = z
 				titulo: texto,
 				autor_nombre: z.string().trim(),
 				genero: texto,
+				genero_literal: z.string().max(2000).trim().optional(),
 				edicion_base: texto,
 				fecha_inicio: entero.nullable(),
 				fecha_fin: entero.nullable(),

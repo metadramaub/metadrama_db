@@ -91,6 +91,14 @@ El inventario usa **Ficha básica** y **Ficha normal**. El contrato de `tipo_fic
 editorial, sobre las fichas ya guardadas. Para el despliegue, primero se publica la aplicación
 que admite ambos valores y después se aplica la migración `20261206122000`.
 
+### Piezas breves iniciales y relaciones
+
+La pieza breve inicial en verso se registra en una ficha propia. Cada ficha empieza en el
+verso 1, también cuando la edición numera de corrido la pieza y la obra que acompaña.
+El género es **Pieza breve inicial**. El campo opcional `obras.genero_literal` conserva la
+denominación de la fuente para cualquier género y se muestra en la ficha pública. Véase la
+[guía editorial](../../src/lib/content/dashboard-guide/chapters/03-paso-datos.md).
+
 ## Traslado de campos
 
 | Campo trasladado desde obras | Ubicación vigente |

@@ -237,6 +237,7 @@ export interface PublicObraFichaPayload {
 		fecha_fin_trad: number | null;
 		fuente_fecha: string | null;
 		genero_term: string | null;
+		genero_literal?: string | null;
 		total_versos: number | null;
 		edicion: string | null;
 		observaciones: string | null;

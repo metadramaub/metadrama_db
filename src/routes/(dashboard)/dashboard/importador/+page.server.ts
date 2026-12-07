@@ -71,7 +71,7 @@ export const load: PageServerLoad = async (event) => {
 		peticionId: randomUUID(),
 		guardadoDisponible: acceso.guardadoDisponible,
 		autores: autores.data ?? [],
-		generos: generos.data ?? [],
+		generos: (generos.data ?? []).filter((genero) => genero.termino !== 'pieza_breve_inicial'),
 		pilotos: obtenerPilotos(),
 		referencia: obtenerReferenciaImportador()
 	};
@@ -117,6 +117,7 @@ async function previsualizar(
 			'titulo',
 			'autor_nombre',
 			'genero',
+			'genero_literal',
 			'edicion_base',
 			'fecha_inicio',
 			'fecha_fin',

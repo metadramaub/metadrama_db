@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { ObraEditorial } from '$lib/types/obra-editorial.types';
 	import { portal } from '$lib/actions/portal';
-	import { onDestroy, untrack } from 'svelte';
+	import { onDestroy, tick, untrack } from 'svelte';
 	import { Plus, Trash2 } from 'lucide-svelte';
 	import type { Tables } from '$lib/types/database.types';
 	import Button from '$lib/components/ui/button.svelte';
@@ -22,13 +22,14 @@
 	import { displayTerm } from '$lib/utils/vocabulario';
 	import type { ObraDatosPatchInput } from '$lib/utils/validators';
 
-	type DatosObra = Pick<ObraEditorial, 'obra_id' | 'titulo' | 'variantes_titulo' | 'genero_id' |
+	type DatosObra = Pick<ObraEditorial, 'obra_id' | 'titulo' | 'variantes_titulo' | 'genero_id' | 'genero_literal' |
 		'fecha_inicio_trad' | 'fecha_fin_trad' | 'fuente_fecha' | 'fecha_inicio_metadrama' |
 		'fecha_fin_metadrama' | 'dataciones' | 'edicion'>;
+	type OpcionGenero = Pick<Tables<'vocabularios'>, 'termino_id' | 'termino' | 'etiqueta'>;
 
 	const props = $props<{
 		obra: DatosObra;
-		generoOptions: Array<Pick<Tables<'vocabularios'>, 'termino_id' | 'termino' | 'etiqueta'>>;
+		generoOptions: OpcionGenero[];
 		saveRequestToken?: number;
 		readOnly?: boolean;
 		soloDatos?: boolean;
@@ -44,6 +45,7 @@
 		titulo: string;
 		variantes_titulo: string[];
 		genero_id: string;
+		genero_literal: string;
 		fecha_inicio_trad: number | null;
 		fecha_fin_trad: number | null;
 		fuente_fecha: string | null;
@@ -59,6 +61,7 @@
 			titulo: obra.titulo ?? '',
 			variantes_titulo: obra.variantes_titulo ?? [],
 			genero_id: obra.genero_id ?? '',
+			genero_literal: obra.genero_literal ?? '',
 			fecha_inicio_trad: obra.fecha_inicio_trad,
 			fecha_fin_trad: obra.fecha_fin_trad,
 			fuente_fecha: obra.fuente_fecha,
@@ -72,16 +75,29 @@
 	let form = $state<FormState>(untrack(() => toFormState(props.obra)));
 	let hydratedObraId = $state(untrack(() => props.obra.obra_id));
 	let varianteDeleteTargetIndex = $state<number | null>(null);
+	let mostrarRotulo = $state(false);
+	let campoRotulo: HTMLInputElement | undefined = $state();
+	const esPiezaBreveInicial = $derived(
+		props.generoOptions.some((genero: OpcionGenero) =>
+			genero.termino_id === form.genero_id && genero.termino === 'pieza_breve_inicial'
+		)
+	);
 
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	let savingNow = $state(false);
 	let lastHandledSaveRequestToken = $state(untrack(() => props.saveRequestToken ?? 0));
 	const generoDropdownItems = $derived(
-		props.generoOptions.map((genero: Pick<Tables<'vocabularios'>, 'termino_id' | 'termino' | 'etiqueta'>) => ({
+		props.generoOptions.map((genero: OpcionGenero) => ({
 			id: genero.termino_id,
 			label: displayTerm(genero)
 		}))
 	);
+
+	async function abrirRotulo() {
+		mostrarRotulo = true;
+		await tick();
+		campoRotulo?.focus();
+	}
 
 	function clearQueuedSave() {
 		if (!timer) return;
@@ -96,6 +112,7 @@
 		clearQueuedSave();
 		savingNow = false;
 		varianteDeleteTargetIndex = null;
+		mostrarRotulo = false;
 		form = toFormState(props.obra);
 		setSaving(false, 'datos');
 		setDirty(false, 'datos');
@@ -121,6 +138,7 @@
 				titulo: form.titulo,
 				variantes_titulo: form.variantes_titulo,
 				genero_id: form.genero_id || null,
+				genero_literal: form.genero_literal,
 				dataciones: form.dataciones
 			});
 			return;
@@ -228,6 +246,42 @@
 					onChange={(ids) => mutateField('genero_id', ids[0] ?? '')}
 				/>
 			</label>
+
+			{#if (!props.readOnly && (esPiezaBreveInicial || mostrarRotulo)) || form.genero_literal}
+				<div class="space-y-2 md:col-start-2">
+					<label class="form-field">
+						<span class="form-label">Rótulo literal del género <span class="font-normal">(opcional)</span></span>
+						<input
+							bind:this={campoRotulo}
+							class="w-full rounded-md border border-[color:var(--border)] px-3 py-2"
+							disabled={props.readOnly}
+							maxlength={2000}
+							placeholder={props.readOnly ? undefined : 'Tal como aparece en la fuente'}
+							value={form.genero_literal}
+							oninput={(event) => {
+								mostrarRotulo = true;
+								mutateField('genero_literal', event.currentTarget.value);
+							}}
+						/>
+					</label>
+					{#if esPiezaBreveInicial && !props.readOnly}
+						<div class="flex flex-wrap gap-2">
+							{#each ['Loa', 'Introito', 'Otro'] as rotulo}
+								<button type="button" class="rounded-md border px-3 py-1 text-sm hover:bg-[color:var(--muted)]"
+									onclick={() => {
+										mutateField('genero_literal', rotulo === 'Otro' ? '' : rotulo);
+										campoRotulo?.focus();
+									}}>{rotulo}</button>
+							{/each}
+						</div>
+					{/if}
+				</div>
+			{:else if !props.readOnly}
+				<div class="md:col-start-2">
+					<button type="button" class="inline-flex items-center gap-1 text-sm underline underline-offset-2"
+						onclick={abrirRotulo}><Plus size={14} aria-hidden="true" />Añadir rótulo literal</button>
+				</div>
+			{/if}
 
 			{#if !nuevoModelo}
 			<label class="form-field">

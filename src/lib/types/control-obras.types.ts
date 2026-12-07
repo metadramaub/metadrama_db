@@ -5,6 +5,7 @@ export type ObraControlRow = Pick<
 	'obra_id' | 'titulo' | 'slug' | 'estado' | 'editor_asignado' | 'updated_at' | 'visible_publico'
 > & {
 	tipo_ficha?: string;
+	genero_id?: string | null;
 	dataciones?: unknown;
 	fecha_inicio_trad?: number | null;
 	fecha_fin_trad?: number | null;

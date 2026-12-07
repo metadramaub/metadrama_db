@@ -3382,6 +3382,7 @@ export type Database = {
         Row: {
           created_at: string
           genero_id: string | null
+          genero_literal: string | null
           obra_id: string
           slug: string
           titulo: string
@@ -3394,6 +3395,7 @@ export type Database = {
         Insert: {
           created_at?: string
           genero_id?: string | null
+          genero_literal?: string | null
           obra_id?: string
           slug?: string
           titulo: string
@@ -3405,6 +3407,7 @@ export type Database = {
         Update: {
           created_at?: string
           genero_id?: string | null
+          genero_literal?: string | null
           obra_id?: string
           slug?: string
           titulo?: string
@@ -4700,6 +4703,7 @@ export type Database = {
           fecha_publicacion: string | null
           fuente_fecha: string | null
           genero_id: string | null
+          genero_literal: string | null
           importacion_id: string | null
           importado_por: string | null
           inicio_elaboracion: string | null
@@ -4738,6 +4742,7 @@ export type Database = {
           fecha_publicacion?: string | null
           fuente_fecha?: string | null
           genero_id?: string | null
+          genero_literal?: string | null
           importacion_id?: string | null
           importado_por?: string | null
           inicio_elaboracion?: string | null
@@ -4775,6 +4780,7 @@ export type Database = {
           fecha_publicacion?: string | null
           fuente_fecha?: string | null
           genero_id?: string | null
+          genero_literal?: string | null
           importacion_id?: string | null
           importado_por?: string | null
           inicio_elaboracion?: string | null

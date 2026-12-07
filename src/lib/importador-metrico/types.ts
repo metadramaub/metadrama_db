@@ -21,6 +21,7 @@ export type MetadatosEditables = {
 	titulo: string;
 	autor_nombre: string;
 	genero: string;
+	genero_literal?: string;
 	edicion_base: string;
 	fecha_inicio: string;
 	fecha_fin: string;
