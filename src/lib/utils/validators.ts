@@ -122,7 +122,6 @@ export const obraDeclaracionesPatchSchema = z
 
 export const jornadaInputSchema = z
 	.object({
-		jornada_num: z.number().int().positive(),
 		v_ini: z.number().int().positive(),
 		v_fin: z.number().int().positive()
 	})

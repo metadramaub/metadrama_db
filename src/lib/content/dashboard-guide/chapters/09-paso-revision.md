@@ -9,7 +9,7 @@ La pestaña **Revisión** te sirve para cerrar el ciclo de la obra.
 Las **comprobaciones necesarias** revisan:
 
 - que estén completos el título, el género y la edición base;
-- que haya al menos un cuadro y que cada jornada registrada tenga cuadros y un número distinto;
+- que haya al menos un cuadro y que cada jornada registrada tenga cuadros;
 - que existan secuencias, que cada una tenga forma anotada y que no conserven caracterizaciones sin responder;
 - que los rangos sean coherentes;
 - que las secuencias cubran la obra entera, del primer verso de la estructura al último, sin huecos entre ellas;

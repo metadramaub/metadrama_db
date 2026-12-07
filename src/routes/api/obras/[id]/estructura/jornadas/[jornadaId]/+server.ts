@@ -1,4 +1,4 @@
-import { loadCuadrosDeObra } from '$lib/server/cuadros';
+import { loadEstructuraDeObra } from '$lib/server/estructura';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { jornadaInputSchema } from '$lib/utils/validators';
@@ -17,36 +17,28 @@ export const PATCH: RequestHandler = async ({ locals, params, request }) => {
 		return validationErrorResponse(parsed.error);
 	}
 
-	const { data: current } = await locals.supabase
-		.from('jornadas')
-		.select('*')
-		.eq('jornada_id', params.jornadaId)
-		.eq('obra_id', params.id)
-		.single();
-
-	if (!current) {
-		return json({ error: 'not_found', message: 'Jornada no encontrada' }, { status: 404 });
-	}
-
 	const { data, error } = await locals.supabase
 		.from('jornadas')
 		.update(parsed.data)
 		.eq('jornada_id', params.jornadaId)
 		.eq('obra_id', params.id)
-		.select('*')
-		.single();
+		.select('jornada_id')
+		.maybeSingle();
 
-	if (error || !data) {
+	if (error) {
 		return json(
-			{ error: 'db_error', message: error?.message ?? 'No se pudo actualizar la jornada' },
+			{ error: 'db_error', message: error.message },
 			{ status: 500 }
 		);
 	}
 
-	const estructura = await loadCuadrosDeObra(locals.supabase, params.id);
-	if (estructura.error) return json({ error: 'db_error', message: estructura.error.message }, { status: 500 });
+	if (!data) return json({ error: 'not_found', message: 'Jornada no encontrada' }, { status: 404 });
 
-	return json({ jornada: data, cuadros: estructura.cuadros });
+	const { jornadas, cuadros, error: loadError } = await loadEstructuraDeObra(locals.supabase, params.id);
+	if (loadError) return json({ error: 'db_error', message: loadError.message }, { status: 500 });
+
+	const jornada = jornadas.find((fila) => fila.jornada_id === data.jornada_id);
+	return json({ jornada, jornadas, cuadros });
 };
 
 export const DELETE: RequestHandler = async ({ locals, params }) => {
@@ -55,22 +47,13 @@ export const DELETE: RequestHandler = async ({ locals, params }) => {
 		return conflictResponse('Mueve la obra a borrador antes de editar sus rangos.');
 	}
 
-	const { data: jornada } = await locals.supabase
-		.from('jornadas')
-		.select('jornada_id')
-		.eq('jornada_id', params.jornadaId)
-		.eq('obra_id', params.id)
-		.single();
-
-	if (!jornada) {
-		return json({ error: 'not_found', message: 'Jornada no encontrada' }, { status: 404 });
-	}
-
-	const { error } = await locals.supabase
+	const { data, error } = await locals.supabase
 		.from('jornadas')
 		.delete()
 		.eq('jornada_id', params.jornadaId)
-		.eq('obra_id', params.id);
+		.eq('obra_id', params.id)
+		.select('jornada_id')
+		.maybeSingle();
 
 	if (error) {
 		return json(
@@ -79,8 +62,10 @@ export const DELETE: RequestHandler = async ({ locals, params }) => {
 		);
 	}
 
-	const estructura = await loadCuadrosDeObra(locals.supabase, params.id);
-	if (estructura.error) return json({ error: 'db_error', message: estructura.error.message }, { status: 500 });
+	if (!data) return json({ error: 'not_found', message: 'Jornada no encontrada' }, { status: 404 });
 
-	return json({ ok: true, cuadros: estructura.cuadros });
+	const { jornadas, cuadros, error: loadError } = await loadEstructuraDeObra(locals.supabase, params.id);
+	if (loadError) return json({ error: 'db_error', message: loadError.message }, { status: 500 });
+
+	return json({ ok: true, jornadas, cuadros });
 };

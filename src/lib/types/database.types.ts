@@ -3043,7 +3043,7 @@ export type Database = {
         Insert: {
           created_at?: string
           jornada_id?: string
-          jornada_num: number
+          jornada_num?: number
           obra_id: string
           updated_at?: string
           v_fin: number

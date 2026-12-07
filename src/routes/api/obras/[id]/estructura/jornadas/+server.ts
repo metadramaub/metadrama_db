@@ -1,4 +1,4 @@
-import { loadCuadrosDeObra } from '$lib/server/cuadros';
+import { loadEstructuraDeObra } from '$lib/server/estructura';
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { jornadaInputSchema } from '$lib/utils/validators';
@@ -20,7 +20,7 @@ export const POST: RequestHandler = async ({ locals, params, request }) => {
 	const { data, error } = await locals.supabase
 		.from('jornadas')
 		.insert({ ...parsed.data, obra_id: params.id })
-		.select('*')
+		.select('jornada_id')
 		.single();
 
 	if (error || !data) {
@@ -30,8 +30,9 @@ export const POST: RequestHandler = async ({ locals, params, request }) => {
 		);
 	}
 
-	const estructura = await loadCuadrosDeObra(locals.supabase, params.id);
-	if (estructura.error) return json({ error: 'db_error', message: estructura.error.message }, { status: 500 });
+	const { jornadas, cuadros, error: loadError } = await loadEstructuraDeObra(locals.supabase, params.id);
+	if (loadError) return json({ error: 'db_error', message: loadError.message }, { status: 500 });
 
-	return json({ jornada: data, cuadros: estructura.cuadros }, { status: 201 });
+	const jornada = jornadas.find((fila) => fila.jornada_id === data.jornada_id);
+	return json({ jornada, jornadas, cuadros }, { status: 201 });
 };

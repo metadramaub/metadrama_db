@@ -6,9 +6,9 @@ En la pestaña **Estructura** registras los cuadros de la obra y, cuando el text
 ## Qué puedes registrar
 
 - En **Añadir cuadro**, indica el verso inicial y el final. Puedes registrar los cuadros desde el principio, aunque todavía falten las jornadas.
-- En **Añadir jornada**, indica el número de jornada y su rango de versos. Si el texto no se divide en jornadas, deja esta parte vacía.
+- En **Añadir jornada**, indica el verso inicial y el final. Si el texto no se divide en jornadas, deja esta parte vacía.
 
-El sistema coloca cada cuadro en la jornada que contiene todo su rango. Los cuadros se numeran por orden de verso, desde 1 en cada jornada o desde 1 en toda la obra si no hay jornadas. Al añadir, editar o eliminar una jornada, el sistema actualiza la agrupación y los números. Los cuadros y sus comentarios se conservan. Si hay jornadas registradas, los cuadros que quedan fuera se muestran en **Fuera de jornada**.
+Las jornadas se numeran por orden de verso en toda la obra. El sistema coloca cada cuadro en la jornada que contiene todo su rango. Los cuadros también se numeran por orden de verso, desde 1 en cada jornada o desde 1 en toda la obra si no hay jornadas. Al añadir, editar o eliminar un rango, el sistema actualiza los números y la agrupación. Si eliminas una jornada, se conservan sus cuadros y sus comentarios. Si hay jornadas registradas, los cuadros que quedan fuera se muestran en **Fuera de jornada**.
 
 ## Cómo delimitar los cuadros
 
@@ -26,4 +26,4 @@ Aunque la bibliografía no sea unánime, desde METADRAMA seguimos estos criterio
 >
 > Los extremos de los rangos son inclusivos. `1–10` y `10–20` se solapan. Para que sean consecutivos, el segundo rango debe empezar en `11`.
 
-Para pasar la obra a revisión, registra al menos un cuadro. Cada jornada que hayas registrado debe contener al menos un cuadro y tener un número distinto. La cobertura de las secuencias se comprueba con los rangos de los cuadros y las jornadas disponibles.
+Para pasar la obra a revisión, registra al menos un cuadro. Cada jornada que hayas registrado debe contener al menos un cuadro. La cobertura de las secuencias se comprueba con los rangos de los cuadros y las jornadas disponibles.

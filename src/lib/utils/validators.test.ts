@@ -91,7 +91,7 @@ describe('validators', () => {
 	});
 
 	it('rejects invalid range for jornadas', () => {
-		const result = jornadaInputSchema.safeParse({ jornada_num: 1, v_ini: 500, v_fin: 120 });
+		const result = jornadaInputSchema.safeParse({ v_ini: 500, v_fin: 120 });
 		expect(result.success).toBe(false);
 	});
 

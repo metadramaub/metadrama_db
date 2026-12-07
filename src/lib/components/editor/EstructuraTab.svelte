@@ -50,19 +50,14 @@
 
 	type SidebarMode = 'jornada-new' | 'jornada-edit' | 'cuadro-new' | 'cuadro-edit' | null;
 	type ActiveSidebarMode = Exclude<SidebarMode, null>;
-	type JornadaFormState = {
-		jornada_num: number;
-		v_ini: number;
-		v_fin: number;
-	};
-	type CuadroFormState = {
+	type RangoFormState = {
 		v_ini: number;
 		v_fin: number;
 	};
 	type StructureDraftValue = {
 		mode: ActiveSidebarMode;
-		jornadaForm: JornadaFormState;
-		cuadroForm: CuadroFormState;
+		jornadaForm: RangoFormState;
+		cuadroForm: RangoFormState;
 	};
 	type DraftRecovery = {
 		key: string;
@@ -95,13 +90,12 @@
 	const localDraftWriter = createLocalDraftWriter();
 	let handledFocusTarget = $state<string | null>(null);
 
-	let jornadaForm = $state<JornadaFormState>({
-		jornada_num: untrack(() => props.jornadasInitial.length + 1),
+	let jornadaForm = $state<RangoFormState>({
 		v_ini: 1,
 		v_fin: 2
 	});
 
-	let cuadroForm = $state<CuadroFormState>({ v_ini: 1, v_fin: 1 });
+	let cuadroForm = $state<RangoFormState>({ v_ini: 1, v_fin: 1 });
 
 	function sortByVIni<T extends { v_ini: number }>(items: T[]): T[] {
 		return [...items].sort((a, b) => a.v_ini - b.v_ini);
@@ -138,7 +132,6 @@
 	function resetJornadaForm() {
 		const suggestedStart = getSuggestedJornadaStart();
 		jornadaForm = {
-			jornada_num: jornadas.length + 1,
 			v_ini: suggestedStart,
 			v_fin: suggestedStart + 1
 		};
@@ -154,7 +147,6 @@
 			return JSON.stringify({
 				mode: sidebarMode,
 				id: editingJornadaId,
-				jornada_num: Number(jornadaForm.jornada_num),
 				v_ini: Number(jornadaForm.v_ini),
 				v_fin: Number(jornadaForm.v_fin)
 			});
@@ -196,7 +188,6 @@
 		return (
 			['jornada-new', 'jornada-edit', 'cuadro-new', 'cuadro-edit'].includes(candidate.mode ?? '') &&
 			Boolean(jornada) &&
-			Number.isFinite(Number(jornada?.jornada_num)) &&
 			Number.isFinite(Number(jornada?.v_ini)) &&
 			Number.isFinite(Number(jornada?.v_fin)) &&
 			Boolean(cuadro) &&
@@ -226,9 +217,8 @@
 
 	function restoreLocalDraft() {
 		if (!draftRecovery) return;
-		jornadaForm = { ...draftRecovery.draft.value.jornadaForm };
-		const { v_ini, v_fin } = draftRecovery.draft.value.cuadroForm;
-		cuadroForm = { v_ini, v_fin };
+		jornadaForm = parseRangoPayload(draftRecovery.draft.value.jornadaForm);
+		cuadroForm = parseRangoPayload(draftRecovery.draft.value.cuadroForm);
 		draftRecovery = null;
 		pushToast('info', 'Borrador local recuperado. Pulsa Guardar para enviarlo a Supabase.');
 	}
@@ -255,28 +245,16 @@
 		return sidebarDirty;
 	}
 
-	function parseJornadaPayload() {
+	function parseRangoPayload(form: RangoFormState) {
 		return {
-			jornada_num: Number(jornadaForm.jornada_num),
-			v_ini: Number(jornadaForm.v_ini),
-			v_fin: Number(jornadaForm.v_fin)
-		};
-	}
-
-	function parseCuadroPayload() {
-		return {
-			v_ini: Number(cuadroForm.v_ini),
-			v_fin: Number(cuadroForm.v_fin)
+			v_ini: Number(form.v_ini),
+			v_fin: Number(form.v_fin)
 		};
 	}
 
 	function validateJornadaForm(showToast = true) {
-		const payload = parseJornadaPayload();
-		if (!Number.isFinite(payload.jornada_num) || payload.jornada_num < 1) {
-			if (showToast) pushToast('error', 'Jornada inválida');
-			return false;
-		}
-		if (!Number.isFinite(payload.v_ini) || !Number.isFinite(payload.v_fin) || payload.v_ini >= payload.v_fin) {
+		const payload = parseRangoPayload(jornadaForm);
+		if (!Number.isInteger(payload.v_ini) || !Number.isInteger(payload.v_fin) || payload.v_ini < 1 || payload.v_ini >= payload.v_fin) {
 			if (showToast) pushToast('error', 'Rango de versos inválido');
 			return false;
 		}
@@ -284,7 +262,7 @@
 	}
 
 	function validateCuadroForm(showToast = true) {
-		const payload = parseCuadroPayload();
+		const payload = parseRangoPayload(cuadroForm);
 		if (!Number.isInteger(payload.v_ini) || !Number.isInteger(payload.v_fin) || payload.v_ini < 1 || payload.v_ini > payload.v_fin) {
 			if (showToast) pushToast('error', 'Rango de versos inválido');
 			return false;
@@ -303,7 +281,7 @@
 	}
 
 	async function persistJornada() {
-		const payload = parseJornadaPayload();
+		const payload = parseRangoPayload(jornadaForm);
 		const wasEditing = Boolean(editingJornadaId);
 		const endpoint = editingJornadaId
 			? `/api/obras/${props.obraId}/estructura/jornadas/${editingJornadaId}`
@@ -324,24 +302,15 @@
 		}
 
 		const result = await response.json();
-		const savedJornada = result.jornada as EditorJornadaRow;
+		const savedJornada = result.jornada as EditorJornadaRow | undefined;
+		jornadas = result.jornadas;
 		cuadros = result.cuadros;
 
-		if (wasEditing && editingJornadaId) {
-			jornadas = sortByVIni(
-				jornadas.map((item) => (item.jornada_id === editingJornadaId ? savedJornada : item))
-			);
-		} else {
-			jornadas = sortByVIni([...jornadas, savedJornada]);
+		if (savedJornada) {
 			editingJornadaId = savedJornada.jornada_id;
 			sidebarMode = 'jornada-edit';
+			jornadaForm = { v_ini: savedJornada.v_ini, v_fin: savedJornada.v_fin };
 		}
-
-		jornadaForm = {
-			jornada_num: savedJornada.jornada_num,
-			v_ini: savedJornada.v_ini,
-			v_fin: savedJornada.v_fin
-		};
 
 		emitStructureChange();
 		pushToast('success', wasEditing ? 'Jornada actualizada' : 'Jornada creada');
@@ -349,7 +318,7 @@
 	}
 
 	async function persistCuadro() {
-		const payload = parseCuadroPayload();
+		const payload = parseRangoPayload(cuadroForm);
 		const wasEditing = Boolean(editingCuadroId);
 		const endpoint = editingCuadroId
 			? `/api/obras/${props.obraId}/estructura/cuadros/${editingCuadroId}`
@@ -448,7 +417,6 @@
 		editingJornadaId = jornada.jornada_id;
 		editingCuadroId = null;
 		jornadaForm = {
-			jornada_num: jornada.jornada_num,
 			v_ini: jornada.v_ini,
 			v_fin: jornada.v_fin
 		};
@@ -620,8 +588,9 @@
 					pushToast('error', body.message ?? 'No se pudo eliminar la jornada');
 					return;
 				}
-				jornadas = jornadas.filter((item) => item.jornada_id !== target.id);
-				cuadros = (await response.json()).cuadros;
+				const result = await response.json();
+				jornadas = result.jornadas;
+				cuadros = result.cuadros;
 				if (editingJornadaId === target.id) {
 					performCloseSidebar();
 				}
@@ -689,7 +658,7 @@
 	$effect(() => {
 		const mode = sidebarMode;
 		const readOnly = props.readOnly;
-		const trackJornada = `${jornadaForm.jornada_num}|${jornadaForm.v_ini}|${jornadaForm.v_fin}`;
+		const trackJornada = `${jornadaForm.v_ini}|${jornadaForm.v_fin}`;
 		const trackCuadro = `${cuadroForm.v_ini}|${cuadroForm.v_fin}`;
 		void trackJornada;
 		void trackCuadro;
@@ -729,13 +698,13 @@
 	});
 </script>
 
-{#snippet camposCuadro()}
+{#snippet camposRango(form: RangoFormState)}
 	<label class="grid gap-1">
 		<span class="text-xs text-[color:var(--muted-foreground)]">Verso inicial</span>
 		<input
 			type="number"
 			min="1"
-			bind:value={cuadroForm.v_ini}
+			bind:value={form.v_ini}
 			disabled={props.readOnly || sidebarSaving}
 			onkeydown={handleInlineRangeKeydown}
 			class="w-28 rounded-md border border-[color:var(--border)] bg-white px-2 py-1.5"
@@ -746,7 +715,7 @@
 		<input
 			type="number"
 			min="1"
-			bind:value={cuadroForm.v_fin}
+			bind:value={form.v_fin}
 			disabled={props.readOnly || sidebarSaving}
 			onkeydown={handleInlineRangeKeydown}
 			class="w-28 rounded-md border border-[color:var(--border)] bg-white px-2 py-1.5"
@@ -768,7 +737,7 @@
 					{#if sidebarMode === 'cuadro-edit' && editingCuadroId === cuadro.cuadro_id}
 						<div class="flex min-w-0 flex-wrap items-end gap-3">
 							<span class="pb-2 font-medium">Cuadro {cuadro.cuadro_num}</span>
-							{@render camposCuadro()}
+							{@render camposRango(cuadroForm)}
 						</div>
 					{:else}
 						<div class="min-w-0">
@@ -835,40 +804,57 @@
 
 <section class="space-y-4">
 	<div class="flex flex-wrap items-center justify-between gap-3">
-		<h2 class="text-lg font-semibold">Jornadas y cuadros</h2>
+		<h2 class="text-lg font-semibold">Estructura de la obra</h2>
 		{#if !props.readOnly}
-			<Button variant="ghost" onclick={requestOpenNewCuadro} disabled={sidebarSaving}>
-				<Plus size={16} />
-				Añadir cuadro
-			</Button>
+			<div class="flex flex-wrap gap-2">
+				<Button variant="ghost" onclick={requestOpenNewCuadro} disabled={sidebarSaving}>
+					<Plus size={16} />
+					Añadir cuadro
+				</Button>
+				<Button variant="ghost" onclick={requestOpenNewJornada} disabled={sidebarSaving}>
+					<Plus size={16} />
+					Añadir jornada
+				</Button>
+			</div>
 		{/if}
 	</div>
+	<p class="text-sm text-[color:var(--muted-foreground)]">
+		Todas las obras deben tener mínimo un cuadro (<a
+			href="/dashboard/guia/paso-estructura#como-delimitar-los-cuadros"
+			target="_blank"
+			rel="noopener"
+			class="underline underline-offset-2"
+			aria-label="Ver guía sobre cómo se delimitan los cuadros (abre en una pestaña nueva)"
+		>ver guía</a>). Según el género, también pueden tener jornadas.
+	</p>
 
 	<RangeConsistencyAlert issues={structureOverlapIssues} />
 
-	{#if sidebarMode === 'cuadro-new'}
-		<div class="flex flex-wrap items-end justify-between gap-3 border border-dashed border-[color:var(--border)] bg-white px-3 py-3 text-sm">
-			<div class="flex flex-wrap items-end gap-3">
-				{@render camposCuadro()}
+	{#if sidebarMode === 'cuadro-new' || sidebarMode === 'jornada-new'}
+		<div class="space-y-2 border border-dashed border-[color:var(--border)] bg-white p-3 text-sm">
+			<h3 class="font-semibold">{sidebarMode === 'cuadro-new' ? 'Nuevo cuadro' : 'Nueva jornada'}</h3>
+			<div class="flex flex-wrap items-end justify-between gap-3">
+				<div class="flex flex-wrap items-end gap-3">
+					{@render camposRango(sidebarMode === 'cuadro-new' ? cuadroForm : jornadaForm)}
+				</div>
+				<div class="flex items-center gap-1">
+					<Button
+						variant="success"
+						onclick={() => void saveInlineStructure()}
+						disabled={props.readOnly || sidebarSaving}
+						loading={sidebarSaving}
+						loadingLabel="Guardando…"
+					>
+						Guardar
+					</Button>
+					<Button variant="secondary" onclick={cancelInlineEdit} disabled={sidebarSaving}>Cancelar</Button>
+				</div>
 			</div>
-			<div class="flex items-center gap-1">
-				<Button
-					variant="success"
-					onclick={() => void saveInlineStructure()}
-					disabled={props.readOnly || sidebarSaving}
-					loading={sidebarSaving}
-					loadingLabel="Guardando…"
-				>
-					Guardar
-				</Button>
-				<Button variant="secondary" onclick={cancelInlineEdit} disabled={sidebarSaving}>Cancelar</Button>
-			</div>
+			<p class="text-xs text-[color:var(--muted-foreground)]">El número se asigna por orden de verso.</p>
 		</div>
-	{/if}
-
-	{#if jornadas.length === 0 && cuadros.length === 0 && sidebarMode !== 'cuadro-new'}
+	{:else if jornadas.length === 0 && cuadros.length === 0}
 		<p class="bg-white px-3 py-2 text-sm text-[color:var(--muted-foreground)]">
-			No hay cuadros ni jornadas registrados.
+			Aún no hay cuadros.
 		</p>
 	{/if}
 
@@ -886,26 +872,7 @@
 						{#if sidebarMode === 'jornada-edit' && editingJornadaId === jornada.jornada_id}
 							<div class="flex min-w-0 flex-wrap items-end gap-3 text-sm">
 								<span class="pb-2 font-semibold">Jornada {jornada.jornada_num}</span>
-								<label class="grid gap-1">
-									<span class="text-xs text-[color:var(--muted-foreground)]">Verso inicial</span>
-									<input
-										type="number"
-										bind:value={jornadaForm.v_ini}
-										disabled={props.readOnly || sidebarSaving}
-										onkeydown={handleInlineRangeKeydown}
-										class="w-28 rounded-md border border-[color:var(--border)] bg-white px-2 py-1.5"
-									/>
-								</label>
-								<label class="grid gap-1">
-									<span class="text-xs text-[color:var(--muted-foreground)]">Verso final</span>
-									<input
-										type="number"
-										bind:value={jornadaForm.v_fin}
-										disabled={props.readOnly || sidebarSaving}
-										onkeydown={handleInlineRangeKeydown}
-										class="w-28 rounded-md border border-[color:var(--border)] bg-white px-2 py-1.5"
-									/>
-								</label>
+								{@render camposRango(jornadaForm)}
 							</div>
 						{:else}
 							<div class="min-w-0 text-sm">
@@ -972,69 +939,6 @@
 			{@render listaCuadros(getCuadros(null))}
 		</section>
 	{/if}
-
-	{#if sidebarMode === 'jornada-new'}
-		<div class="border border-dashed border-[color:var(--border)] bg-white px-3 py-3 text-sm">
-			<div class="flex flex-wrap items-end justify-between gap-3">
-				<div class="flex min-w-0 flex-wrap items-end gap-3">
-					<label class="grid gap-1">
-						<span class="text-xs text-[color:var(--muted-foreground)]">Jornada #</span>
-						<input
-							type="number"
-							bind:value={jornadaForm.jornada_num}
-							min="1"
-							disabled={props.readOnly || sidebarSaving}
-							onkeydown={handleInlineRangeKeydown}
-							class="w-24 rounded-md border border-[color:var(--border)] bg-white px-2 py-1.5"
-						/>
-					</label>
-					<label class="grid gap-1">
-						<span class="text-xs text-[color:var(--muted-foreground)]">Verso inicial</span>
-						<input
-							type="number"
-							bind:value={jornadaForm.v_ini}
-							disabled={props.readOnly || sidebarSaving}
-							onkeydown={handleInlineRangeKeydown}
-							class="w-28 rounded-md border border-[color:var(--border)] bg-white px-2 py-1.5"
-						/>
-					</label>
-					<label class="grid gap-1">
-						<span class="text-xs text-[color:var(--muted-foreground)]">Verso final</span>
-						<input
-							type="number"
-							bind:value={jornadaForm.v_fin}
-							disabled={props.readOnly || sidebarSaving}
-							onkeydown={handleInlineRangeKeydown}
-							class="w-28 rounded-md border border-[color:var(--border)] bg-white px-2 py-1.5"
-						/>
-					</label>
-				</div>
-				<div class="flex items-center gap-1">
-					<Button
-						variant="success"
-						onclick={() => void saveInlineStructure()}
-						disabled={props.readOnly || sidebarSaving}
-						loading={sidebarSaving}
-						loadingLabel="Guardando…"
-					>
-						Guardar
-					</Button>
-					<Button variant="secondary" onclick={cancelInlineEdit} disabled={sidebarSaving}>Cancelar</Button>
-				</div>
-			</div>
-		</div>
-	{/if}
-
-	<div class="flex justify-start">
-		<Button
-			variant="primary-soft"
-			onclick={requestOpenNewJornada}
-			disabled={props.readOnly || sidebarSaving}
-		>
-			<Plus size={16} />
-			Añadir jornada
-		</Button>
-	</div>
 </section>
 
 {#if deleteTarget}
