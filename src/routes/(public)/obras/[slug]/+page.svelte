@@ -827,8 +827,8 @@
 					Género dramático
 				</dt>
 				<dd class="mt-1 font-semibold">{obra.genero_term ?? '--'}</dd>
-				{#if obra.genero_literal}
-					<dt class="mt-3 text-sm">Rótulo literal del género</dt>
+				{#if obra.genero_literal?.trim()}
+					<dt class="mt-3 text-sm">Denominación en la fuente</dt>
 					<dd class="mt-1 font-semibold">{obra.genero_literal}</dd>
 				{/if}
 			</div>
