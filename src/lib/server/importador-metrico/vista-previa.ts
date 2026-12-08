@@ -48,11 +48,11 @@ function localizarIncidencia(ruta: string) {
 const catalogo = JSON.parse(catalogoRaw);
 const reglas = JSON.parse(reglasRaw);
 const campos = JSON.parse(camposRaw);
+const generosPiloto: string[] = JSON.parse(auditoriaRaw)
+	.vocabularios.filter((v: { categoria: string; termino: string }) => v.categoria === 'genero' && v.termino !== 'loa')
+	.map((v: { termino: string }) => v.termino);
 const referencia = {
 	...catalogo,
-	generos: JSON.parse(auditoriaRaw)
-		.vocabularios.filter((v: { categoria: string; termino: string }) => v.categoria === 'genero' && v.termino !== 'loa')
-		.map((v: { termino: string }) => v.termino),
 	metros: catalogo.metros.map((m: { slug: string }) => m.slug),
 	secciones: [...(catalogo.secciones ?? []), ...campos.secciones_cancion]
 };
@@ -81,14 +81,14 @@ function leerEjecucion(raw: unknown) {
 export function obtenerPilotos() {
 	return pilotos.map((p) => ({ ...p }));
 }
-export function obtenerReferenciaImportador() {
+export function obtenerReferenciaImportador(generos: readonly string[] = generosPiloto) {
 	return {
 		prompt,
 		prompt_version: prompt.match(/"prompt_version":\s*"extraccion\/([^"\s]+)"/)?.[1] ?? null,
 		reglas_version: reglas.version as string,
 		catalogo_revision: catalogo.estado.revision as number,
 		fecha_consulta: catalogo.fecha_consulta as string,
-		generos: [...referencia.generos] as string[],
+		generos: [...generos],
 		formas: catalogo.formas.map(
 			(f: { slug: string; nombre: string; arquitecturas: { slug: string; nombre: string }[] }) => ({
 				slug: f.slug,
@@ -99,13 +99,13 @@ export function obtenerReferenciaImportador() {
 		)
 	};
 }
-function leerMetadatos(raw: unknown): MetadatosEditables {
+function leerMetadatos(raw: unknown, generos: readonly string[] = generosPiloto): MetadatosEditables {
 	const m = objeto(raw);
 	const literalGenero = cadena(m.genero_literal);
 	const normalizarGenero = (v: string) => v.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('_', ' ').trim();
 	const generoLiteral = ['comedia', 'tragicomedia'].includes(normalizarGenero(literalGenero))
 		? 'comedia_o_tragicomedia'
-		: referencia.generos.find((g: string) => normalizarGenero(g) === normalizarGenero(literalGenero));
+		: generos.find((g) => normalizarGenero(g) === normalizarGenero(literalGenero));
 	return {
 		titulo: cadena(m.titulo),
 		autor_nombre: cadena(m.autor_nombre ?? m.autoria),
@@ -176,6 +176,7 @@ export function corregirFichaGuardada(ficha: FichaMinima, original: Registro, ca
 	) : [];
 	const corregida = aplicarEdiciones(ficha, [cambio], notas);
 	for (const segmento of corregida.segmentos) segmento.segmentacion = 'confirmada';
+	// La corrección métrica conserva el género de la importación ya confirmada.
 	const validacion = validarFichaMinima(corregida, { catalogo: referencia });
 	if (validacion.errores.length) {
 		throw new Error(validacion.errores.map((e) => e.mensaje).join(' '));
@@ -190,14 +191,35 @@ export function corregirFichaGuardada(ficha: FichaMinima, original: Registro, ca
 	return corregida;
 }
 
+type EntradaLeida =
+	| { entrada: Registro; limpio: string; mensaje: null }
+	| { entrada: null; limpio: null; mensaje: string };
+
+export function leerEntradaImportador(texto: string): EntradaLeida {
+	if (texto.length > 2_000_000) {
+		return { entrada: null, limpio: null, mensaje: 'El JSON supera el límite de 2 MB de texto.' };
+	}
+	const limpio = texto.trim().replace(/^```(?:json)?\s*\n([\s\S]*?)\n```$/i, '$1');
+	if (!limpio) {
+		return { entrada: null, limpio: null, mensaje: 'Pega el JSON de la extracción o carga una obra del piloto.' };
+	}
+	try {
+		return { entrada: objeto(JSON.parse(limpio)), limpio, mensaje: null };
+	} catch {
+		return { entrada: null, limpio: null, mensaje: 'El texto no es JSON válido. Comprueba que has copiado el bloque completo.' };
+	}
+}
+
 /** Los valores vacíos aportados expresamente sustituyen al original para poder borrar una fuente opcional. */
 export function analizarEntrada(
-	texto: string,
+	texto: string | EntradaLeida,
 	cambios: Partial<MetadatosEditables> = {},
 	ediciones: unknown = [],
 	correspondencias: Correspondencia[] = [],
-	revisionFuente: unknown = revisionVacia
+	revisionFuente: unknown = revisionVacia,
+	generos: readonly string[] = generosPiloto
 ): ResultadoVistaPrevia {
+	const catalogoImportacion = { ...referencia, generos };
 	const resultado: ResultadoVistaPrevia = {
 		persistido: false,
 		confirmacion: null,
@@ -210,21 +232,14 @@ export function analizarEntrada(
 		avisos: []
 	};
 	try {
-		if (texto.length > 2_000_000) throw new Error('El JSON supera el límite de 2 MB de texto.');
-		const limpio = texto.trim().replace(/^```(?:json)?\s*\n([\s\S]*?)\n```$/i, '$1');
-		if (!limpio) throw new Error('Pega el JSON de la extracción o carga una obra del piloto.');
-		let entrada: Registro;
-		try {
-			entrada = objeto(JSON.parse(limpio));
-		} catch {
-			throw new Error('El texto no es JSON válido. Comprueba que has copiado el bloque completo.');
-		}
+		const { entrada, limpio, mensaje } = typeof texto === 'string' ? leerEntradaImportador(texto) : texto;
+		if (!entrada) throw new Error(mensaje);
 		resultado.formato = cadena(entrada.esquema) || null;
 		const minima =
 			entrada.esquema === 'versologia-vista-previa-minima/0.2' ? objeto(entrada.datos) : entrada;
 		const ejecucionOriginal = entrada.esquema === 'versologia-extraccion/0.1'
 			? objeto(entrada.procedencia) : objeto(objeto(minima.procedencia).ejecucion);
-		resultado.metadatos = { ...leerMetadatos(minima.metadatos), ...leerEjecucion(ejecucionOriginal), ...cambios };
+		resultado.metadatos = { ...leerMetadatos(minima.metadatos, generos), ...leerEjecucion(ejecucionOriginal), ...cambios };
 		const { ia_generador, ia_modelo, ia_modo, ia_plan, ia_parametros,
 			inicio_inclusivo, fin_inclusivo, fecha_aproximada, genero_literal, ...datosObra } = resultado.metadatos;
 		const metadatos = {
@@ -329,7 +344,7 @@ export function analizarEntrada(
 				prompt_version: cadena(ejecucionOriginal.prompt_version) || null
 			};
 		}
-		let validacion = validarFichaMinima(datos, { catalogo: referencia, vistaPrevia: true });
+		let validacion = validarFichaMinima(datos, { catalogo: catalogoImportacion, vistaPrevia: true });
 		if (!validacion.errores.length) try {
 			const notas = entrada.esquema === 'versologia-extraccion/0.1' && Array.isArray(entrada.notas)
 				? entrada.notas.map(objeto).filter((n) => typeof n.id === 'string' && typeof n.texto_literal === 'string')
@@ -337,7 +352,7 @@ export function analizarEntrada(
 			const editados = aplicarEdiciones(datos, ediciones, notas);
 			// La confirmación pertenece al acto de guardar, no a la entrada de una IA.
 			for (const s of editados.segmentos) s.segmentacion = 'provisional';
-			const comprobacion = validarFichaMinima(editados, { catalogo: referencia, vistaPrevia: true });
+			const comprobacion = validarFichaMinima(editados, { catalogo: catalogoImportacion, vistaPrevia: true });
 			if (comprobacion.errores.length)
 				throw new Error(comprobacion.errores.map((e) => e.mensaje).join(' '));
 			datos = editados;
@@ -349,11 +364,11 @@ export function analizarEntrada(
 				mensaje: error instanceof Error ? error.message : 'No se pudieron aplicar los cambios.'
 			});
 		}
-		const completa = validarFichaMinima(datos, { catalogo: referencia });
+		const completa = validarFichaMinima(datos, { catalogo: catalogoImportacion });
 		if (!datos.jornadas.length && finales && !resultado.errores.length && !validacion.errores.length) {
 			try {
 				datos.jornadas = jornadasRevisadas(datos, finales);
-				validacion = validarFichaMinima(datos, { catalogo: referencia, vistaPrevia: true });
+				validacion = validarFichaMinima(datos, { catalogo: catalogoImportacion, vistaPrevia: true });
 				resultado.avisos.push({
 					codigo: 'jornadas_indicadas', ruta: 'jornadas',
 					mensaje: 'Los límites de jornada proceden de la revisión editorial de esta importación.'

@@ -208,7 +208,7 @@ describe('acciones de la vista previa del importador', () => {
 				}
 			}
 		});
-		expect(e.from.mock.calls.map(([tabla]) => tabla)).toEqual(['autores']);
+		expect(e.from.mock.calls.map(([tabla]) => tabla)).toEqual(['vocabularios', 'autores']);
 	});
 	it('leer carga metadatos de la nueva entrada y descarta los campos viejos del formulario', async () => {
 		const e = entorno({ ...metadatos, autor_id: 'id-obsoleto' });

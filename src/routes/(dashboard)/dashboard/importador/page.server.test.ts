@@ -15,6 +15,15 @@ const autor = '00000000-0000-4000-8000-000000000001';
 const importacion = '00000000-0000-4000-8000-000000000002';
 const entrada = obtenerPilotos()[0].entrada;
 const metadatos = analizarEntrada(entrada).metadatos;
+const generosVigentes = {
+	data: [
+		{ termino: 'comedia_o_tragicomedia', etiqueta: 'Comedia o tragicomedia' },
+		{ termino: 'egloga', etiqueta: 'Égloga' },
+		{ termino: 'pieza_breve_inicial', etiqueta: 'Pieza breve inicial' }
+	],
+	error: null
+};
+const consultaGeneros = () => ({ order: async () => generosVigentes });
 let coincidencias: unknown[] = [];
 const rpc = vi.fn();
 function event(extra: Record<string, string> = {}) {
@@ -33,14 +42,16 @@ function event(extra: Record<string, string> = {}) {
 		locals: {
 			supabase: {
 				rpc,
-				from: () => ({
+				from: (tabla: string) => ({
 					select: () => ({
-						eq: () => ({
-							maybeSingle: async () => ({
-								data: { autor_id: autor, nombre_completo: metadatos.autor_nombre },
-								error: null
-							})
-						})
+						eq: () => tabla === 'vocabularios'
+							? { eq: consultaGeneros }
+							: {
+								maybeSingle: async () => ({
+									data: { autor_id: autor, nombre_completo: metadatos.autor_nombre },
+									error: null
+								})
+							}
 					})
 				})
 			}
@@ -64,6 +75,19 @@ async function comprobar() {
 	return r;
 }
 describe('acciones HTTP del importador', () => {
+	it('acepta los géneros activos de Supabase y reserva la pieza breve inicial al editor', async () => {
+		const nueva = await actions.comprobar!(event({ genero: 'egloga', genero_literal: 'Égloga' }));
+		expect(nueva).toMatchObject({
+			huella: expect.any(String),
+			vista: { errores: [], datos: { metadatos: { genero: 'egloga', genero_literal: 'Égloga' } } }
+		});
+		const manual = await actions.comprobar!(event({ genero: 'pieza_breve_inicial' }));
+		expect(manual).toMatchObject({
+			huella: null,
+			vista: { errores: [expect.objectContaining({ codigo: 'genero_desconocido' })] }
+		});
+	});
+
 	it('prepara una básica con los metadatos de su obra de destino', async () => {
 		rpc.mockImplementation(async (name: string) => ({
 			data: name === 'destino_importacion_metrica'
@@ -75,6 +99,7 @@ describe('acciones HTTP del importador', () => {
 		vi.spyOn(solicitud.locals.supabase, 'from').mockImplementation((tabla: string) => ({
 			select: () => ({
 				eq: () => ({
+					eq: consultaGeneros,
 					limit: async () => ({ data: [{ autor_id: autor }], error: null }),
 					maybeSingle: async () => ({
 						data: tabla === 'obras_editoriales'

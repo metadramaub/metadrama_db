@@ -18,6 +18,8 @@ crea juntos el registro, sus propuestas de autoría y la ficha métrica.
 
 La datación de referencia admite un solo límite, límites exclusivos y fechas aproximadas.
 La edición base y los datos de la extracción se introducen en **Fuente de la importación**.
+El selector y la comprobación de la importación consultan los géneros activos del vocabulario
+editorial.
 
 El rótulo literal del género es opcional y conserva la denominación de la fuente. Se puede
 corregir durante la preparación, de forma independiente del género de catálogo. Al confirmar

@@ -15,6 +15,7 @@ import {
 } from '$lib/server/importador-metrico/persistencia';
 import {
 	analizarEntrada,
+	leerEntradaImportador,
 	obtenerPilotos,
 	obtenerReferenciaImportador
 } from '$lib/server/importador-metrico/vista-previa';
@@ -25,6 +26,17 @@ import { loadInternalVocabulario } from '$lib/server/catalogos-internos';
 import type { ObraEditorial } from '$lib/types/obra-editorial.types';
 import { loadAutoriaCatalogs, validateAutoriaPayload } from '$lib/server/autoria';
 import { autoriaInputSchema, obraDatosPatchSchema } from '$lib/utils/validators';
+
+async function cargarGenerosImportables(locals: App.Locals) {
+	const { data, error: fallo } = await locals.supabase
+		.from('vocabularios')
+		.select('termino_id,termino,etiqueta')
+		.eq('categoria', 'genero')
+		.eq('activo', true)
+		.order('orden');
+	if (fallo) throw error(500, 'No se pudieron cargar los géneros');
+	return data.filter((genero) => genero.termino !== 'pieza_breve_inicial');
+}
 
 async function cargarDestino(locals: App.Locals, id: string) {
 	if (!modeloEditorialActivo() || !z.string().uuid().safeParse(id).success)
@@ -54,15 +66,10 @@ export const load: PageServerLoad = async (event) => {
 			.from('autores')
 			.select('autor_id,nombre_completo,nombre_normalizado')
 			.order('nombre_completo'),
-		event.locals.supabase
-			.from('vocabularios')
-			.select('termino_id,termino,etiqueta')
-			.eq('categoria', 'genero')
-			.eq('activo', true)
-			.order('orden'),
+		cargarGenerosImportables(event.locals),
 		esGestor && !obraDestino ? loadAutoriaCatalogs(event.locals.supabase) : null
 	]);
-	if (autores.error || generos.error) throw error(500, 'No se pudieron cargar autores y géneros');
+	if (autores.error) throw error(500, 'No se pudieron cargar los autores');
 	return {
 		obraDestino,
 		metadatosDestino,
@@ -71,9 +78,9 @@ export const load: PageServerLoad = async (event) => {
 		peticionId: randomUUID(),
 		guardadoDisponible: acceso.guardadoDisponible,
 		autores: autores.data ?? [],
-		generos: (generos.data ?? []).filter((genero) => genero.termino !== 'pieza_breve_inicial'),
+		generos,
 		pilotos: obtenerPilotos(),
-		referencia: obtenerReferenciaImportador()
+		referencia: obtenerReferenciaImportador(generos.map(({ termino }) => termino))
 	};
 };
 
@@ -201,7 +208,12 @@ async function previsualizar(
 			}
 		}
 	}
-	const correspondencias = await cargarCorrespondencias(event.locals.supabase);
+	const lectura = leerEntradaImportador(entrada);
+	const [correspondencias, generosImportables] = await Promise.all([
+		cargarCorrespondencias(event.locals.supabase),
+		lectura.entrada ? cargarGenerosImportables(event.locals) : []
+	]);
+	const generos = generosImportables.map(({ termino }) => termino);
 	if (autorId) {
 		const { data: autor, error: autorError } = await event.locals.supabase
 			.from('autores')
@@ -216,13 +228,13 @@ async function previsualizar(
 				ediciones,
 				revisionFuente,
 				autorId: '',
-				vista: analizarEntrada(entrada, cambios, cambiosSecuencias, correspondencias, cambiosFuente),
+				vista: analizarEntrada(lectura, cambios, cambiosSecuencias, correspondencias, cambiosFuente, generos),
 				coincidencias: [],
 				huella: null
 			});
 		cambios.autor_nombre = autor.nombre_completo;
 	}
-	const vista = analizarEntrada(entrada, cambios, cambiosSecuencias, correspondencias, cambiosFuente);
+	const vista = analizarEntrada(lectura, cambios, cambiosSecuencias, correspondencias, cambiosFuente, generos);
 	if (vista.datos && datosNuevos) Object.assign(vista.datos.metadatos, datosNuevos);
 	const autoriaLista = autorId || metadatosVigentes || datosNuevos;
 	let coincidencias: CoincidenciaImportacion[] = [];
