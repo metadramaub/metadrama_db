@@ -38,6 +38,7 @@
 		commentsReloadKey?: string | number | null;
 		alCambiarBorrador?: (datos: ObraDatosPatchInput) => void;
 	}>();
+	const idRotulo = $props.id();
 	// La presencia del contrato nuevo distingue la copia migrada del despliegue anterior.
 	const nuevoModelo = $derived(Array.isArray(props.obra.dataciones));
 
@@ -74,9 +75,10 @@
 
 	let form = $state<FormState>(untrack(() => toFormState(props.obra)));
 	let hydratedObraId = $state(untrack(() => props.obra.obra_id));
-	let varianteDeleteTargetIndex = $state<number | null>(null);
+	let datoParaEliminar = $state<number | 'rotulo' | null>(null);
 	let mostrarRotulo = $state(false);
 	let campoRotulo: HTMLInputElement | undefined = $state();
+	let botonAbrirRotulo: HTMLButtonElement | undefined = $state();
 	const esPiezaBreveInicial = $derived(
 		props.generoOptions.some((genero: OpcionGenero) =>
 			genero.termino_id === form.genero_id && genero.termino === 'pieza_breve_inicial'
@@ -99,6 +101,13 @@
 		campoRotulo?.focus();
 	}
 
+	async function quitarRotulo() {
+		mostrarRotulo = false;
+		if (form.genero_literal) mutateField('genero_literal', '');
+		await tick();
+		(esPiezaBreveInicial ? campoRotulo : botonAbrirRotulo)?.focus();
+	}
+
 	function clearQueuedSave() {
 		if (!timer) return;
 		clearTimeout(timer);
@@ -111,7 +120,7 @@
 		hydratedObraId = nextObraId;
 		clearQueuedSave();
 		savingNow = false;
-		varianteDeleteTargetIndex = null;
+		datoParaEliminar = null;
 		mostrarRotulo = false;
 		form = toFormState(props.obra);
 		setSaving(false, 'datos');
@@ -158,25 +167,16 @@
 		if (props.readOnly) return;
 		form = {
 			...form,
-			...(props.soloDatos ? { edicion: undefined } : {}),
 			variantes_titulo: form.variantes_titulo.filter((_, idx) => idx !== index)
 		};
 		queueSave();
 	}
 
-	function requestRemoveVariante(index: number) {
-		if (props.readOnly) return;
-		varianteDeleteTargetIndex = index;
-	}
-
-	function closeVarianteDeleteModal() {
-		varianteDeleteTargetIndex = null;
-	}
-
-	function confirmRemoveVariante() {
-		if (varianteDeleteTargetIndex === null) return;
-		removeVariante(varianteDeleteTargetIndex);
-		varianteDeleteTargetIndex = null;
+	function confirmarEliminacion() {
+		const dato = datoParaEliminar;
+		datoParaEliminar = null;
+		if (dato === 'rotulo') void quitarRotulo();
+		else if (dato !== null) removeVariante(dato);
 	}
 
 	async function save() {
@@ -185,6 +185,7 @@
 		setSaving(true, 'datos');
 		const requestPayload = {
 			...form,
+			edicion: props.soloDatos ? undefined : form.edicion,
 			...(nuevoModelo ? {
 				fecha_inicio_trad: undefined, fecha_fin_trad: undefined, fuente_fecha: undefined,
 				fecha_inicio_metadrama: undefined, fecha_fin_metadrama: undefined
@@ -218,6 +219,18 @@
 	});
 </script>
 
+{#snippet papeleraDato(etiqueta: string, eliminar: () => void)}
+	<button
+		type="button"
+		class="p-1 text-[color:var(--muted-foreground)] hover:text-[color:var(--danger)] disabled:opacity-40"
+		aria-label={etiqueta}
+		onclick={eliminar}
+		disabled={props.readOnly}
+	>
+		<Trash2 size={16} aria-hidden="true" />
+	</button>
+{/snippet}
+
 <section class="space-y-5">
 	<div class="space-y-4">
 		<h2 class="text-lg font-semibold">Datos de la obra</h2>
@@ -249,21 +262,39 @@
 
 			{#if (!props.readOnly && (esPiezaBreveInicial || mostrarRotulo)) || form.genero_literal}
 				<div class="space-y-2 md:col-start-2">
-					<label class="form-field">
-						<span class="form-label">Rótulo literal del género <span class="font-normal">(opcional)</span></span>
-						<input
-							bind:this={campoRotulo}
-							class="w-full rounded-md border border-[color:var(--border)] px-3 py-2"
-							disabled={props.readOnly}
-							maxlength={2000}
-							placeholder={props.readOnly ? undefined : 'Tal como aparece en la fuente'}
-							value={form.genero_literal}
-							oninput={(event) => {
-								mostrarRotulo = true;
-								mutateField('genero_literal', event.currentTarget.value);
-							}}
-						/>
-					</label>
+					<div class="form-field">
+						<div class="flex flex-wrap items-baseline gap-x-2">
+							<label for={idRotulo} class="form-label">Rótulo literal del género <span class="font-normal">(opcional)</span></label>
+							<a
+								href="/dashboard/guia/paso-datos#genero-y-rotulo-literal"
+								target="_blank"
+								rel="noopener"
+								class="text-xs text-[color:var(--muted-foreground)] underline underline-offset-2"
+								aria-label="Ver guía sobre el rótulo literal (abre en una pestaña nueva)"
+							>Ver guía</a>
+						</div>
+						<div class="flex items-center gap-2">
+							<input
+								id={idRotulo}
+								bind:this={campoRotulo}
+								class="w-full rounded-md border border-[color:var(--border)] px-3 py-2"
+								disabled={props.readOnly}
+								maxlength={2000}
+								placeholder={props.readOnly ? undefined : 'Tal como aparece en la fuente'}
+								value={form.genero_literal}
+								oninput={(event) => {
+									mostrarRotulo = true;
+									mutateField('genero_literal', event.currentTarget.value);
+								}}
+							/>
+							{#if !props.readOnly && (form.genero_literal || !esPiezaBreveInicial)}
+								{@render papeleraDato(form.genero_literal ? 'Eliminar rótulo literal' : 'Cerrar campo del rótulo', () => {
+									if (form.genero_literal) datoParaEliminar = 'rotulo';
+									else void quitarRotulo();
+								})}
+							{/if}
+						</div>
+					</div>
 					{#if esPiezaBreveInicial && !props.readOnly}
 						<div class="flex flex-wrap gap-2">
 							{#each ['Loa', 'Introito', 'Otro'] as rotulo}
@@ -278,7 +309,7 @@
 				</div>
 			{:else if !props.readOnly}
 				<div class="md:col-start-2">
-					<button type="button" class="inline-flex items-center gap-1 text-sm underline underline-offset-2"
+					<button type="button" bind:this={botonAbrirRotulo} class="inline-flex items-center gap-1 text-sm underline underline-offset-2"
 						onclick={abrirRotulo}><Plus size={14} aria-hidden="true" />Añadir rótulo literal</button>
 				</div>
 			{/if}
@@ -392,15 +423,7 @@
 									mutateField('variantes_titulo', updated);
 								}}
 							/>
-							<button
-								type="button"
-								class="p-1 text-[color:var(--muted-foreground)] hover:text-[color:var(--danger)] disabled:opacity-40"
-								aria-label="Eliminar variante de título"
-								onclick={() => requestRemoveVariante(idx)}
-								disabled={props.readOnly}
-							>
-								<Trash2 size={16} />
-							</button>
+							{@render papeleraDato('Eliminar variante de título', () => (datoParaEliminar = idx))}
 						</div>
 					{/each}
 				{/if}
@@ -420,14 +443,14 @@
 	/>
 	{/if}
 
-	{#if varianteDeleteTargetIndex !== null}
+	{#if datoParaEliminar !== null}
 		<div use:portal class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
 			<div class="card w-full max-w-md p-5">
-				<h3 class="text-lg font-semibold">Eliminar variante de título</h3>
+				<h3 class="text-lg font-semibold">Eliminar {datoParaEliminar === 'rotulo' ? 'rótulo literal' : 'variante de título'}</h3>
 				<p class="mt-2 text-sm text-[color:var(--muted-foreground)]">Esta acción no se puede deshacer.</p>
 				<div class="mt-4 flex justify-end gap-2">
-					<Button variant="secondary" onclick={closeVarianteDeleteModal}>Cancelar</Button>
-					<Button variant="danger" disabled={props.readOnly} onclick={confirmRemoveVariante}
+					<Button variant="secondary" onclick={() => (datoParaEliminar = null)}>Cancelar</Button>
+					<Button variant="danger" disabled={props.readOnly} onclick={confirmarEliminacion}
 						>Eliminar</Button
 					>
 				</div>
