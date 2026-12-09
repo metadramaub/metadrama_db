@@ -119,6 +119,12 @@ El botón individual de una obra sigue el mismo grafo: obra → autores afectado
 La vista previa de una obra no publicada es la excepción deliberada y continúa construyéndose en
 vivo, porque es temporal y todavía no debe formar parte del corpus.
 
+Las relaciones aprobadas son referencias editoriales que se consultan al abrir la ficha, como
+los comentarios públicos. La consulta indexada `get_obra_relaciones_publicas` comprueba la sección
+y el acceso a ambas obras antes de entregar títulos, enlaces, posición y fuente. La aprobación
+y la retirada se reflejan al volver a abrir la ficha. Las extensiones, perfiles e índices se
+calculan por obra y se sirven mediante sus artefactos.
+
 Las páginas conservan un fallback a `obras_resumen`, `autores_resumen` y las RPC anteriores durante
 el primer despliegue. Una vez materializadas las claves, anónimo y admin/IP leen los índices JSON.
 El catálogo de un editor normal sigue siendo relacional porque mezcla el corpus público con su obra

@@ -37,7 +37,8 @@
 	import SequenceDetailModal from '$lib/components/ficha/SequenceDetailModal.svelte';
 	import FichaAutoriaBlock from '$lib/components/ficha/FichaAutoriaBlock.svelte';
 	import FichaObservaciones from '$lib/components/ficha/FichaObservaciones.svelte';
-	import InlineNotePopover from '$lib/components/ui/inline-note-popover.svelte';
+	import FichaRelaciones from '$lib/components/ficha/FichaRelaciones.svelte';
+	import FichaFuente from '$lib/components/ficha/FichaFuente.svelte';
 	import OrcidIcon from '$lib/components/icons/OrcidIcon.svelte';
 	import SequenceSynopsisView from '$lib/components/editor/SequenceSynopsisView.svelte';
 	import {
@@ -810,14 +811,11 @@
 					{datacionLabel}
 					{#if fuenteDatacion}
 						<span class="mt-1 block font-normal">
-							<InlineNotePopover
+							<FichaFuente
+								titulo="Fuente de la datación"
 								text={fuenteDatacion}
 								label="Mostrar la fuente de la datación"
-								multilinea
-								claseBoton="text-left text-xs leading-5 text-[color:var(--muted-foreground)] underline decoration-dotted underline-offset-4 hover:text-[color:var(--foreground)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2"
-							>
-								{#snippet disparador()}Fuente de la datación{/snippet}
-							</InlineNotePopover>
+							/>
 						</span>
 					{/if}
 				</dd>
@@ -866,6 +864,12 @@
 				</dd>
 			</div>
 		</dl>
+
+		{#if data.relaciones.length}
+			{#key obra.slug}
+				<FichaRelaciones relaciones={data.relaciones} />
+			{/key}
+		{/if}
 
 		<!-- **La obra arriba, la ficha abajo.** Lo de encima describe la comedia —quién, cuándo, de
 		     qué género, cuánto mide y cómo está partida—; esto, el trabajo sobre ella: quién la anotó,

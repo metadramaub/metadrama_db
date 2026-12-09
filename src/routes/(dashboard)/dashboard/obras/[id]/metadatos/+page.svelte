@@ -4,4 +4,4 @@
 	let { data }: { data: PageData } = $props();
 </script>
 
-<MetadatosObra {data} />
+<MetadatosObra {data} inicial={data.pestaña} />

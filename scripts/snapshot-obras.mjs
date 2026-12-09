@@ -172,6 +172,7 @@ select
 			select jsonb_agg(to_jsonb(ci) order by ci.created_at)
 			from public.comentarios_internos ci where ci.obra_id = o.obra_id
 		), '[]'::jsonb),
+		/* relaciones */
 		'revisores', coalesce((
 			select jsonb_agg(to_jsonb(orv))
 			from public.obras_revisores orv where orv.obra_id = o.obra_id
@@ -201,8 +202,16 @@ const options = parseArguments(process.argv.slice(2));
 const destino = options.salida ?? join(RAIZ_POR_DEFECTO, marcaDeTiempo());
 mkdirSync(destino, { recursive: true });
 
-const nuevoModelo = query("select to_regclass('public.obras_editoriales') is not null as activo")[0]?.activo;
-const filas = query(nuevoModelo ? SQL.replace(/public\.obras\b/g, 'public.obras_editoriales') : SQL);
+const modelo = query(`select
+	to_regclass('public.obras_editoriales') is not null as editorial,
+	to_regclass('public.relaciones_obras') is not null as relaciones`)[0];
+const consulta = SQL.replace('/* relaciones */', modelo?.relaciones ? `
+	'relaciones', coalesce((
+		select jsonb_agg(to_jsonb(r) order by r.creado_en, r.relacion_id)
+		from public.relaciones_obras r where r.obra_origen_id = o.obra_id or r.otra_obra_id = o.obra_id
+	), '[]'::jsonb),
+` : '');
+const filas = query(modelo?.editorial ? consulta.replace(/public\.obras\b/g, 'public.obras_editoriales') : consulta);
 
 /** Dos obras pueden compartir título; el fichero se nombra por slug, que es único. */
 function nombreDeFichero(fila, usados) {

@@ -7,7 +7,7 @@ import {
 	type PublicObraVisibility
 } from '$lib/server/public-obras';
 import { loadPublicSections } from '$lib/server/secciones-publicas';
-import { buildSectionVisibilityMap } from '$lib/secciones-publicas';
+import { buildSectionVisibilityMap, FICHA_SECTION_IDS, isSectionVisible } from '$lib/secciones-publicas';
 import { applyFichaSectionVisibility } from '$lib/server/ficha-secciones';
 import { loadPublicArtifact, publicArtifactKeys } from '$lib/server/public-artifacts';
 import type {
@@ -15,6 +15,7 @@ import type {
 	PublicObraFichaPayload
 } from '$lib/types/public-ficha.types';
 import type { ObraFichaArtifactPayload } from '$lib/types/public-artifacts.types';
+import type { RelacionPublica } from '$lib/types/relaciones.types';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	const viewer = await resolvePublicViewerContext(locals);
@@ -86,7 +87,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		}
 	}
 
-	const [fichaResp, comentariosResp] = await Promise.all([
+	const [fichaResp, comentariosResp, relacionesResp, sections] = await Promise.all([
 		fichaGuardada
 			? Promise.resolve({ data: fichaGuardada, error: null })
 			: supabase.rpc('get_obra_ficha_publica', {
@@ -96,7 +97,12 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		supabase.rpc('get_obra_comentarios_publicos', {
 			p_obra_id: obraId,
 			p_include_hidden: includeHidden
-		})
+		}),
+		locals.supabase.rpc('get_obra_relaciones_publicas', {
+			p_obra: obraId,
+			p_vista_previa: includeHidden && (!isPublished || !obraVisibility.visible_publico)
+		}),
+		loadPublicSections(locals)
 	]);
 	const { data, error: rpcError } = fichaResp;
 
@@ -158,9 +164,12 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 	// Recorta los bloques cuya sección esté apagada o restringida para el scope
 	// EFECTIVO de esta obra. El dato no sale del servidor (no es solo {#if}).
-	const sections = await loadPublicSections(locals);
 	const visibility = buildSectionVisibilityMap(sections, obraScope);
 	const ficha = applyFichaSectionVisibility(rawFicha, visibility);
+	if (relacionesResp.error) console.warn('No se pudieron cargar las relaciones públicas', relacionesResp.error.code);
+	const relaciones = isSectionVisible(visibility, FICHA_SECTION_IDS.relaciones) && !relacionesResp.error
+		? (relacionesResp.data as unknown as RelacionPublica[] | null) ?? []
+		: [];
 
 	return {
 		viewerScope: obraScope,
@@ -168,6 +177,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		sectionVisibility: visibility,
 		datosActualizados,
 		arquitecturasPorForma,
-		ficha
+		ficha,
+		relaciones
 	};
 };

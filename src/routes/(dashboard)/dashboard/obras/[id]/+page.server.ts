@@ -27,9 +27,13 @@ export const load: PageServerLoad = async ({ locals, params, depends, url }) => 
 		}
 	);
 
-	if (esObraSinFicha(obra)) throw redirect(303, '/dashboard/obras?scope=all');
 	const gestor = ['admin', 'ip'].includes(profile.roleTerm);
 	const pestaña = url.searchParams.get('tab');
+	if (esObraSinFicha(obra)) {
+		if (gestor && pestaña === 'relaciones')
+			throw redirect(303, `/dashboard/obras/${obra.obra_id}/metadatos?tab=relaciones`);
+		throw redirect(303, '/dashboard/obras?scope=all');
+	}
 	if (esFichaBasica(obra) || pestaña === 'basica') {
 		if (!obra.importacion_id) throw httpError(404, 'Ficha básica no disponible.');
 		const basica = await cargarFichaBasica({ locals }, obra.importacion_id);
@@ -43,9 +47,10 @@ export const load: PageServerLoad = async ({ locals, params, depends, url }) => 
 			editores: editores.data ?? [], pestaña };
 	}
 	if (requiereInicioNormal(obra)) {
-		if (!obra.importacion_id) throw redirect(303, `/dashboard/obras/${obra.obra_id}/iniciar`);
-		return { pantalla: 'encargada' as const, obra,
-			puedeIniciar: gestor || obra.editor_asignado === profile.userId };
+		if (!obra.importacion_id && pestaña !== 'relaciones')
+			throw redirect(303, `/dashboard/obras/${obra.obra_id}/iniciar`);
+		return { pantalla: 'encargada' as const, obra, pestaña,
+			puedeIniciar: Boolean(obra.importacion_id) && (gestor || obra.editor_asignado === profile.userId) };
 	}
 
 	const [jornadasResp, secuenciasResp, vocabularios] = await Promise.all([

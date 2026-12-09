@@ -31,6 +31,7 @@ export const FICHA_SECTION_IDS = {
 	sinopsisMetrica: 'ficha.sinopsis_metrica',
 	observaciones: 'ficha.observaciones',
 	bibliografia: 'ficha.bibliografia',
+	relaciones: 'ficha.relaciones',
 	comentarios: 'ficha.comentarios_publicos'
 } as const;
 

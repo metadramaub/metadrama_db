@@ -6,6 +6,7 @@
 		disabled?: boolean;
 		rows?: number;
 		placeholder?: string;
+		ariaLabel?: string;
 		class?: string;
 		minHeightClass?: string;
 		toolbarCompact?: boolean;
@@ -156,6 +157,7 @@
 	{:else}
 		<textarea
 			bind:this={textareaRef}
+			aria-label={props.ariaLabel}
 			rows={props.rows ?? 4}
 			placeholder={props.placeholder}
 			value={currentValue}

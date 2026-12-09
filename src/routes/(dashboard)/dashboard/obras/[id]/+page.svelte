@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Button from '$lib/components/ui/button.svelte';
+	import RelacionesTab from '$lib/components/editor/RelacionesTab.svelte';
 	import FichaNormal from './FichaNormal.svelte';
 	import SecuenciasBasicas from './SecuenciasBasicas.svelte';
 	import MetadatosObra from './metadatos/MetadatosObra.svelte';
@@ -48,14 +49,33 @@
 			<a href={data.pantalla === 'referencia' ? '/dashboard/obras/' + data.obra.obra_id : '/dashboard/obras'} class="text-sm underline">Volver</a>
 			<h1 class="text-xl font-semibold">{data.obra.titulo}</h1>
 			<h2 class="font-semibold">Ficha básica</h2>
-			<SecuenciasBasicas data={data.basica} />
+			{#if data.pantalla === 'basica'}
+				{#if data.pestaña === 'relaciones'}
+					<a href="?tab=basica" class="text-sm underline">Secuencias</a>
+					<RelacionesTab obra={data.obra} />
+				{:else}
+					<a href="?tab=relaciones" class="text-sm underline">Relaciones</a>
+					<SecuenciasBasicas data={data.basica} />
+				{/if}
+			{:else}
+				<SecuenciasBasicas data={data.basica} />
+			{/if}
 		</section>
 	{:else}
 		<section class="max-w-2xl space-y-5">
 			<a href="/dashboard/obras" class="text-sm underline">Volver a Obras</a>
 			<h1 class="text-xl font-semibold">{data.obra.titulo}</h1>
 			<h2 class="font-semibold">Ficha normal por iniciar</h2>
-			<a href={'/dashboard/obras/' + data.obra.obra_id + '?tab=basica'} class="text-sm underline">Consultar ficha básica</a>
+			{#if data.pestaña === 'relaciones'}
+				<RelacionesTab obra={data.obra} />
+			{:else}
+				<a href="?tab=relaciones" class="text-sm underline">Relaciones</a>
+			{/if}
+			{#if data.obra.importacion_id}
+				<a href={'/dashboard/obras/' + data.obra.obra_id + '?tab=basica'} class="text-sm underline">Consultar ficha básica</a>
+			{:else}
+				<a href={'/dashboard/obras/' + data.obra.obra_id + '/iniciar'} class="text-sm underline">Iniciar ficha normal</a>
+			{/if}
 			{#if data.puedeIniciar}
 				<form method="POST" action="?/iniciarDesdeBasica" use:enhance={() => {
 					pendiente = true;

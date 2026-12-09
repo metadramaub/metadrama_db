@@ -14,6 +14,7 @@
 	import { stateAllowsRangeEditing } from '$lib/utils/range-consistency';
 	import Button from '$lib/components/ui/button.svelte';
 	import Tabs from '$lib/components/ui/tabs.svelte';
+	import RelacionesTab from '$lib/components/editor/RelacionesTab.svelte';
 	import UnsavedChangesModal from '$lib/components/editor/UnsavedChangesModal.svelte';
 	import DatosObraTab from '$lib/components/editor/DatosObraTab.svelte';
 	import EstructuraTab from '$lib/components/editor/EstructuraTab.svelte';
@@ -34,7 +35,7 @@
 
 	let { data } = $props<{ data: Extract<PageData, { pantalla: 'normal' }> }>();
 
-	const TAB_IDS = ['datos', 'estructura', 'secuencias', 'autoria', 'observaciones', 'revision'] as const;
+	const TAB_IDS = ['datos', 'estructura', 'secuencias', 'autoria', 'observaciones', 'relaciones', 'revision'] as const;
 	type TabId = (typeof TAB_IDS)[number];
 	type GeneralSaveScope = Extract<ObraDirtyScope, 'datos' | 'autoria' | 'observaciones'>;
 	const validTabs = new Set<string>(TAB_IDS);
@@ -87,6 +88,7 @@
 		{ id: 'secuencias', label: 'Secuencias' },
 		{ id: 'autoria', label: 'Autoría' },
 		{ id: 'observaciones', label: 'Observaciones' },
+		{ id: 'relaciones', label: 'Relaciones' },
 		{ id: 'revision', label: 'Revisión' }
 	];
 
@@ -729,6 +731,8 @@
 			focusComentarioId={focusComentarioId}
 			commentsReloadKey={commentsReloadKey}
 		/>
+	{:else if currentTab === 'relaciones'}
+		<RelacionesTab obra={obraLive} avisoInicial={$page.url.searchParams.get('aviso')} />
 	{:else}
 		<RevisionTab
 			obraId={obraLive.obra_id}

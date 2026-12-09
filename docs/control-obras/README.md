@@ -99,6 +99,17 @@ El género es **Pieza breve inicial**. El campo opcional `obras.genero_literal` 
 denominación de la fuente para cualquier género y se muestra en la ficha pública. Véase la
 [guía editorial](../../src/lib/content/dashboard-guide/chapters/03-paso-datos.md).
 
+La pestaña **Relaciones** recoge avisos con las dos obras, la posición y la fuente. Cuando
+falta una ficha, el aviso conserva el título o referencia de la pieza hasta identificarla.
+Admin/IP puede aprobar el aviso desde la obra o desde **Obras → Relaciones**, donde también
+se consultan los conjuntos aprobados. Cada conjunto se obtiene de las piezas vinculadas a la
+misma obra principal.
+
+El aviso y la relación aprobada comparten registro. Retirar una relación devuelve el aviso a
+pendiente y conserva la fuente. En la ficha pública se consulta la relación aprobada, con el
+mismo texto de la fuente y los permisos vigentes de las dos obras. Véase la
+[guía editorial](../../src/lib/content/dashboard-guide/chapters/03-paso-datos.md#relaciones-entre-obras).
+
 ## Traslado de campos
 
 | Campo trasladado desde obras | Ubicación vigente |

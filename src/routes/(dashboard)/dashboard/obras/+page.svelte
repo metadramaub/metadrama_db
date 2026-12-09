@@ -159,6 +159,10 @@
 				<CorpusManagement corpus={data.corpusOptions} obras={data.obrasParaCorpus} />
 			{/if}
 			{#if canCreate}
+				<a href="/dashboard/obras/relaciones"
+					class="inline-flex items-center border border-[color:var(--border)] bg-[color:var(--muted)] px-3 py-2 text-sm font-medium hover:bg-[color:var(--gray-200)]">
+					Relaciones
+				</a>
 				<Button variant="dark" onclick={() => (createModalOpen = true)}>
 					<Plus size={16} aria-hidden="true" /> Crear obras
 				</Button>

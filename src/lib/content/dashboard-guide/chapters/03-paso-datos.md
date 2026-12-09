@@ -24,6 +24,23 @@ Empieza a contar en el verso 1 de la pieza aunque la edición numere de corrido.
 un [cuadro](/dashboard/guia/paso-estructura) y añade jornadas si corresponden. Los argumentos
 en prosa quedan fuera de este género.
 
+## Relaciones entre obras
+
+En **Relaciones**, pulsa **Añadir aviso de relación** y busca la otra obra por su título.
+Si aún carece de ficha, pulsa **Anotar una obra sin ficha** y escribe el título o la
+referencia tal como consta en la fuente.
+Indica qué pieza acompaña a cuál y si va **Antes**, **Entre jornadas** o **Al final**.
+Para una pieza entre jornadas, anota después de qué número de jornada va según la fuente.
+
+En **Indicar fuente o referencia**, cita el testimonio y añade página, folio o versos si los
+conoces. Admin/IP revisa y aprueba el mismo aviso. Cuando se publiquen las dos fichas,
+el vínculo se muestra en ambas con la referencia que quedó aprobada.
+
+En **Obras → Relaciones**, Admin/IP puede buscar por el título de cualquiera de las dos
+obras. En **Avisos pendientes**, abre **Revisar** para leer la fuente y aprobar la relación.
+Cuando falte una ficha, usa **Vincular ficha** para seleccionar la obra antes de aprobar.
+En **Obras relacionadas**, **Ver piezas** abre el conjunto entero.
+
 ## Convención de la edición base
 
 En `edición base utilizada`, puedes añadir al final de cada referencia una indicación entre corchetes para señalar su uso, por ejemplo `[Texto base]` o `[Sinopsis argumental]`. Si no se especifica nada, se asume `[Texto base]`.

@@ -69,7 +69,9 @@ export const DELETE: RequestHandler = async ({ locals, params, request }) => {
 		const status = error.code === '23503' ? 409 : 500;
 		const message =
 			error.code === '23503'
-				? 'No se puede eliminar la obra por dependencias activas.'
+				? error.message.includes('relaciones_obras')
+					? 'Resuelve los avisos o relaciones de esta obra antes de eliminarla.'
+					: 'No se puede eliminar la obra por dependencias activas.'
 				: 'No se pudo eliminar la obra.';
 		return json({ error: 'db_error', message, details: error.message }, { status });
 	}

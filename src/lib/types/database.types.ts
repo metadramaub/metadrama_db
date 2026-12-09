@@ -3867,6 +3867,114 @@ export type Database = {
           },
         ]
       }
+      relaciones_obras: {
+        Row: {
+          actualizado_en: string
+          aprobado_en: string | null
+          aprobado_por: string | null
+          creado_en: string
+          fuente: string
+          jornada: number | null
+          obra_origen_id: string
+          orden: number | null
+          origen_acompana: boolean
+          otra_obra_id: string | null
+          posicion: string
+          referencia_obra: string | null
+          registrado_por: string | null
+          relacion_id: string
+        }
+        Insert: {
+          actualizado_en?: string
+          aprobado_en?: string | null
+          aprobado_por?: string | null
+          creado_en?: string
+          fuente: string
+          jornada?: number | null
+          obra_origen_id: string
+          orden?: number | null
+          origen_acompana: boolean
+          otra_obra_id?: string | null
+          posicion: string
+          referencia_obra?: string | null
+          registrado_por?: string | null
+          relacion_id?: string
+        }
+        Update: {
+          actualizado_en?: string
+          aprobado_en?: string | null
+          aprobado_por?: string | null
+          creado_en?: string
+          fuente?: string
+          jornada?: number | null
+          obra_origen_id?: string
+          orden?: number | null
+          origen_acompana?: boolean
+          otra_obra_id?: string | null
+          posicion?: string
+          referencia_obra?: string | null
+          registrado_por?: string | null
+          relacion_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "relaciones_obras_aprobado_por_fkey"
+            columns: ["aprobado_por"]
+            isOneToOne: false
+            referencedRelation: "editores"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "relaciones_obras_obra_origen_id_fkey"
+            columns: ["obra_origen_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["obra_id"]
+          },
+          {
+            foreignKeyName: "relaciones_obras_obra_origen_id_fkey"
+            columns: ["obra_origen_id"]
+            isOneToOne: false
+            referencedRelation: "obras_consulta_publica"
+            referencedColumns: ["obra_id"]
+          },
+          {
+            foreignKeyName: "relaciones_obras_obra_origen_id_fkey"
+            columns: ["obra_origen_id"]
+            isOneToOne: false
+            referencedRelation: "obras_editoriales"
+            referencedColumns: ["obra_id"]
+          },
+          {
+            foreignKeyName: "relaciones_obras_otra_obra_id_fkey"
+            columns: ["otra_obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras"
+            referencedColumns: ["obra_id"]
+          },
+          {
+            foreignKeyName: "relaciones_obras_otra_obra_id_fkey"
+            columns: ["otra_obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_consulta_publica"
+            referencedColumns: ["obra_id"]
+          },
+          {
+            foreignKeyName: "relaciones_obras_otra_obra_id_fkey"
+            columns: ["otra_obra_id"]
+            isOneToOne: false
+            referencedRelation: "obras_editoriales"
+            referencedColumns: ["obra_id"]
+          },
+          {
+            foreignKeyName: "relaciones_obras_registrado_por_fkey"
+            columns: ["registrado_por"]
+            isOneToOne: false
+            referencedRelation: "editores"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       repeticiones_metricas: {
         Row: {
           arquitectura_id: string
@@ -4983,6 +5091,15 @@ export type Database = {
         Returns: Json
       }
       autores_de_obra_editorial: { Args: { p_obra: string }; Returns: string[] }
+      buscar_obras_para_relacion: {
+        Args: { p_obra: string; p_texto: string }
+        Returns: {
+          autores: string[]
+          genero: string
+          obra_id: string
+          titulo: string
+        }[]
+      }
       can_view_obra_ficha_publica: {
         Args: { p_include_hidden?: boolean; p_obra_id: string }
         Returns: boolean
@@ -5195,6 +5312,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      get_obra_relaciones_publicas: {
+        Args: { p_obra: string; p_vista_previa?: boolean }
+        Returns: Json
+      }
       guardar_autoria_global_previa: {
         Args: { p_obra: string; p_propuestas: Json }
         Returns: undefined
@@ -5262,6 +5383,24 @@ export type Database = {
       next_obras_slug: {
         Args: { base: string; current_obra_id: string }
         Returns: string
+      }
+      gestionar_listado_relaciones: {
+        Args: {
+          p_vista: string
+          p_id?: string
+          p_texto?: string
+          p_estado?: string
+          p_pagina?: number
+        }
+        Returns: Json
+      }
+      listar_relaciones_editoriales: {
+        Args: { p_obra?: string }
+        Returns: Json
+      }
+      mutar_relacion_obra: {
+        Args: { p_accion: string; p_datos: Json }
+        Returns: Json
       }
       normalizar_titulo_importacion: {
         Args: { p_titulo: string }
@@ -5349,6 +5488,7 @@ export type Database = {
         Args: { p_anterior: number; p_posterior: number; p_secuencia: string }
         Returns: boolean
       }
+      puede_proponer_relacion: { Args: { p_obra: string }; Returns: boolean }
       recompute_all: { Args: Record<PropertyKey, never>; Returns: undefined }
       recompute_artefactos_autor: {
         Args: { p_autor_id: string }

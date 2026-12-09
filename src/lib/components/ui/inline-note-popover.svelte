@@ -11,17 +11,19 @@
 	 * delicado, se reutiliza igual en los dos casos.
 	 */
 	const {
-		text,
+		text = '',
 		label = 'Mostrar nota',
 		disparador,
+		contenido,
 		claseRaiz = '',
 		estiloRaiz = '',
 		claseBoton = '',
 		multilinea = false
 	}: {
-		text: string;
+		text?: string;
 		label?: string;
 		disparador?: Snippet;
+		contenido?: Snippet;
 		claseRaiz?: string;
 		estiloRaiz?: string;
 		claseBoton?: string;
@@ -142,7 +144,9 @@
 			data-side={lado}
 			bind:this={bubble}
 		>
-			{#if multilinea}
+			{#if contenido}
+				{@render contenido()}
+			{:else if multilinea}
 				<span class="block space-y-2">{@html renderMarkdown(text)}</span>
 			{:else}
 				{@html renderInlineMarkdown(text)}
