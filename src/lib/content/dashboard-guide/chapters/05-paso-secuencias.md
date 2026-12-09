@@ -5,6 +5,8 @@ Puedes declarar las secuencias antes que jornadas y cuadros.
 > [!IMPORTANT]
 > Si al corregir la numeración una secuencia se solapa temporalmente con otra, puedes guardar el borrador: el sistema resalta en rojo las secuencias afectadas. Una obra con solapamientos no puede avanzar a revisión ni publicarse.
 >
+> Junto al rango verás en ámbar si una secuencia atraviesa un límite de jornada. Comprueba el corte con el texto. Si el rango rebasa el final registrado en **Estructura**, se marca en rojo y puedes guardar el borrador. Corrige el rango de la secuencia o completa la estructura antes de pasar a vista previa.
+>
 > **Revisión** comprueba que cada número de verso quede cubierto por una secuencia. Incluye las posiciones numeradas de una laguna en el rango que las contiene. Si hay prosa sin numerar entre dos secuencias contiguas, puedes anotarla desde una de ellas y mantener sus límites.
 
 ## La lista de secuencias

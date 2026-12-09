@@ -38,6 +38,8 @@ Como editor asignado a una obra, puedes mover estos estados:
 > [!TIP]
 > Todo el contenido de la obra debe quedar completo antes de pasarla a revisión. Antes de terminar, revisa las dudas abiertas: si una decisión sigue siendo discutible, deja un comentario interno en el punto exacto que deba revisarse.
 
-El checklist también comprueba los rangos de jornadas, cuadros y secuencias. Si encuentra solapamientos o cuadros que cruzan un límite de jornada, muestra el número de incoherencias. Pulsa **Revisar** para abrir **Estructura** o **Secuencias**, donde se detallan los rangos afectados y se señalan en rojo. Las opciones `vista_previa`, `listo_para_publicar` y `publicado` quedan deshabilitadas mientras exista cualquier comprobación necesaria pendiente.
+**Rangos coherentes** comprueba solapamientos, cuadros que cruzan un límite de jornada y secuencias que rebasan el final registrado de la obra. El final es el último verso de las jornadas o cuadros, el que esté más lejos. Pulsa **Revisar** para abrir **Estructura** o **Secuencias** y ver los rangos afectados. Las opciones `vista_previa`, `listo_para_publicar` y `publicado` quedan deshabilitadas mientras exista una comprobación necesaria pendiente.
+
+Los cruces de jornada de una secuencia se indican en **Recomendaciones editoriales**. Puedes comprobarlos al lado del rango en **Secuencias**.
 
 Los rangos solo pueden corregirse en `borrador`. Si la obra ya está en otro estado, devuélvela primero a `borrador`, ajusta los elementos señalados en rojo y vuelve después a la pestaña **Revisión**.

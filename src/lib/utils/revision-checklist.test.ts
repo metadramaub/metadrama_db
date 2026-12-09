@@ -124,6 +124,38 @@ describe('revision checklist', () => {
 			buildRevisionChecklist(input).required.find((item) => item.id === 'authorship')
 		).toMatchObject({ done: true, detail: '2 grupos de autoría' });
 	});
+
+	it('bloquea el desbordamiento de una secuencia aunque la cobertura esté completa', () => {
+		const input = completeInput();
+		input.jornadas = [];
+		input.cuadros[0].jornada_id = null;
+		input.secuencias[0].v_fin = 105;
+		const summary = buildRevisionChecklist(input);
+
+		expect(summary.required.find((item) => item.id === 'sequence-coverage')?.done).toBe(true);
+		expect(summary.required.find((item) => item.id === 'ranges')).toMatchObject({
+			done: false,
+			detail: '1 secuencia rebasa el final registrado (vv. 1-105)',
+			targetTab: 'secuencias'
+		});
+		expect(summary.recommendations.find((item) => item.id === 'sequence-jornada-boundaries')).toBeUndefined();
+	});
+
+	it('muestra el cruce de jornada como recomendación y permite avanzar la revisión', () => {
+		const input = completeInput();
+		input.jornadas[0].v_fin = 50;
+		input.cuadros[0].v_fin = 50;
+		input.jornadas.push({ jornada_id: 'j2', jornada_num: 2, v_ini: 51, v_fin: 100 });
+		input.cuadros.push({ cuadro_id: 'c2', cuadro_num: 1, jornada_id: 'j2', v_ini: 51, v_fin: 100 });
+		const summary = buildRevisionChecklist(input);
+
+		expect(summary.required.every((item) => item.done)).toBe(true);
+		expect(summary.recommendations.find((item) => item.id === 'sequence-jornada-boundaries')).toMatchObject({
+			done: false,
+			detail: '1 secuencia atraviesa un límite de jornada (vv. 1-100)',
+			targetTab: 'secuencias'
+		});
+	});
 });
 
 /**

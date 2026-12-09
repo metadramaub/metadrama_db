@@ -519,7 +519,6 @@ apoyándose en unas afirmaciones que la auditoría corrigió después en más de
 **F1 · Los sesenta enums en `CHECK`** y los tres sitios donde viven los vocabularios.
 → [revisión de vocabularios](./revision-de-vocabularios.md)
 
-**F3 · Avisar de las secuencias que cruzan el final de una jornada.** El control de rangos solo mira
-solapamientos, y esas secuencias salen como «Sin jornada» sin que nadie lo diga. Añadir el aviso al
-checklist. Hay al menos dos en borrador —*El prado de Valencia*, vv. 2256-2859, y *El mercader
-amante*, vv. 966-1453—, que corrige su editor, no nosotros.
+**Revisión editorial de cruces de jornada.** Los casos de *El prado de Valencia*,
+vv. 2256–2859, y *El mercader amante*, vv. 966–1453, quedan para sus editores.
+Véase [la guía de Secuencias](../src/lib/content/dashboard-guide/chapters/05-paso-secuencias.md).
