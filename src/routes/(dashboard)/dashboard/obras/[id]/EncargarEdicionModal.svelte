@@ -62,6 +62,9 @@
 					multiple={false}
 					compact
 					search
+					portal
+					portalScrollBoundary="dialog"
+					portalViewportPaddingPx={20}
 					placeholder="Selecciona un editor"
 					selectedIds={editorId ? [editorId] : []}
 					disabled={guardando}
