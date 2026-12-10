@@ -24,6 +24,11 @@ Queda aislar la prueba de recarga de la ficha completa antes de que se ejecute e
 automático de Datos.
 Detalle: [validación del control de obras](control-obras/README.md#copias-ensayo-y-recuperación).
 
+Revisar en pantalla los dos recorridos del encargo y el resumen de Inicio con un perfil de editor.
+El [ajuste del encargo y del avance del proyecto](control-obras/README.md#reutilización-de-la-anotación-previa-al-encargar-una-obra)
+ya tiene las migraciones aplicadas en Supabase compartido y está pendiente de desplegar la web.
+[Pendientes de diciembre en Notion](https://app.notion.com/p/42bc3bff12478002b450d7e5e9983350).
+
 ## Revisión del dashboard
 
 - Acordar la referencia visual y revisar breadcrumb, cabeceras, acciones y tablas de obras,
@@ -210,6 +215,11 @@ La densidad ya está anotada como total; falta confirmar cuánto organizan los p
 avisado de la ampliación a los metros de arte menor catalogados (3–8 sílabas), una medida por
 parte. Las respuestas anteriores se conservan hasta que él revise el pasaje; no son confirmación
 de que las medidas anotadas sean correctas.
+
+**Villancico y cuarteta asonantada.** Queda pendiente la discusión sobre las partes del
+villancico, sus enlaces de rima y la represa, y sobre el alta de la cuarteta asonantada como
+forma autónoma. Los ejemplos y los cotejos están en las
+[notas de la reunión](https://app.notion.com/p/427c3bff124780bd9939df3ce33793fa).
 
 **A8 · Revisar los géneros de quienes intervienen.** Tras convertir las respuestas antiguas,
 los editores deben comprobar los pasajes con canto, personajes sobrenaturales y coros. La lista
@@ -415,6 +425,8 @@ de *El caballero de Olmedo*, vv. 886–887, cuando la obra llegue a vista previa
 En *Triunfos de Amor y Fortuna* queda anotar y comprobar la seguidilla de los vv. 2897–2901
 (`7– 5a 7– 5a 5a`, cinco versos y cuatro posiciones del patrón) y el pareado de los
 vv. 2902–2904 (`6a 6a 6a`, con el v. 2904 como repetición del v. 2902).
+El corte de los vv. 2905–2909 corresponde a la editora. Para los versos repetidos se usa la marca
+de Caracterizaciones.
 
 **D1 · Los gráficos de análisis no llevan a ninguna parte.** Un tramo del código de barras o una
 barra de la evolución debería abrir o filtrar las secuencias que cuenta. Hoy solo se miran.
@@ -518,6 +530,11 @@ apoyándose en unas afirmaciones que la auditoría corrigió después en más de
 
 **F1 · Los sesenta enums en `CHECK`** y los tres sitios donde viven los vocabularios.
 → [revisión de vocabularios](./revision-de-vocabularios.md)
+
+**Relaciones entre obras.** Implementadas en la rama local `branch/relaciones-obras` (`5d8d7303`).
+Revisar con obras de prueba el Dashboard y la ficha pública antes de desplegar el
+[modelo acordado](./control-obras/README.md#piezas-breves-iniciales-y-relaciones). Queda por decidir
+el tratamiento de fecha y lugar y el análisis conjunto.
 
 **Revisión editorial de cruces de jornada.** Los casos de *El prado de Valencia*,
 vv. 2256–2859, y *El mercader amante*, vv. 966–1453, quedan para sus editores.
