@@ -32,6 +32,16 @@ export async function getObraOrFail(
 	return obra;
 }
 
+export async function cargarModoEncargo(supabase: SupabaseClient<Database>, obraId: string) {
+	const { data, error: encargoError } = await supabase
+		.from('fichas_completas')
+		.select('reutilizar_anotacion_previa')
+		.eq('obra_id', obraId)
+		.single();
+	if (encargoError) throw error(503, 'No se pudo consultar el punto de partida del encargo.');
+	return data.reutilizar_anotacion_previa;
+}
+
 export async function computeObraProgress(
 	supabase: SupabaseClient<Database>,
 	obra: ObraEditorial

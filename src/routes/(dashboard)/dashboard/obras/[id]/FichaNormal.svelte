@@ -564,7 +564,7 @@
 			</span>
 			<span class="text-xs">ID obra: {obraLive.obra_id}</span>
 			{#if data.obra.importacion_id}
-				<a href="?tab=basica" class="underline">Consultar ficha básica</a>
+				<a href="?tab=anotacion-previa" class="underline">Consultar la anotación previa</a>
 			{/if}
 		</div>
 

@@ -9,6 +9,7 @@ import { countAutoriaGroupsWithProposals } from '$lib/server/autoria';
 import { getObraContext } from '$lib/server/auth';
 import { loadInternalVocabulario } from '$lib/server/catalogos-internos';
 import { loadMetricCatalog } from '$lib/server/catalogo-metrico';
+import { cargarModoEncargo } from '$lib/server/obras';
 import type { Tables } from '$lib/types/database.types';
 import type { EditorJornadaRow, EditorSecuenciaRow } from '$lib/types/editor.types';
 
@@ -30,10 +31,14 @@ export const load: PageServerLoad = async ({ locals, params, depends, url }) => 
 	if (esObraSinFicha(obra)) throw redirect(303, '/dashboard/obras?scope=all');
 	const gestor = ['admin', 'ip'].includes(profile.roleTerm);
 	const pestaña = url.searchParams.get('tab');
-	if (esFichaBasica(obra) || pestaña === 'basica') {
-		if (!obra.importacion_id) throw httpError(404, 'Ficha básica no disponible.');
+	if (esFichaBasica(obra) || pestaña === 'anotacion-previa' || pestaña === 'basica') {
+		if (!obra.importacion_id) throw httpError(404, 'Anotación previa no disponible.');
 		const basica = await cargarFichaBasica({ locals }, obra.importacion_id);
-		if (!esFichaBasica(obra)) return { pantalla: 'referencia' as const, obra, basica: { ...basica, puedeEditarMetrica: false } };
+		if (!esFichaBasica(obra)) {
+			const puedePrepararEncargo = gestor && requiereInicioNormal(obra) && Boolean(obra.editor_asignado)
+				&& await cargarModoEncargo(locals.supabase, obra.obra_id) === null;
+			return { pantalla: 'referencia' as const, obra, basica: { ...basica, puedeEditarMetrica: false }, puedePrepararEncargo };
+		}
 		const [generoOptions, editores] = await Promise.all([
 			gestor ? loadInternalVocabulario(locals.supabase, ['genero']) : [],
 			gestor ? locals.supabase.from('editores').select('user_id,nombre_completo')
@@ -43,9 +48,8 @@ export const load: PageServerLoad = async ({ locals, params, depends, url }) => 
 			editores: editores.data ?? [], pestaña };
 	}
 	if (requiereInicioNormal(obra)) {
-		if (!obra.importacion_id) throw redirect(303, `/dashboard/obras/${obra.obra_id}/iniciar`);
-		return { pantalla: 'encargada' as const, obra,
-			puedeIniciar: gestor || obra.editor_asignado === profile.userId };
+		const scope = gestor && obra.editor_asignado !== profile.userId ? 'all' : 'mine';
+		throw redirect(303, `/dashboard/obras?scope=${scope}`);
 	}
 
 	const [jornadasResp, secuenciasResp, vocabularios] = await Promise.all([
@@ -188,12 +192,12 @@ export const load: PageServerLoad = async ({ locals, params, depends, url }) => 
 		: { data: null };
 
 	const propuestasBasica = obra.importacion_id
-		? await locals.supabase.rpc('propuestas_metricas_de_basica' as never, { p_obra: obra.obra_id } as never)
+		? await locals.supabase.rpc('propuestas_anotacion_previa', { p_obra: obra.obra_id })
 		: null;
 
 	return {
 		pantalla: 'normal' as const,
-		propuestasBasica: (propuestasBasica?.data ?? []) as { secuencia_id: string; forma: string; arquitectura: string | null }[],
+		propuestasBasica: propuestasBasica?.data ?? [],
 		profile,
 		obra,
 		estadoTerm,
@@ -231,26 +235,23 @@ export const actions: Actions = {
 		if (!esFichaBasica(obra) || !obra.importacion_id) return fail(409, { mensaje: 'La básica ya no está en edición.' });
 		return guardarMetricaBasica(event, obra.importacion_id);
 	},
-	encargarNormal: async (event) => {
+	encargarEdicion: async (event) => {
 		const { obra, profile } = await getObraContext(event, event.params.id);
-		if (!['admin', 'ip'].includes(profile.roleTerm)) return fail(403, { mensaje: 'Solo admin o IP pueden encargar la ficha.' });
+		if (!['admin', 'ip'].includes(profile.roleTerm)) return fail(403, { mensaje: 'Solo Admin/IP pueden encargar la obra.' });
 		const formulario = await event.request.formData();
-		const editor = z.string().uuid().safeParse(formulario.get('editor'));
+		const editor = z.string().uuid().safeParse(esFichaBasica(obra)
+			? formulario.get('editor')
+			: obra.editor_asignado);
 		if (!editor.success) return fail(400, { mensaje: 'Selecciona un editor.' });
-		const respuesta = await event.locals.supabase.rpc('encargar_completa_desde_basica' as never,
-			{ p_obra: obra.obra_id, p_editor: editor.data } as never);
-		if (respuesta.error) return fail(respuesta.error.code === '42501' ? 403 : 409, { mensaje: respuesta.error.message });
-		throw redirect(303, `/dashboard/obras/${obra.obra_id}`);
-	},
-	iniciarDesdeBasica: async (event) => {
-		const { obra } = await getObraContext(event, event.params.id);
-		const formulario = await event.request.formData();
 		const modo = formulario.get('modo');
-		const edicion = formulario.get('edicion');
-		if (modo !== 'reutilizar' && modo !== 'desde_cero') return fail(400, { mensaje: 'Elige cómo iniciar la ficha.' });
-		const respuesta = await event.locals.supabase.rpc('iniciar_completa_desde_basica' as never,
-			{ p_obra: obra.obra_id, p_reutilizar: modo === 'reutilizar', p_edicion: typeof edicion === 'string' ? edicion : null } as never);
+		if (modo !== 'reutilizar' && modo !== 'desde_cero') {
+			return fail(400, { mensaje: 'Indica si se reutilizará la anotación previa.' });
+		}
+		const respuesta = await event.locals.supabase.rpc('encargar_obra_desde_anotacion', {
+			p_obra: obra.obra_id, p_editor: editor.data, p_reutilizar: modo === 'reutilizar'
+		});
 		if (respuesta.error) return fail(respuesta.error.code === '42501' ? 403 : 409, { mensaje: respuesta.error.message });
-		throw redirect(303, `/dashboard/obras/${obra.obra_id}?tab=secuencias`);
+		const filtro = esFichaBasica(obra) ? '&tipo=basica' : '&estado=por_iniciar';
+		throw redirect(303, `/dashboard/obras?scope=all${filtro}`);
 	}
 };

@@ -2432,6 +2432,7 @@ export type Database = {
           obra_id: string
           observaciones: string | null
           procedencia_registro: string
+          reutilizar_anotacion_previa: boolean | null
           sin_eventos_sobrenaturales: boolean
           sin_figuras_donaire: boolean
           sin_personajes_sobrenaturales: boolean
@@ -2454,6 +2455,7 @@ export type Database = {
           obra_id: string
           observaciones?: string | null
           procedencia_registro: string
+          reutilizar_anotacion_previa?: boolean | null
           sin_eventos_sobrenaturales?: boolean
           sin_figuras_donaire?: boolean
           sin_personajes_sobrenaturales?: boolean
@@ -2475,6 +2477,7 @@ export type Database = {
           obra_id?: string
           observaciones?: string | null
           procedencia_registro?: string
+          reutilizar_anotacion_previa?: boolean | null
           sin_eventos_sobrenaturales?: boolean
           sin_figuras_donaire?: boolean
           sin_personajes_sobrenaturales?: boolean
@@ -5028,6 +5031,10 @@ export type Database = {
         Args: { p_importacion: string }
         Returns: Json
       }
+      contar_obras_con_datos_metricos: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       corpus_comparativas_artefacto_json: {
         Args: { p_alcance: string }
         Returns: Json
@@ -5056,6 +5063,10 @@ export type Database = {
       }
       encargar_completa_desde_basica: {
         Args: { p_editor: string; p_obra: string }
+        Returns: undefined
+      }
+      encargar_obra_desde_anotacion: {
+        Args: { p_editor: string; p_obra: string; p_reutilizar: boolean }
         Returns: undefined
       }
       escribir_dataciones_obra: {
@@ -5211,7 +5222,7 @@ export type Database = {
         Returns: Json
       }
       iniciar_completa_desde_basica: {
-        Args: { p_edicion: string; p_obra: string; p_reutilizar: boolean }
+        Args: { p_edicion: string | null; p_obra: string; p_reutilizar: boolean }
         Returns: undefined
       }
       iniciar_ficha_completa: {
@@ -5336,6 +5347,16 @@ export type Database = {
       preguntas_que_ofrecen_una_definitoria: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      propuestas_anotacion_previa: {
+        Args: { p_obra: string }
+        Returns: {
+          arquitectura: string | null
+          forma: string
+          secuencia_id: string
+          v_fin: number
+          v_ini: number
+        }[]
       }
       propuestas_metricas_de_basica: {
         Args: { p_obra: string }

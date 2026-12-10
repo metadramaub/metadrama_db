@@ -10,7 +10,7 @@
 	import TriangleAlert from 'lucide-svelte/icons/triangle-alert';
 	import Pencil from 'lucide-svelte/icons/pencil';
 	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import type { Tables } from '$lib/types/database.types';
+	import type { Database, Tables } from '$lib/types/database.types';
 	import Button from '$lib/components/ui/button.svelte';
 	import CheckDropdown from '$lib/components/ui/check-dropdown.svelte';
 	import FieldHelpTooltip from '$lib/components/ui/field-help-tooltip.svelte';
@@ -60,6 +60,9 @@
 		lastStructureVerse,
 		type SequenceStructureIssue
 	} from '$lib/utils/range-consistency';
+
+	type PropuestaAnotacionPrevia =
+		Database['public']['Functions']['propuestas_anotacion_previa']['Returns'][number];
 
 	const props = $props<{
 		obraId: string;
@@ -111,7 +114,7 @@
 			elecciones: MetricCatalogDomainRow[];
 			desviaciones: MetricCatalogDomainRow[];
 		} | null;
-		propuestasBasica?: { secuencia_id: string; forma: string; arquitectura: string | null }[];
+		propuestasBasica?: PropuestaAnotacionPrevia[];
 	}>();
 
 	type IntervencionValue = 'sin_intervencion' | 'exclusiva' | 'compartida';
@@ -314,11 +317,6 @@
 	let secuencias = $state(untrack(() => [...props.secuenciasInitial]));
 	let sidebarOpen = $state(false);
 	let editingId = $state<string | null>(null);
-	const propuestaBasica = $derived(
-		editingId && !props.anotacionesEnSesion.has(editingId)
-			? props.propuestasBasica?.find((fila: { secuencia_id: string }) => fila.secuencia_id === editingId)
-			: undefined
-	);
 	let filtroForma = $state('');
 	let filtroFormaDraft = $state('');
 
@@ -462,6 +460,14 @@
 	}
 
 	let form = $state<FormState>(initialForm());
+	const propuestaBasica = $derived(
+		editingId && !props.anotacionesEnSesion.has(editingId)
+			? props.propuestasBasica?.find(
+					(fila: PropuestaAnotacionPrevia) =>
+						fila.secuencia_id === editingId && fila.v_ini === form.v_ini && fila.v_fin === form.v_fin
+				)
+			: undefined
+	);
 
 	/**
 	 * La tabla lee solo la anotación V2: `estrofa_tipo_id` queda fuera de esta vista.
@@ -1846,9 +1852,10 @@
 				{/if}
 			{/snippet}
 			{#if propuestaBasica && !props.readOnly}
-				<div class="mx-5 mt-4 rounded border border-[color:var(--border)] p-3 text-sm">
-					<span class="font-medium">Propuesta de la ficha básica</span>
+				<div class="mx-5 mt-4 border-l-4 border-[color:var(--border)] bg-[color:var(--muted)] px-3 py-2 text-sm">
+					<p class="font-medium">Forma métrica propuesta en la anotación previa</p>
 					<p>{propuestaBasica.forma}{propuestaBasica.arquitectura ? ' — ' + propuestaBasica.arquitectura : ''}</p>
+					<p class="mt-1 text-xs text-[color:var(--muted-foreground)]">Comprueba que el rango corresponde a tu edición antes de usar la propuesta.</p>
 				</div>
 			{/if}
 			{#if propuestaDeLaAbierta || buscandoLaPropuesta}
@@ -1865,7 +1872,7 @@
 					catalog={props.catalogoMetrico as MetricCatalogForEditor}
 					initialDraft={borradorMetrico()}
 					onStateChange={recibirEstadoMetrico}
-					alMarcarRepeticion={!props.readOnly && props.caracterizacionRangoOptions.some((opcion) => opcion.termino === 'repeticion')
+					alMarcarRepeticion={!props.readOnly && props.caracterizacionRangoOptions.some((opcion: { termino: string }) => opcion.termino === 'repeticion')
 						? marcarRepeticion : undefined}
 					bodyExtra={restoDelFormulario}
 					seccionAbierta={seccionesAbiertas.has('identificacion')}

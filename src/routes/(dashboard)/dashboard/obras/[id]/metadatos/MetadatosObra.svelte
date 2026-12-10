@@ -40,11 +40,12 @@
 </script>
 
 <section class="space-y-5">
-	{#if !integrado}
-		<a href="/dashboard/obras" class="text-sm underline">Volver a Obras</a>
-		<h1 class="text-xl font-semibold">{obra.titulo}</h1>
+	{#if !integrado || acciones}
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			{#if !integrado}<h1 class="text-xl font-semibold">{obra.titulo}</h1>{/if}
+			{@render acciones?.()}
+		</div>
 	{/if}
-	{@render acciones?.()}
 	<Tabs {tabs} active={pestaña} onChange={(id) => {
 		if (id === 'datos' || id === 'autoria' || id === 'secuencias') pestaña = id;
 	}}>

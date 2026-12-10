@@ -50,8 +50,25 @@
 	const ambitos = [{ id: 'mine', label: 'Mis obras' }, { id: 'all', label: 'Todas las obras' }];
 	const filtroActivo = $derived(Boolean(q || estado || editor || tipo || corpus || autor || desde != null || hasta != null));
 	const campoFiltro = 'h-9 min-w-0 w-full border border-[color:var(--border)] bg-white px-2.5 text-sm';
-	async function iniciar(id:string){
-		try{const r=await fetch('/api/obras/'+id+'/iniciar',{method:'POST'});if(!r.ok){const d=await r.json();pushToast('error',d.message??'No se pudo iniciar.');return;}await goto('/dashboard/obras/'+id);}catch{pushToast('error','No se pudo comprobar el inicio.');}
+	let iniciando = false;
+	async function iniciar(id: string) {
+		if (iniciando) return;
+		iniciando = true;
+		const obraUrl = `/dashboard/obras/${id}`;
+		try {
+			const respuesta = await fetch(`/api/obras/${id}/iniciar`, { method: 'POST' });
+			if (respuesta.ok) {
+				await goto(obraUrl, { invalidateAll: true });
+				return;
+			}
+			const resultado = await respuesta.json();
+			if (resultado.preparar) await goto(`${obraUrl}?tab=anotacion-previa`);
+			else pushToast('error', resultado.message ?? 'No se pudo iniciar la edición.');
+		} catch {
+			pushToast('error', 'No se pudo comprobar el inicio de la edición.');
+		} finally {
+			iniciando = false;
+		}
 	}
 
 	const canReadAll = $derived(['admin', 'ip'].includes(data.profile.roleTerm));
