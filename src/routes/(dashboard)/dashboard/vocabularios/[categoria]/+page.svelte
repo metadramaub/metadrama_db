@@ -982,9 +982,6 @@
 			{#if !readOnly}
 				<Button variant="success" onclick={openCreateModal}>Nuevo término</Button>
 			{/if}
-			<a href="/dashboard/vocabularios">
-				<Button variant="secondary">Volver a categorías</Button>
-			</a>
 			{#if data.isProtected}
 				<span class="border border-[color:var(--warning)] bg-[color:var(--muted)] px-2 py-1 text-xs">
 					Categoría protegida (solo lectura)

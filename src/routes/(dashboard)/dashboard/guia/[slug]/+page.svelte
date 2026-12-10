@@ -9,19 +9,11 @@
 </script>
 
 <section class="space-y-4">
-	<header class="flex flex-wrap items-baseline justify-between gap-2">
-		<div>
-			<h1 class="font-display text-3xl">GUÍA EDITORIAL</h1>
-			<p class="mt-1 text-sm text-[color:var(--muted-foreground)]">
-				Manual interno para los editores y colaboradores del proyecto.
-			</p>
-		</div>
-		<a
-			href="/dashboard/guia"
-			class="text-sm text-[color:var(--muted-foreground)] underline-offset-2 hover:text-[color:var(--foreground)] hover:underline"
-		>
-			Inicio
-		</a>
+	<header>
+		<h1 class="font-display text-3xl">GUÍA EDITORIAL</h1>
+		<p class="mt-1 text-sm text-[color:var(--muted-foreground)]">
+			Manual interno para los editores y colaboradores del proyecto.
+		</p>
 	</header>
 
 	<div class="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-8">

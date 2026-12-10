@@ -37,9 +37,8 @@
 <svelte:head><title>Correspondencias del importador — Versología</title></svelte:head>
 
 <section class="space-y-5">
-	<header class="flex flex-wrap items-center justify-between gap-3">
+	<header>
 		<h1 class="font-display text-3xl">Correspondencias del importador</h1>
-		<a href="/dashboard/importador" class="text-sm underline">Volver al importador</a>
 	</header>
 
 	<noscript>
