@@ -129,6 +129,14 @@ individual del laboratorio. Declarará la composición del corpus y no lo llamar
 cuando incluya mínimas. Quedan por concretar las medidas, muestra y estabilidad que permiten
 difundir cada comparación; el uso agregado de las mínimas ya forma parte del alcance acordado.
 
+En la ficha, «Comparada con X obras del corpus» indica cuántas obras aportan datos a esa
+medida. El enlace «Cómo se calcula» lleva a la metodología pública, con este texto de entrada:
+
+> El corpus de comparación incluye obras de las que contamos con datos métricos, aunque su
+> ficha individual no esté publicada. Cada medida indica cuántas obras aportan datos. En la
+> metodología explicamos de dónde proceden esos datos, cómo se han revisado y qué cobertura
+> tienen.
+
 ## Reglas de lectura pública para el referente publicado
 
 - En el diseño inicial, el referente es el corpus publicado y visible, también cuando mira la ficha un admin. Una

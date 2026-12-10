@@ -5,18 +5,18 @@
 	import ActivityList from '$lib/components/dashboard/ActivityList.svelte';
 	import DashboardLinkRow from '$lib/components/dashboard/DashboardLinkRow.svelte';
 	import { formatRelative } from '$lib/utils/formatters';
+	import type { DashboardAssignedObra } from '$lib/server/dashboard';
 	import type { PageData } from './$types';
 
 	let { data } = $props<{ data: PageData }>();
-	const assigned = $derived(data.assignedEditorObras.filter((obra) => obra.estadoTerm !== 'publicado'));
-	const overviewMetrics = $derived(data.overview ? [
+	const assigned = $derived(data.assignedEditorObras.filter((obra: DashboardAssignedObra) => obra.estadoTerm !== 'publicado'));
+	const overviewMetrics = $derived<{ label: string; count: number; href?: string }[]>(data.overview ? [
 		{ label: 'Sin ficha', count: data.overview.sinFicha, href: '/dashboard/obras?scope=all&tipo=sin_ficha' },
 		{ label: 'Fichas básicas', count: data.overview.basicas, href: '/dashboard/obras?scope=all&tipo=basica' },
 		{ label: 'Fichas normales', count: data.overview.normales, href: '/dashboard/obras?scope=all&tipo=normal' }
 	] : data.projectProgress ? [
-		{ label: 'Obras registradas', count: data.projectProgress.total },
-		{ label: 'En proceso', count: data.projectProgress.enProceso },
-		{ label: 'Obras publicadas', count: data.projectProgress.publicadas }
+		{ label: 'Encargos abiertos', count: data.projectProgress.encargosAbiertos },
+		{ label: 'Fichas publicadas', count: data.projectProgress.publicadas }
 	] : []);
 	const estados: Record<string, string> = {
 		borrador: 'Borrador', vista_previa: 'Vista previa', listo_para_publicar: 'Lista para publicar'
@@ -54,7 +54,7 @@
 					</a>
 				{/if}
 			</div>
-			<ul class="mt-4 grid gap-2 sm:grid-cols-3 sm:gap-4">
+			<ul class="mt-4 grid gap-2 sm:gap-4 {data.overview ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}">
 				{#each overviewMetrics as item (item.label)}
 					<li>
 						<svelte:element this={item.href ? 'a' : 'div'} href={item.href}
@@ -66,10 +66,11 @@
 					</li>
 				{/each}
 			</ul>
-			{#if data.projectProgress && data.projectProgress.importadas > 0}
+			{#if data.projectProgress?.obrasConDatos != null}
 				<p class="border-t border-[color:var(--gray-700)] pt-3 text-sm text-[color:var(--gray-300)]">
-					<strong class="tabular-nums text-white">{data.projectProgress.importadas}</strong>
-					{data.projectProgress.importadas === 1 ? 'obra' : 'obras'} con datos métricos básicos importados.
+					<span class="mr-3 font-medium text-white">Corpus de trabajo</span>
+					<span class="tabular-nums">{data.projectProgress.obrasConDatos}</span>
+					{data.projectProgress.obrasConDatos === 1 ? 'obra' : 'obras'} con datos métricos
 				</p>
 			{/if}
 		</section>
