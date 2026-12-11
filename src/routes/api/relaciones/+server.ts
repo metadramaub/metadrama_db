@@ -18,10 +18,10 @@ const guardar = z.object({
 	posicion: z.enum(['antes', 'entre_jornadas', 'al_final']),
 	jornada: enteroPositivo,
 	orden: enteroPositivo,
-	fuente: z.string().max(20000).refine((value) => Boolean(value.trim()), 'Indica la fuente o referencia.')
+	fuente: z.string().max(20000).refine((value) => Boolean(value.trim()), 'Indica la fuente de la relación.')
 }).superRefine((datos, ctx) => {
 	if (!datos.otra_obra_id && !datos.referencia_obra)
-		ctx.addIssue({ code: 'custom', path: ['referencia_obra'], message: 'Selecciona la otra obra o escribe su referencia.' });
+		ctx.addIssue({ code: 'custom', path: ['referencia_obra'], message: 'Selecciona la otra obra o escribe su título.' });
 	if (datos.otra_obra_id === datos.obra_origen_id)
 		ctx.addIssue({ code: 'custom', path: ['otra_obra_id'], message: 'Selecciona una obra distinta.' });
 	if ((datos.posicion === 'entre_jornadas') !== (datos.jornada !== null))

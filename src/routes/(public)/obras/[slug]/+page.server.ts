@@ -25,7 +25,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	// si el scope de secciones debe ser amplio para esta obra concreta.
 	const obraVisibilityResp = await locals.supabase
 		.from(relacionObrasPublicas())
-		.select('obra_id,editor_asignado,visible_publico,estado')
+		.select('obra_id,editor_asignado,visible_publico,estado,titulo')
 		.eq('slug', params.slug)
 		.maybeSingle();
 
@@ -178,6 +178,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		datosActualizados,
 		arquitecturasPorForma,
 		ficha,
+		tituloRelaciones: relaciones.length ? obraVisibilityResp.data.titulo : null,
 		relaciones
 	};
 };

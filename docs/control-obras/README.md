@@ -106,8 +106,9 @@ se consultan los conjuntos aprobados. Cada conjunto se obtiene de las piezas vin
 misma obra principal.
 
 El aviso y la relación aprobada comparten registro. Retirar una relación devuelve el aviso a
-pendiente y conserva la fuente. En la ficha pública se consulta la relación aprobada, con el
-mismo texto de la fuente y los permisos vigentes de las dos obras. Véase la
+pendiente y conserva la fuente. Las dos fichas públicas muestran la misma frase de posición,
+con enlace a la otra obra y la fuente junto al encabezado. La consulta respeta los permisos
+vigentes de las dos obras. Véase la
 [guía editorial](../../src/lib/content/dashboard-guide/chapters/03-paso-datos.md#relaciones-entre-obras).
 
 ## Traslado de campos

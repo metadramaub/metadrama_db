@@ -66,6 +66,12 @@ export function etiquetaPosicion(posicion: PosicionRelacion, jornada: number | n
 	return posicion === 'antes' ? 'Antes' : 'Al final';
 }
 
+export function frasePosicionRelacion({ posicion, jornada }: Pick<RelacionEditorial, 'posicion' | 'jornada'>) {
+	if (posicion === 'antes') return 'antes de';
+	if (posicion === 'al_final') return 'al final de';
+	return jornada === null ? 'entre jornadas de' : `entre las jornadas ${jornada} y ${jornada + 1} de`;
+}
+
 export function compararPosiciones(
 	a: Pick<RelacionEditorial, 'posicion' | 'jornada' | 'orden'>,
 	b: Pick<RelacionEditorial, 'posicion' | 'jornada' | 'orden'>

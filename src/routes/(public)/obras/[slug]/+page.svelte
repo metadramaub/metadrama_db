@@ -867,7 +867,7 @@
 
 		{#if data.relaciones.length}
 			{#key obra.slug}
-				<FichaRelaciones relaciones={data.relaciones} />
+				<FichaRelaciones tituloObra={data.tituloRelaciones ?? obra.titulo} relaciones={data.relaciones} />
 			{/key}
 		{/if}
 

@@ -27,14 +27,14 @@ en prosa quedan fuera de este género.
 ## Relaciones entre obras
 
 En **Relaciones**, pulsa **Añadir aviso de relación** y busca la otra obra por su título.
-Si aún carece de ficha, pulsa **Anotar una obra sin ficha** y escribe el título o la
-referencia tal como consta en la fuente.
-Indica qué pieza acompaña a cuál y si va **Antes**, **Entre jornadas** o **Al final**.
-Para una pieza entre jornadas, anota después de qué número de jornada va según la fuente.
+Si la búsqueda no encuentra la obra, pulsa **Continuar con este título**.
+Completa la frase de la relación. Elige la obra que quieres situar y si va **antes de**,
+**entre** dos jornadas o **al final de** la otra obra. Para «entre», escribe el número de
+la primera jornada del intervalo. Puedes usar el número que consta en la fuente aunque
+las jornadas todavía estén por registrar.
 
-En **Indicar fuente o referencia**, cita el testimonio y añade página, folio o versos si los
-conoces. Admin/IP revisa y aprueba el mismo aviso. Cuando se publiquen las dos fichas,
-el vínculo se muestra en ambas con la referencia que quedó aprobada.
+Admin/IP revisa y aprueba el mismo aviso. Cuando se publiquen las dos fichas, el vínculo
+se muestra en ambas con el texto anotado en **Fuente de la relación**.
 
 En **Obras → Relaciones**, Admin/IP puede buscar por el título de cualquiera de las dos
 obras. En **Avisos pendientes**, abre **Revisar** para leer la fuente y aprobar la relación.

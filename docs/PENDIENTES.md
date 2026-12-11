@@ -419,6 +419,12 @@ vv. 2902–2904 (`6a 6a 6a`, con el v. 2904 como repetición del v. 2902).
 **D1 · Los gráficos de análisis no llevan a ninguna parte.** Un tramo del código de barras o una
 barra de la evolución debería abrir o filtrar las secuencias que cuenta. Hoy solo se miran.
 
+**Piezas relacionadas en el código de barras.** En **De un vistazo**, añadir la opción
+**Mostrar piezas relacionadas**, apagada por defecto. Al activarla, cargar los datos métricos
+públicos de las piezas y situarlas donde indique la fuente de cada relación. Mostrar el título
+y la numeración propia de cada pieza, con los mismos colores para las formas métricas.
+Agrupar las piezas que compartan posición cuando el orden carezca de documentación.
+
 **D2 · La lectura de la evolución a lo largo de la obra.** No es dibujar otro gráfico: es decidir
 antes qué significan `numero_efectivo_formas` y `densidad_transiciones` **dentro de una sola obra**
 —hoy sirven para comparar obras entre sí en `/obras`— y si «se concentra» o «se diversifica» es

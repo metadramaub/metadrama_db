@@ -3,10 +3,11 @@
 	import { tick } from 'svelte';
 	import Badge from '$lib/components/ui/badge.svelte';
 	import Button from '$lib/components/ui/button.svelte';
+	import FieldHelpTooltip from '$lib/components/ui/field-help-tooltip.svelte';
 	import MarkdownEditorLite from '$lib/components/ui/markdown-editor-lite.svelte';
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import {
-		compararPosiciones, etiquetaPosicion, RELACIONES_OBRAS_PATH, type ObraCandidataRelacion,
+		compararPosiciones, etiquetaPosicion, frasePosicionRelacion, RELACIONES_OBRAS_PATH, type ObraCandidataRelacion,
 		type PosicionRelacion, type RelacionEditorial, type RelacionesEditoriales
 	} from '$lib/types/relaciones.types';
 
@@ -37,18 +38,24 @@
 	let textoBusqueda = $state('');
 	let candidatos = $state<ObraCandidataRelacion[]>([]);
 	let buscando = $state(false);
-	let mostrarReferencia = $state(false);
+	let escribiendoTitulo = $state(false);
 	let soloVinculo = $state(false);
 	let ocupado = $state(false);
 	let abierto = $state<string | null>(null);
 	let mensaje = $state('');
-	let tituloFormulario = $state<HTMLElement | null>(null);
+	const tituloFormularioId = $props.id();
+	let dialogo = $state<HTMLDialogElement>();
+	let campoTitulo = $state<HTMLInputElement>();
+	let campoBusqueda = $state<HTMLInputElement>();
 	let error = $state('');
 	let errorBusqueda = $state('');
 	let duplicada = $state<string | null>(null);
 
 	const pendientes = $derived(panel?.relaciones.filter((r) => !r.aprobado_en) ?? []);
 	const aprobadas = $derived(panel?.relaciones.filter((r) => r.aprobado_en).sort(compararPosiciones) ?? []);
+	const tituloOtraObra = $derived(borrador?.otra_obra_titulo ?? (escribiendoTitulo ? borrador?.referencia_obra.trim() : ''));
+	const tituloReferencia = $derived(borrador?.origen_acompana === undefined ? undefined
+		: borrador.origen_acompana ? tituloOtraObra : borrador.obra_origen_titulo);
 	const campo = 'h-9 min-w-0 border border-[color:var(--border)] bg-white px-2.5 text-sm focus-visible:outline focus-visible:outline-1 focus-visible:outline-[color:var(--primary)]';
 	async function cargar(signal?: AbortSignal) {
 		const params = new URLSearchParams();
@@ -88,7 +95,7 @@
 		candidatos = [];
 		errorBusqueda = '';
 		buscando = false;
-		if (!origen || otra || mostrarReferencia || texto.length < 2) return;
+		if (!origen || otra || escribiendoTitulo || texto.length < 2) return;
 		const controller = new AbortController();
 		buscando = true;
 		const timer = setTimeout(async () => {
@@ -119,7 +126,7 @@
 		mensaje = '';
 		duplicada = null;
 		soloVinculo = vincular;
-		mostrarReferencia = !vincular && Boolean(relacion?.referencia_obra && !relacion?.otra_obra_id);
+		escribiendoTitulo = !vincular && Boolean(relacion?.referencia_obra && !relacion?.otra_obra_id);
 		borrador = {
 			relacion_id: relacion?.relacion_id,
 			actualizado_en: relacion?.actualizado_en,
@@ -135,13 +142,28 @@
 			fuente: relacion?.fuente ?? ''
 		};
 		await tick();
-		tituloFormulario?.focus();
+		dialogo?.showModal();
 	}
 
-	function escribirReferencia() {
+	async function escribirTitulo() {
 		if (!borrador) return;
-		borrador.referencia_obra ||= textoBusqueda.trim();
-		mostrarReferencia = true;
+		borrador.referencia_obra = textoBusqueda.trim();
+		escribiendoTitulo = true;
+		await tick();
+		campoTitulo?.focus();
+	}
+
+	async function volverABuscar() {
+		escribiendoTitulo = false;
+		await tick();
+		campoBusqueda?.focus();
+	}
+
+	function cerrarFormulario() {
+		dialogo?.close();
+		borrador = null;
+		soloVinculo = false;
+		error = '';
 	}
 
 	function elegir(candidata: ObraCandidataRelacion) {
@@ -173,8 +195,7 @@
 				return;
 			}
 			const fueVinculo = soloVinculo;
-			borrador = null;
-			soloVinculo = false;
+			cerrarFormulario();
 			if (datos.accion === 'eliminar' && relacionId && alEliminar) {
 				alEliminar();
 				return;
@@ -201,7 +222,7 @@
 			return;
 		}
 		if (!borrador || borrador.origen_acompana === undefined) {
-			error = 'Indica qué obra acompaña a cuál.';
+			error = 'Selecciona con qué obra empieza la frase.';
 			return;
 		}
 		const { obra_origen_titulo, otra_obra_titulo, ...datos } = borrador;
@@ -240,16 +261,18 @@
 		<p class="text-sm font-semibold">
 			{@render tituloObra(r.origen_acompana ? r.obra_origen_id : r.otra_obra_id,
 				r.origen_acompana ? r.obra_origen_titulo ?? 'Obra con acceso restringido' : tituloOtra(r))}
-			<span class="font-normal text-[color:var(--muted-foreground)]">acompaña a</span>
+			<span class="font-normal text-[color:var(--muted-foreground)]">
+				se sitúa {frasePosicionRelacion(r)}
+			</span>
 			{@render tituloObra(r.origen_acompana ? r.otra_obra_id : r.obra_origen_id,
 				r.origen_acompana ? tituloOtra(r) : r.obra_origen_titulo ?? 'Obra con acceso restringido')}
 		</p>
-		<dl class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-			<div><dt class="text-xs text-[color:var(--muted-foreground)]">Posición</dt><dd>{etiquetaPosicion(r.posicion, r.jornada)}</dd></div>
-			{#if r.orden !== null}
-				<div><dt class="text-xs text-[color:var(--muted-foreground)]">Orden documentado</dt><dd>{r.orden}</dd></div>
-			{/if}
-		</dl>
+		{#if r.orden !== null}
+			<dl class="text-sm">
+				<dt class="text-xs text-[color:var(--muted-foreground)]">Orden documentado</dt>
+				<dd>{r.orden}</dd>
+			</dl>
+		{/if}
 		<div class="break-words border-t border-[color:var(--border)] pt-3 text-sm leading-6">
 			<p class="font-medium">Fuente</p>
 			{@html renderMarkdown(r.fuente)}
@@ -304,14 +327,17 @@
 
 <section class="space-y-5">
 	{#if obra}
-		<div class="flex flex-wrap items-center justify-between gap-3">
-			<h2 class="text-lg font-semibold">Relaciones</h2>
-			{#if panel?.puede_proponer && !borrador}
+		<div class="flex flex-wrap items-start justify-between gap-3">
+			<div class="space-y-1">
+				<h2 class="text-lg font-semibold">Relaciones</h2>
+				<p class="text-sm text-[color:var(--muted-foreground)]">Aquí puedes indicar qué otras obras aparecen junto a esta en una fuente, por ejemplo una comedia y su loa.</p>
+			</div>
+			{#if panel?.puede_proponer}
 				<Button variant="secondary" onclick={() => void abrir()}><Plus size={16} aria-hidden="true" />Añadir aviso de relación</Button>
 			{/if}
 		</div>
 	{/if}
-	{#if error}<p role="alert" class="text-sm text-[color:var(--danger)]">{error}</p>{/if}
+	{#if error && !borrador}<p role="alert" class="text-sm text-[color:var(--danger)]">{error}</p>{/if}
 	{#if mensaje}<p role="status" class="text-sm font-medium">{mensaje}</p>{/if}
 	{#if duplicada}
 		<div class="flex flex-wrap items-center gap-2 text-sm" role="status">
@@ -323,130 +349,129 @@
 			{/if}
 		</div>
 	{/if}
-	{#if borrador}
-		{@const otra = borrador.otra_obra_titulo || borrador.referencia_obra || 'La otra obra'}
-		<form onsubmit={guardar} class="card max-w-3xl space-y-5 p-4 sm:p-5">
-			<h3 class="text-base font-semibold" tabindex="-1" bind:this={tituloFormulario}>
-				{soloVinculo ? 'Vincular la ficha que falta' : borrador.relacion_id ? 'Editar aviso de relación' : 'Añadir aviso de relación'}
-			</h3>
-			{#if soloVinculo}
-				<div class="space-y-2 border-l-2 border-[color:var(--border)] pl-3 text-sm">
-					<div>
-						<p class="text-xs text-[color:var(--muted-foreground)]">Título anotado en el aviso</p>
-						<p class="font-semibold">{borrador.referencia_obra}</p>
-					</div>
-					<div class="break-words">
-						<p class="text-xs text-[color:var(--muted-foreground)]">Fuente</p>
-						{@html renderMarkdown(borrador.fuente)}
-					</div>
-				</div>
-			{/if}
-			<div class="space-y-2">
-				{#if borrador.otra_obra_id}
-					<div class="rounded-sm border border-[color:var(--border)] bg-[color:var(--muted)] p-3">
-						<p class="mb-1 text-xs text-[color:var(--muted-foreground)]">Ficha seleccionada</p>
-						<div class="flex flex-wrap items-baseline justify-between gap-2">
-							<p class="text-sm font-semibold">{borrador.otra_obra_titulo}</p>
-							<button type="button" class="text-sm underline underline-offset-2" onclick={() => {
-								if (borrador) { borrador.otra_obra_id = null; borrador.otra_obra_titulo = null; }
-							}}>Cambiar ficha</button>
+	<dialog bind:this={dialogo} aria-labelledby={tituloFormularioId}
+		class="card fixed inset-0 !m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto p-5 backdrop:bg-black/50 sm:p-6"
+		oncancel={(event) => {
+			event.preventDefault();
+			if (!ocupado) cerrarFormulario();
+		}}>
+		{#if borrador}
+			<form onsubmit={guardar} class="space-y-5" aria-busy={ocupado}>
+				<header>
+					<h3 id={tituloFormularioId} class="text-lg font-semibold">{soloVinculo ? 'Vincular la ficha que falta' : borrador.relacion_id ? 'Editar aviso de relación' : 'Añadir aviso de relación'}</h3>
+					<p class="text-sm text-[color:var(--muted-foreground)]">{borrador.obra_origen_titulo}</p>
+				</header>
+				{#if soloVinculo}
+					<div class="space-y-2 border-l-2 border-[color:var(--border)] pl-3 text-sm">
+						<div>
+							<p class="text-xs text-[color:var(--muted-foreground)]">Título anotado en el aviso</p>
+							<p class="font-semibold">{borrador.referencia_obra}</p>
+						</div>
+						<div class="break-words">
+							<p class="text-xs text-[color:var(--muted-foreground)]">Fuente</p>
+							{@html renderMarkdown(borrador.fuente)}
 						</div>
 					</div>
-				{:else if mostrarReferencia}
-					<label class="form-field">
-						<span class="form-label">Título o referencia de la obra sin ficha</span>
-						<input class={campo + ' w-full'} bind:value={borrador.referencia_obra} maxlength={2000} required />
-					</label>
-					<button type="button" class="text-sm underline underline-offset-2" onclick={() => (mostrarReferencia = false)}>Buscar una ficha existente</button>
-				{:else}
-					<label class="form-field">
-						<span class="form-label">Buscar la otra obra por título</span>
-						<input class={campo + ' w-full'} bind:value={textoBusqueda} maxlength={200} autocomplete="off"
-							onkeydown={(event) => { if (event.key === 'Enter') event.preventDefault(); }} />
-					</label>
-					{#if buscando}
-						<p role="status" class="text-sm">Buscando…</p>
-					{:else if errorBusqueda}
-						<p role="alert" class="text-sm text-[color:var(--danger)]">{errorBusqueda}</p>
-					{:else if candidatos.length}
-						<ul class="max-h-60 divide-y overflow-y-auto border border-[color:var(--border)]">
-							{#each candidatos as candidata (candidata.obra_id)}
-								<li>
-									<button type="button" class="block w-full px-3 py-2 text-left text-sm hover:bg-[color:var(--muted)]" onclick={() => elegir(candidata)}>
-										<span class="block font-medium">{candidata.titulo}</span>
-										{#if candidata.autores.length || candidata.genero}
-											<span class="block text-xs text-[color:var(--muted-foreground)]">{[candidata.autores.join(', '), candidata.genero].filter(Boolean).join(' · ')}</span>
-										{/if}
-									</button>
-								</li>
-							{/each}
-						</ul>
-					{:else if textoBusqueda.trim().length >= 2}
-						<p class="text-sm text-[color:var(--muted-foreground)]">No se encontraron obras.</p>
-					{/if}
-					{#if soloVinculo}
-						{#if !buscando && !errorBusqueda && !candidatos.length}
+				{/if}
+				<div class="space-y-2">
+					{#if borrador.otra_obra_id}
+						<div class="rounded-sm border border-[color:var(--border)] bg-[color:var(--muted)] p-3">
+							<p class="mb-1 text-xs text-[color:var(--muted-foreground)]">Obra seleccionada</p>
+							<div class="flex flex-wrap items-baseline justify-between gap-2">
+								<p class="text-sm font-semibold">{borrador.otra_obra_titulo}</p>
+								<button type="button" class="text-sm underline underline-offset-2" onclick={() => {
+									if (borrador) { borrador.otra_obra_id = null; borrador.otra_obra_titulo = null; }
+								}}>Cambiar obra</button>
+							</div>
+						</div>
+					{:else if escribiendoTitulo}
+						<label class="form-field">
+							<span class="form-label">Título de la obra</span>
+							<input class={campo + ' w-full'} bind:this={campoTitulo} bind:value={borrador.referencia_obra} maxlength={2000} required />
+						</label>
+						<button type="button" class="text-sm underline underline-offset-2" onclick={() => void volverABuscar()}>Volver a buscar</button>
+					{:else}
+						<label class="form-field">
+							<span class="form-label">Buscar la otra obra por título</span>
+							<input class={campo + ' w-full'} bind:this={campoBusqueda} bind:value={textoBusqueda} maxlength={200} autocomplete="off"
+								onkeydown={(event) => { if (event.key === 'Enter') event.preventDefault(); }} />
+						</label>
+						{#if buscando}
+							<p role="status" class="text-sm">Buscando…</p>
+						{:else if errorBusqueda}
+							<p role="alert" class="text-sm text-[color:var(--danger)]">{errorBusqueda}</p>
+						{:else if candidatos.length}
+							<ul class="max-h-60 divide-y overflow-y-auto border border-[color:var(--border)]">
+								{#each candidatos as candidata (candidata.obra_id)}
+									<li>
+										<button type="button" class="block w-full px-3 py-2 text-left text-sm hover:bg-[color:var(--muted)]" onclick={() => elegir(candidata)}>
+											<span class="block font-medium">{candidata.titulo}</span>
+											{#if candidata.autores.length || candidata.genero}
+												<span class="block text-xs text-[color:var(--muted-foreground)]">{[candidata.autores.join(', '), candidata.genero].filter(Boolean).join(' · ')}</span>
+											{/if}
+										</button>
+									</li>
+								{/each}
+							</ul>
+						{:else if textoBusqueda.trim().length >= 2}
+							<p class="text-sm text-[color:var(--muted-foreground)]">No se encontraron obras con ese título.</p>
+							{#if !soloVinculo}
+								<Button variant="secondary" onclick={() => void escribirTitulo()}>Continuar con este título</Button>
+							{/if}
+						{/if}
+						{#if soloVinculo && !buscando && !errorBusqueda && !candidatos.length}
 							<a href="/dashboard/obras" target="_blank" rel="noopener" class="block text-sm underline underline-offset-2">Abrir Obras para crear la ficha</a>
 						{/if}
-					{:else}
-						<button type="button" class="text-sm underline underline-offset-2" onclick={escribirReferencia}>Anotar una obra sin ficha</button>
-					{/if}
-				{/if}
-			</div>
-			{#if !soloVinculo && (mostrarReferencia || borrador.otra_obra_id)}
-				<fieldset class="space-y-2">
-					<legend class="form-label">¿Qué pieza acompaña a cuál?</legend>
-					<label class="flex items-start gap-2 text-sm">
-						<input type="radio" name="direccion" value={true} bind:group={borrador.origen_acompana} required />
-						<span><strong class="font-medium">{borrador.obra_origen_titulo}</strong> acompaña a {otra}</span>
-					</label>
-					<label class="flex items-start gap-2 text-sm">
-						<input type="radio" name="direccion" value={false} bind:group={borrador.origen_acompana} />
-						<span><strong class="font-medium">{otra}</strong> acompaña a {borrador.obra_origen_titulo}</span>
-					</label>
-				</fieldset>
-				<div class="flex flex-wrap gap-4">
-					<label class="form-field">
-						<span class="form-label">Posición de la pieza que acompaña</span>
-						<select class={campo + ' w-full'} bind:value={borrador.posicion} required>
-							<option value="">Selecciona la posición</option>
-							<option value="antes">Antes</option>
-							<option value="entre_jornadas">Entre jornadas</option>
-							<option value="al_final">Al final</option>
-						</select>
-					</label>
-					{#if borrador.posicion === 'entre_jornadas'}
-						<label class="form-field">
-							<span class="form-label">Después de la jornada</span>
-							<input class={campo + ' w-32'} type="number" min="1" step="1" bind:value={borrador.jornada} required />
-						</label>
 					{/if}
 				</div>
-				<details open={borrador.orden !== undefined} class="group space-y-2">
-					<summary class="flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm [&::-webkit-details-marker]:hidden">
-						Orden si hay varias piezas en esa posición
-						<ChevronDown size={14} class="transition-transform group-open:rotate-180" aria-hidden="true" />
-					</summary>
-					<label class="form-field">
-						<span class="form-label">Orden documentado (opcional)</span>
-						<input class={campo + ' w-32'} type="number" min="1" step="1" bind:value={borrador.orden} />
-					</label>
-				</details>
-				<div class="form-field">
-					<span class="form-label">Indicar fuente o referencia</span>
-					<p class="mb-2 text-sm text-[color:var(--muted-foreground)]">Cita el testimonio con página, folio o versos si los conoces. Este texto se mostrará en la ficha pública.</p>
-					<MarkdownEditorLite rows={3} ariaLabel="Indicar fuente o referencia" value={borrador.fuente}
-						onChange={(fuente) => { if (borrador) borrador.fuente = fuente; }} />
-				</div>
-			{/if}
-			<div class="flex flex-wrap gap-2">
-				{#if soloVinculo ? borrador.otra_obra_id : mostrarReferencia || borrador.otra_obra_id}
-					<Button type="submit" loading={ocupado}>{soloVinculo ? 'Guardar vínculo' : 'Guardar aviso'}</Button>
+				{#if !soloVinculo && tituloOtraObra}
+					<fieldset class="space-y-2">
+						<legend class="form-label">¿Cómo se sitúa una obra respecto de la otra?</legend>
+						<div class="flex flex-wrap items-baseline gap-x-2 gap-y-2 text-sm">
+							<select class={campo + ' max-w-full italic'} aria-label="Obra que se sitúa" bind:value={borrador.origen_acompana} required>
+								<option value={undefined} disabled>Selecciona una obra</option>
+								<option value={false}>{tituloOtraObra}</option>
+								<option value={true}>{borrador.obra_origen_titulo}</option>
+							</select>
+							<select class={campo + ' max-w-full'} aria-label="Posición respecto de la otra obra"
+								bind:value={borrador.posicion} disabled={!tituloReferencia} required>
+								<option value="" disabled>Selecciona la posición</option>
+								<option value="antes">antes de</option>
+								<option value="entre_jornadas">entre</option>
+								<option value="al_final">al final de</option>
+							</select>
+							{#if tituloReferencia && borrador.posicion === 'entre_jornadas'}
+								<span class="inline-flex max-w-full flex-wrap items-baseline gap-x-2 gap-y-2">
+									<span>la jornada</span>
+									<input class={campo + ' w-[4.75rem]'} aria-label="Número de la primera jornada del intervalo"
+										type="number" min="1" max="2147483647" step="1" bind:value={borrador.jornada} required />
+									<span>y la {borrador.jornada && borrador.jornada > 0 ? borrador.jornada + 1 : 'siguiente'} de</span>
+								</span>
+							{/if}
+							{#if tituloReferencia}<cite class="min-w-0 break-words font-medium italic">{tituloReferencia}</cite>{/if}
+						</div>
+					</fieldset>
+					<div class="form-field">
+						<span class="form-label form-label-with-help">
+							Fuente de la relación
+							<FieldHelpTooltip text="Cuando la relación se muestre en la ficha pública, se publicará esta fuente tal como la escribas."
+								label="Ayuda sobre la fuente de la relación" />
+						</span>
+						<MarkdownEditorLite rows={3} ariaLabel="Fuente de la relación" value={borrador.fuente}
+							onChange={(fuente) => { if (borrador) borrador.fuente = fuente; }} />
+					</div>
 				{/if}
-				<Button variant="secondary" disabled={ocupado} onclick={() => { borrador = null; soloVinculo = false; error = ''; }}>Cancelar</Button>
-			</div>
-		</form>
-	{:else if panel}
+				{#if error}<p role="alert" class="text-sm text-[color:var(--danger)]">{error}</p>{/if}
+				<div class="flex flex-wrap justify-end gap-2">
+					<Button variant="ghost" disabled={ocupado} onclick={cerrarFormulario}>Cancelar</Button>
+					{#if soloVinculo ? borrador.otra_obra_id : tituloOtraObra}
+						<Button type="submit" loading={ocupado}>{soloVinculo ? 'Guardar vínculo' : 'Guardar aviso'}</Button>
+					{/if}
+				</div>
+			</form>
+		{/if}
+	</dialog>
+	{#if panel}
 		{#if relacionId}
 			{#each panel.relaciones as r (r.relacion_id)}
 				<div class="card space-y-4 p-4 sm:p-5">
