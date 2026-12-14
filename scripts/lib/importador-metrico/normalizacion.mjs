@@ -25,6 +25,7 @@ function cantadoDeclarado(row, notesById) {
 export function vocalesDeclaradas(literal, nombre) {
 	const m = literal
 		?.normalize('NFD')
+		.replace(/\s*\(\s*([^()]+?)\s*\)$/u, ' $1')
 		.replace(/\p{M}/gu, '')
 		.toLowerCase()
 		.match(

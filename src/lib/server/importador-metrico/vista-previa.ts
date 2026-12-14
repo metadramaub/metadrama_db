@@ -355,6 +355,12 @@ export function analizarEntrada(
 			const comprobacion = validarFichaMinima(editados, { catalogo: catalogoImportacion, vistaPrevia: true });
 			if (comprobacion.errores.length)
 				throw new Error(comprobacion.errores.map((e) => e.mensaje).join(' '));
+			const pendientes = new Set(editados.segmentos
+				.filter(s => !s.identificacion).map(s => s.origen.tramo_ref));
+			const conflictosPendientes = new Set(datos.segmentos
+				.filter(s => pendientes.has(s.origen.tramo_ref)).map(s => s.ref));
+			resultado.avisos = resultado.avisos.filter(a =>
+				a.codigo !== 'correspondencias_conflicto' || conflictosPendientes.has(a.ruta));
 			datos = editados;
 			validacion = comprobacion;
 		} catch (error) {

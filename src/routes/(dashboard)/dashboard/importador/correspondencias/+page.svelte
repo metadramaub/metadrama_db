@@ -39,6 +39,8 @@
 <section class="space-y-5">
 	<header>
 		<h1 class="font-display text-3xl">Correspondencias del importador</h1>
+		<p class="mt-2 text-sm">El importador consulta las correspondencias desde que se registran.
+			Marcar una como revisada solo deja constancia de quién la comprobó y cuándo.</p>
 	</header>
 
 	<noscript>

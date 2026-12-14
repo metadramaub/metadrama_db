@@ -277,7 +277,7 @@ describe('vista previa del importador sin persistencia', () => {
 		raw.obra_ref='obra-importada'; raw.jornadas=[{numero:1,rotulo_literal:null}];
 		raw.notas=[]; raw.resumen_fuente=[]; raw.incidencias=[];
 		const valores=['a','a-a','a-e','a-o','e','e-a','e-e','e-o','i','i-a','i-e','i-o','o','o-a','o-e','o-o','u','u-a','u-e','u-o'];
-		for(const prefijo of ['romance en ', 'romance ', 'Romances ']) for(const valor of valores) for(const literal of [valor, '-'+valor.replaceAll('-',''), valor.replaceAll('a','á').replaceAll('-',' – ')]) {
+		for(const prefijo of ['romance en ', 'romance ', 'Romances ']) for(const valor of valores) for(const literal of [valor, '-'+valor.replaceAll('-',''), valor.replaceAll('a','á').replaceAll('-',' – '), '('+valor.replace('a','á').replace(/^i/,'í').replace(/^e/,'é')+')']) {
 			raw.tramos=[{id:'t01',jornada:1,v_ini:1,v_fin:100,denominacion_literal:prefijo+literal,n_versos_fuente:100,fuente_id:'foto-01',pagina:null,notas_ref:[]}];
 			const vista=analizarEntrada(JSON.stringify(raw));
 			expect(vista.errores).toEqual([]);
@@ -288,6 +288,20 @@ describe('vista previa del importador sin persistencia', () => {
 		const fuera=analizarEntrada(JSON.stringify(raw));
 		expect(fuera.errores).toEqual([]);
 		expect(fuera.datos!.segmentos[0].detalles_fuente).toEqual([{literal:'e-i',dimension:'asonancia'}]);
+		const literal = 'denominación ambigua';
+		raw.tramos[0].denominacion_literal = literal;
+		const registros = ['romance','redondilla'].map(forma => ({
+			id: crypto.randomUUID(), literal, forma, arquitectura: null
+		}));
+		const entrada = JSON.stringify(raw);
+		expect(analizarEntrada(entrada, {}, [], registros).avisos)
+			.toContainEqual(expect.objectContaining({codigo:'correspondencias_conflicto'}));
+		const revisada = analizarEntrada(entrada, {}, [{tramo_ref:'t01', partes:[{
+			v_ini:1, v_fin:100, identificacion:{forma_slug:'romance',arquitectura_slug:'octosilabica'},
+			nota:null, remate:null
+		}]}], registros);
+		expect(revisada.errores).toEqual([]);
+		expect(revisada.avisos.some(a => a.codigo === 'correspondencias_conflicto')).toBe(false);
 	});
 	it('identifica los sueltos con pareado, pero solo anota el cierre cuando la nota lo declara', () => {
 		const raw=JSON.parse(obtenerPilotos()[0].entrada);
