@@ -3822,54 +3822,6 @@ export type Database = {
         }
         Relationships: []
       }
-      repeticion_posiciones: {
-        Row: {
-          bloque: number
-          bloque_origen: number | null
-          condicion: string | null
-          created_at: string
-          etiqueta_funcional: string | null
-          posicion: number
-          posicion_id: string
-          posicion_origen: number | null
-          repeticion_id: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          bloque?: number
-          bloque_origen?: number | null
-          condicion?: string | null
-          created_at?: string
-          etiqueta_funcional?: string | null
-          posicion: number
-          posicion_id?: string
-          posicion_origen?: number | null
-          repeticion_id: string
-          updated_at?: string
-        }
-        Update: {
-          bloque?: number
-          bloque_origen?: number | null
-          condicion?: string | null
-          created_at?: string
-          etiqueta_funcional?: string | null
-          posicion?: number
-          posicion_id?: string
-          posicion_origen?: number | null
-          repeticion_id?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "repeticion_posiciones_repeticion_id_fkey"
-            columns: ["repeticion_id"]
-            isOneToOne: false
-            referencedRelation: "repeticiones_metricas"
-            referencedColumns: ["repeticion_id"]
-          },
-        ]
-      }
       relaciones_obras: {
         Row: {
           actualizado_en: string
@@ -3887,6 +3839,7 @@ export type Database = {
           registrado_por: string | null
           relacion_id: string
         }
+        ComputedFields: never
         Insert: {
           actualizado_en?: string
           aprobado_en?: string | null
@@ -3975,6 +3928,54 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "editores"
             referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      repeticion_posiciones: {
+        Row: {
+          bloque: number
+          bloque_origen: number | null
+          condicion: string | null
+          created_at: string
+          etiqueta_funcional: string | null
+          posicion: number
+          posicion_id: string
+          posicion_origen: number | null
+          repeticion_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bloque?: number
+          bloque_origen?: number | null
+          condicion?: string | null
+          created_at?: string
+          etiqueta_funcional?: string | null
+          posicion: number
+          posicion_id?: string
+          posicion_origen?: number | null
+          repeticion_id: string
+          updated_at?: string
+        }
+        Update: {
+          bloque?: number
+          bloque_origen?: number | null
+          condicion?: string | null
+          created_at?: string
+          etiqueta_funcional?: string | null
+          posicion?: number
+          posicion_id?: string
+          posicion_origen?: number | null
+          repeticion_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "repeticion_posiciones_repeticion_id_fkey"
+            columns: ["repeticion_id"]
+            isOneToOne: false
+            referencedRelation: "repeticiones_metricas"
+            referencedColumns: ["repeticion_id"]
           },
         ]
       }
@@ -5280,6 +5281,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      gestionar_listado_relaciones: {
+        Args: {
+          p_estado?: string
+          p_id?: string
+          p_pagina?: number
+          p_texto?: string
+          p_vista: string
+        }
+        Returns: Json
+      }
       get_autor_publico: { Args: { p_slug: string }; Returns: Json }
       get_autores_listado_publico: {
         Args: Record<PropertyKey, never>
@@ -5307,6 +5318,10 @@ export type Database = {
         Args: { p_include_hidden?: boolean; p_obra_id: string }
         Returns: Json
       }
+      get_obra_relaciones_publicas: {
+        Args: { p_obra: string; p_vista_previa?: boolean }
+        Returns: Json
+      }
       get_portada_publica: {
         Args: { p_obra_destacada_id: string }
         Returns: Json
@@ -5322,10 +5337,6 @@ export type Database = {
           p_version_esquema?: number
         }
         Returns: undefined
-      }
-      get_obra_relaciones_publicas: {
-        Args: { p_obra: string; p_vista_previa?: boolean }
-        Returns: Json
       }
       guardar_autoria_global_previa: {
         Args: { p_obra: string; p_propuestas: Json }
@@ -5343,7 +5354,11 @@ export type Database = {
         Returns: Json
       }
       iniciar_completa_desde_basica: {
-        Args: { p_edicion: string | null; p_obra: string; p_reutilizar: boolean }
+        Args: { p_edicion: string; p_obra: string; p_reutilizar: boolean }
+        Returns: undefined
+      }
+      iniciar_desde_anotacion_privado: {
+        Args: { p_edicion: string; p_obra: string; p_reutilizar: boolean }
         Returns: undefined
       }
       iniciar_ficha_completa: {
@@ -5360,6 +5375,10 @@ export type Database = {
       }
       listar_corpus_gestion: { Args: Record<PropertyKey, never>; Returns: Json }
       listar_fichas_basicas: { Args: { p_desde?: number }; Returns: Json }
+      listar_relaciones_editoriales: {
+        Args: { p_obra?: string }
+        Returns: Json
+      }
       localizar_importacion_metrica: {
         Args: { p_obra: string }
         Returns: string
@@ -5387,6 +5406,10 @@ export type Database = {
         Returns: undefined
       }
       metadrama_slugify: { Args: { value: string }; Returns: string }
+      mutar_relacion_obra: {
+        Args: { p_accion: string; p_datos: Json }
+        Returns: Json
+      }
       next_autores_slug: {
         Args: { base: string; current_autor_id: string }
         Returns: string
@@ -5394,24 +5417,6 @@ export type Database = {
       next_obras_slug: {
         Args: { base: string; current_obra_id: string }
         Returns: string
-      }
-      gestionar_listado_relaciones: {
-        Args: {
-          p_vista: string
-          p_id?: string
-          p_texto?: string
-          p_estado?: string
-          p_pagina?: number
-        }
-        Returns: Json
-      }
-      listar_relaciones_editoriales: {
-        Args: { p_obra?: string }
-        Returns: Json
-      }
-      mutar_relacion_obra: {
-        Args: { p_accion: string; p_datos: Json }
-        Returns: Json
       }
       normalizar_titulo_importacion: {
         Args: { p_titulo: string }
@@ -5490,7 +5495,7 @@ export type Database = {
       propuestas_anotacion_previa: {
         Args: { p_obra: string }
         Returns: {
-          arquitectura: string | null
+          arquitectura: string
           forma: string
           secuencia_id: string
           v_fin: number
