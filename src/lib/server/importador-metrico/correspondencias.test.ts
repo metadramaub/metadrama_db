@@ -17,6 +17,20 @@ const registro: Correspondencia = {
 };
 
 describe('correspondencias registradas', () => {
+	it('prefiere la arquitectura explícita de la misma forma en cualquier orden', () => {
+		const general = { ...registro, literal: 'romance (á-a)', forma: 'romance' };
+		const precisa = { ...general, id: 'b', arquitectura: 'octosilabica' };
+		for (const registros of [[general, precisa], [precisa, general]]) {
+			const d = datos(general.literal);
+			const avisos: IncidenciaImportador[] = [];
+			aplicarCorrespondencias(d, registros, avisos);
+			expect(avisos).toEqual([]);
+			expect(d.segmentos[0].regla_id).toBe('registro:b');
+			expect(d.segmentos[0].identificacion).toEqual({
+				forma_slug: 'romance', arquitectura_slug: 'octosilabica'
+			});
+		}
+	});
 	it('identifica el término pendiente en otra importación', () => {
 		const d = datos();
 		aplicarCorrespondencias(d, [registro], []);

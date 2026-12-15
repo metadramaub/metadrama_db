@@ -150,8 +150,9 @@ IP, con el término literal, la edición y el destino propuesto.
 
 - **Solo completa filas pendientes.** Nunca pisa una regla de
   `data/importador-metrico/equivalencias.propuestas.json` ni una ficha ya guardada.
-- **Si dos registros del mismo término no coinciden, no elige:** la fila queda sin resolver y
-  se avisa del conflicto.
+- **Si coinciden en la forma**, se usa la arquitectura explícita cuando el otro registro
+  la deja en blanco. Si hay formas distintas o dos arquitecturas explícitas distintas,
+  la fila queda pendiente y el aviso desaparece al resolverla manualmente.
 - **Queda quién lo señaló y de dónde salió:** edición, obra, fila, foto y página.
 - **El registro entra en uso desde que se crea.** Las importaciones siguientes proponen el
   destino registrado, con arquitectura o sin ella. Mayúsculas y espacios no cuentan.

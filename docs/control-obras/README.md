@@ -67,7 +67,7 @@ Las básicas confirmadas podrán aportar a los análisis autorizados, sin ficha 
 El selector de aportaciones da prioridad a la completa desde su publicación y toma una sola
 fuente por obra. Su integración en los productores de datos sigue pendiente.
 
-La transición de `20261112160000` mantiene el identificador de la obra. Admin/IP
+En el flujo desplegado, la transición de `20261112160000` mantiene el identificador de la obra. Admin/IP
 encarga la completa desde la ficha básica. El editor responsable o admin/IP puede iniciar la
 elaboración de dos formas:
 
@@ -90,6 +90,30 @@ El inventario usa **Ficha básica** y **Ficha normal**. El contrato de `tipo_fic
 `basica`, `normal` y `sin_ficha`. El cambio de nombre de la ficha normal se calcula en la vista
 editorial, sobre las fichas ya guardadas. Para el despliegue, primero se publica la aplicación
 que admite ambos valores y después se aplica la migración `20261206122000`.
+
+### Reutilización de la anotación previa al encargar una obra
+
+Las migraciones `20261209100000` y `20261210100000` están aplicadas en Supabase compartido. El
+dashboard actualizado se puede probar en local y está pendiente de despliegue. Al encargar la
+obra, Admin/IP decide si se reutilizan las jornadas y secuencias o se empieza con estructura
+vacía. Al guardar el encargo, vuelve al listado de obras. Desde «Mis obras», «Iniciar edición»
+abre directamente Datos con la edición base vacía, para que el editor cite allí la edición que
+utiliza. «Consultar la anotación previa» conserva la cita original y la estructura importada
+en solo lectura.
+
+Al reutilizar la estructura, la forma métrica propuesta aparece arriba al abrir la secuencia,
+mientras coincidan ambos extremos del rango con los originales y no haya anotación confirmada.
+El editor coteja el rango con su edición antes de usar la propuesta. Los nombres de los tipos
+de ficha se reservan al inventario y al importador.
+En el dashboard actualizado, Admin/IP completa el punto de partida de los encargos anteriores
+que lo necesiten desde «Anotación previa».
+Durante la prueba, la web publicada conserva su flujo de inicio para esos encargos. Las obras ya
+iniciadas conservan su estructura y su edición de referencia.
+
+Para el perfil editor, «Avance del proyecto» cuenta los encargos abiertos y las fichas publicadas.
+«Corpus de trabajo» cuenta una vez cada obra con alguna secuencia anotada o identificada en la
+anotación previa vigente, con independencia de que la ficha esté publicada. Las comparativas
+declaran su propia [cobertura por medida](../plan-comparativas-corpus.md#ampliación-acordada-para-el-corpus-mínimo).
 
 ### Piezas breves iniciales y relaciones
 

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
 	analyzeSequenceRangeConsistency,
+	analyzeSequenceStructureRange,
 	analyzeStructureRangeConsistency,
 	collectRangeConsistencyIds,
+	lastStructureVerse,
 	stateAllowsRangeEditing,
 	stateRequiresCompletedReview
 } from './range-consistency';
@@ -96,5 +98,50 @@ describe('range consistency', () => {
 				{ secuencia_id: 'b', v_ini: 12, v_fin: 20 }
 			])
 		).toEqual([]);
+	});
+});
+
+describe('límites de la estructura en las secuencias', () => {
+	const jornadas = [
+		{ jornada_id: 'j1', jornada_num: 1, v_ini: 1, v_fin: 50 },
+		{ jornada_id: 'j2', jornada_num: 2, v_ini: 51, v_fin: 100 }
+	];
+
+	it('avisa una sola vez si el final de una jornada y el inicio de otra coinciden', () => {
+		expect(analyzeSequenceStructureRange({ v_ini: 48, v_fin: 52 }, jornadas, 100)).toEqual([
+			{ kind: 'jornada_boundary', message: 'Cruza el final de la jornada 1 (v. 50).' }
+		]);
+		expect(analyzeSequenceStructureRange({ v_ini: 48, v_fin: 50 }, jornadas, 100)).toEqual([]);
+		expect(analyzeSequenceStructureRange({ v_ini: 51, v_fin: 60 }, jornadas, 100)).toEqual([]);
+	});
+
+	it('señala el límite de la última jornada cuando quedan cuadros después', () => {
+		const final = lastStructureVerse([...jornadas, { v_fin: 120 }]);
+		expect(analyzeSequenceStructureRange({ v_ini: 98, v_fin: 105 }, jornadas, final)).toEqual([
+			{ kind: 'jornada_boundary', message: 'Cruza el final de la jornada 2 (v. 100).' }
+		]);
+		expect(analyzeSequenceStructureRange({ v_ini: 98, v_fin: 105 }, jornadas, 100)).toEqual([
+			{ kind: 'out_of_bounds', message: 'Rebasa el final registrado de la obra (v. 100).' }
+		]);
+	});
+
+	it('detecta el inicio de una jornada desde un tramo exterior', () => {
+		expect(analyzeSequenceStructureRange({ v_ini: 45, v_fin: 52 }, jornadas.slice(1), 100)).toEqual([
+			{ kind: 'jornada_boundary', message: 'Cruza el inicio de la jornada 2 (v. 51).' }
+		]);
+	});
+
+	it('usa el último verso del único cuadro aunque no haya jornadas', () => {
+		const final = lastStructureVerse([{ v_fin: 20 }]);
+		expect(analyzeSequenceStructureRange({ v_ini: 18, v_fin: 22 }, [], final)).toEqual([
+			{ kind: 'out_of_bounds', message: 'Rebasa el final registrado de la obra (v. 20).' }
+		]);
+		expect(analyzeSequenceStructureRange({ v_ini: 18, v_fin: 20 }, [], final)).toEqual([]);
+		expect(analyzeSequenceStructureRange({ v_ini: 18, v_fin: 22 }, [], lastStructureVerse([]))).toEqual([]);
+	});
+
+	it('admite una secuencia entre cuadros que queda dentro de la obra', () => {
+		const final = lastStructureVerse([{ v_fin: 20 }, { v_fin: 35 }]);
+		expect(analyzeSequenceStructureRange({ v_ini: 18, v_fin: 22 }, [], final)).toEqual([]);
 	});
 });

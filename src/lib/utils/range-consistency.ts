@@ -36,6 +36,49 @@ type SecuenciaLike = {
 	v_fin: number;
 };
 
+export type SequenceStructureIssue = {
+	kind: 'jornada_boundary' | 'out_of_bounds';
+	message: string;
+};
+
+export function lastStructureVerse(tramos: readonly { v_fin: number }[]): number | null {
+	return tramos.reduce((max, tramo) => Math.max(max, tramo.v_fin), 0) || null;
+}
+
+export function analyzeSequenceStructureRange(
+	{ v_ini, v_fin }: Pick<SecuenciaLike, 'v_ini' | 'v_fin'>,
+	jornadas: readonly JornadaLike[],
+	ultimoVerso: number | null
+): SequenceStructureIssue[] {
+	if (ultimoVerso === null || !Number.isInteger(v_ini) || !Number.isInteger(v_fin) || v_ini < 1 || v_fin < v_ini) {
+		return [];
+	}
+
+	const issues: SequenceStructureIssue[] = [];
+	if (v_fin > ultimoVerso) {
+		issues.push({
+			kind: 'out_of_bounds',
+			message: `Rebasa el final registrado de la obra (v. ${ultimoVerso}).`
+		});
+	}
+
+	// El final de una jornada y el inicio de la siguiente pueden ser el mismo corte.
+	const cortes = new Map<number, string>();
+	const atraviesa = (corte: number) => v_ini <= corte && corte < v_fin && corte < ultimoVerso;
+	for (const jornada of jornadas) {
+		const corte = jornada.v_ini - 1;
+		if (atraviesa(corte)) cortes.set(corte, `Cruza el inicio de la jornada ${jornada.jornada_num} (v. ${jornada.v_ini}).`);
+	}
+	for (const jornada of jornadas) {
+		const corte = jornada.v_fin;
+		if (atraviesa(corte)) cortes.set(corte, `Cruza el final de la jornada ${jornada.jornada_num} (v. ${corte}).`);
+	}
+	for (const [, message] of [...cortes].sort(([a], [b]) => a - b)) {
+		issues.push({ kind: 'jornada_boundary', message });
+	}
+	return issues;
+}
+
 function findRangeOverlaps(
 	items: RangeLike[],
 	scope: RangeConsistencyScope

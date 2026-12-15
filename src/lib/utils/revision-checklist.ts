@@ -1,7 +1,9 @@
 import { caracterizacionesPendientes, type CaracterizacionesObligatorias } from './caracterizaciones-secuencia';
 import {
 	analyzeSequenceRangeConsistency,
+	analyzeSequenceStructureRange,
 	analyzeStructureRangeConsistency,
+	lastStructureVerse,
 	type RangeConsistencyIssue
 } from '$lib/utils/range-consistency';
 
@@ -107,6 +109,10 @@ function rangeLabel(v_ini: number, v_fin: number): string {
 	return v_ini === v_fin ? `v. ${v_ini}` : `vv. ${v_ini}-${v_fin}`;
 }
 
+function rangePreview(ranges: string[]): string {
+	return ranges.slice(0, 3).join(', ') + (ranges.length > 3 ? ', …' : '');
+}
+
 /**
  * **La que abre la obra inaugura espacio siempre**, y si ninguna lo hace es que nadie se ha fijado.
  *
@@ -198,16 +204,37 @@ export function buildRevisionChecklist(
 	const missingSynopsisCount = input.secuencias.filter(
 		(secuencia) => !(secuencia.sinopsis ?? '').trim()
 	).length;
+	const estructura = [...input.jornadas, ...input.cuadros];
+	const ultimoVerso = lastStructureVerse(estructura);
 	const rangeIssues = [
 		...analyzeStructureRangeConsistency(input.jornadas, input.cuadros),
 		...analyzeSequenceRangeConsistency(input.secuencias)
 	];
+	const secuenciasFuera: string[] = [];
+	const secuenciasConCruces: string[] = [];
+	for (const secuencia of input.secuencias) {
+		const issues = analyzeSequenceStructureRange(secuencia, input.jornadas, ultimoVerso);
+		if (!issues.length) continue;
+		const rango = rangeLabel(secuencia.v_ini, secuencia.v_fin);
+		if (issues.some((issue) => issue.kind === 'jornada_boundary')) secuenciasConCruces.push(rango);
+		const fuera = issues.find((issue) => issue.kind === 'out_of_bounds');
+		if (fuera) {
+			secuenciasFuera.push(rango);
+			rangeIssues.push({
+				kind: 'out_of_bounds',
+				scope: 'secuencias',
+				leftId: secuencia.secuencia_id,
+				rightId: secuencia.secuencia_id,
+				message: `Secuencia (${rango}). ${fuera.message}`
+			});
+		}
+	}
+	const otrasIncoherencias = rangeIssues.length - secuenciasFuera.length;
 	const rangeTargetTab: RevisionTargetTab =
 		rangeIssues.some((issue) => issue.scope !== 'secuencias')
 			? 'estructura'
 			: 'secuencias';
 	const spaceInauguration = analyzeSpaceInauguration(input.secuencias);
-	const estructura = [...input.jornadas, ...input.cuadros];
 	const uncovered = findUncoveredRanges(estructura, input.secuencias);
 	const uncoveredVerses = uncovered.reduce((sum, gap) => sum + (gap.v_fin - gap.v_ini + 1), 0);
 	const tieneFecha = input.obra.fecha_inicio_trad != null || input.obra.fecha_fin_trad != null;
@@ -271,10 +298,12 @@ export function buildRevisionChecklist(
 				id: 'ranges',
 				label: 'Rangos coherentes',
 				done: rangeIssues.length === 0,
-				detail:
-					rangeIssues.length === 0
-						? ''
-						: `${pluralize(rangeIssues.length, 'incoherencia', 'incoherencias')}`,
+				detail: [
+					secuenciasFuera.length
+						? `${pluralize(secuenciasFuera.length, 'secuencia rebasa el final registrado', 'secuencias rebasan el final registrado')} (${rangePreview(secuenciasFuera)})`
+						: '',
+					otrasIncoherencias ? pluralize(otrasIncoherencias, 'incoherencia de rango', 'incoherencias de rango') : ''
+				].filter(Boolean).join('. '),
 				targetTab: rangeTargetTab
 			},
 			{
@@ -325,6 +354,13 @@ export function buildRevisionChecklist(
 			}
 		],
 		recommendations: [
+			...(secuenciasConCruces.length ? [{
+				id: 'sequence-jornada-boundaries',
+				label: 'Cruces de límites de jornada',
+				done: false,
+				detail: `${pluralize(secuenciasConCruces.length, 'secuencia atraviesa un límite de jornada', 'secuencias atraviesan límites de jornada')} (${rangePreview(secuenciasConCruces)})`,
+				targetTab: 'secuencias' as const
+			}] : []),
 			{
 				id: 'dating',
 				label: 'Fecha o datación y su fuente',

@@ -45,6 +45,7 @@
 		guardando?: boolean;
 		confirmando?: boolean;
 		error?: string | null;
+		avisosRango?: Snippet;
 		/** Solo se ofrece borrar lo que ya existe. */
 		alEliminar?: (() => void) | null;
 		alCerrar: () => void;
@@ -146,6 +147,9 @@
 				<p class="mt-2 border-l-4 border-red-500 bg-red-50 p-2 text-sm text-red-900">
 					{props.error}
 				</p>
+			{/if}
+			{#if props.avisosRango}
+				<div aria-live="polite">{@render props.avisosRango()}</div>
 			{/if}
 		</div>
 

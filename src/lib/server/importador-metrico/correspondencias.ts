@@ -52,8 +52,10 @@ export function aplicarCorrespondencias(
 			(r) => claveDenominacion(r.literal) === claveDenominacion(literal) && destinoEnCatalogo(r)
 		);
 		if (!compatibles.length) continue;
-		const destinos = new Set(compatibles.map((r) => `${r.forma}/${r.arquitectura ?? ''}`));
-		if (destinos.size > 1) {
+		// Una arquitectura ausente deja abierta la precisión de la misma forma.
+		const r = compatibles.find(c => c.arquitectura) ?? compatibles[0];
+		if (compatibles.some(c => c.forma !== r.forma ||
+			(c.arquitectura !== null && c.arquitectura !== r.arquitectura))) {
 			avisos.push({
 				codigo: 'correspondencias_conflicto',
 				ruta: s.ref,
@@ -61,7 +63,6 @@ export function aplicarCorrespondencias(
 			});
 			continue;
 		}
-		const r = compatibles[0];
 		s.identificacion = { forma_slug: r.forma, arquitectura_slug: r.arquitectura };
 		s.candidatas = [];
 		s.regla_id = 'registro:' + r.id;

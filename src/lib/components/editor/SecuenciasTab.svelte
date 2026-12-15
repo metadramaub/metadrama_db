@@ -10,7 +10,7 @@
 	import TriangleAlert from 'lucide-svelte/icons/triangle-alert';
 	import Pencil from 'lucide-svelte/icons/pencil';
 	import Trash2 from 'lucide-svelte/icons/trash-2';
-	import type { Tables } from '$lib/types/database.types';
+	import type { Database, Tables } from '$lib/types/database.types';
 	import Button from '$lib/components/ui/button.svelte';
 	import CheckDropdown from '$lib/components/ui/check-dropdown.svelte';
 	import FieldHelpTooltip from '$lib/components/ui/field-help-tooltip.svelte';
@@ -55,8 +55,14 @@
 	import CaracterizacionesPorRango from './secuencias/CaracterizacionesPorRango.svelte';
 	import {
 		analyzeSequenceRangeConsistency,
-		collectRangeConsistencyIds
+		analyzeSequenceStructureRange,
+		collectRangeConsistencyIds,
+		lastStructureVerse,
+		type SequenceStructureIssue
 	} from '$lib/utils/range-consistency';
+
+	type PropuestaAnotacionPrevia =
+		Database['public']['Functions']['propuestas_anotacion_previa']['Returns'][number];
 
 	const props = $props<{
 		obraId: string;
@@ -108,7 +114,7 @@
 			elecciones: MetricCatalogDomainRow[];
 			desviaciones: MetricCatalogDomainRow[];
 		} | null;
-		propuestasBasica?: { secuencia_id: string; forma: string; arquitectura: string | null }[];
+		propuestasBasica?: PropuestaAnotacionPrevia[];
 	}>();
 
 	type IntervencionValue = 'sin_intervencion' | 'exclusiva' | 'compartida';
@@ -311,11 +317,6 @@
 	let secuencias = $state(untrack(() => [...props.secuenciasInitial]));
 	let sidebarOpen = $state(false);
 	let editingId = $state<string | null>(null);
-	const propuestaBasica = $derived(
-		editingId && !props.anotacionesEnSesion.has(editingId)
-			? props.propuestasBasica?.find((fila: { secuencia_id: string }) => fila.secuencia_id === editingId)
-			: undefined
-	);
 	let filtroForma = $state('');
 	let filtroFormaDraft = $state('');
 
@@ -459,6 +460,14 @@
 	}
 
 	let form = $state<FormState>(initialForm());
+	const propuestaBasica = $derived(
+		editingId && !props.anotacionesEnSesion.has(editingId)
+			? props.propuestasBasica?.find(
+					(fila: PropuestaAnotacionPrevia) =>
+						fila.secuencia_id === editingId && fila.v_ini === form.v_ini && fila.v_fin === form.v_fin
+				)
+			: undefined
+	);
 
 	/**
 	 * La tabla lee solo la anotación V2: `estrofa_tipo_id` queda fuera de esta vista.
@@ -664,19 +673,21 @@
 			? orderedSecuencias[editingIndex + 1]
 			: null
 	);
-	const totalVersosEstructura = $derived.by(() => {
-		const maxVFin = [...jornadasSorted, ...cuadrosSorted].reduce(
-			(max, tramo) => Math.max(max, tramo.v_fin), 0
-		);
-		return maxVFin > 0 ? maxVFin : null;
-	});
+	const ultimoVersoEstructura = $derived(lastStructureVerse([...jornadasSorted, ...cuadrosSorted]));
+	const avisosPorSecuencia = $derived(new Map(
+		orderedSecuencias.map((secuencia) => [
+			secuencia.secuencia_id,
+			analyzeSequenceStructureRange(secuencia, jornadasSorted, ultimoVersoEstructura)
+		])
+	));
+	const avisosDelRangoEnEdicion = $derived(analyzeSequenceStructureRange(
+		{ v_ini: Number(form.v_ini), v_fin: Number(form.v_fin) },
+		jornadasSorted,
+		ultimoVersoEstructura
+	));
 	const totalVersosDeclaradosFiltrados = $derived.by(() =>
 		filteredSecuencias.reduce((sum, secuencia) => sum + (Number(secuencia.n_versos) || 0), 0)
 	);
-	const diferenciaFiltrada = $derived.by(() => {
-		if (totalVersosEstructura === null) return null;
-		return totalVersosDeclaradosFiltrados - totalVersosEstructura;
-	});
 	const cuadrosByJornada = $derived.by(() => {
 		const grouped = new Map<string | null, EditorCuadroRow[]>();
 		for (const cuadro of cuadrosSorted) {
@@ -1479,6 +1490,18 @@
 	});
 </script>
 
+{#snippet avisosDeEstructura(avisos: SequenceStructureIssue[])}
+	{#if avisos.length}
+		<ul class="mt-1 space-y-0.5 text-xs leading-snug">
+			{#each avisos as aviso (aviso.message)}
+				<li class={aviso.kind === 'out_of_bounds' ? 'font-medium text-red-900' : 'font-medium text-amber-900'}>
+					{aviso.message}
+				</li>
+			{/each}
+		</ul>
+	{/if}
+{/snippet}
+
 <section class="space-y-4">
 	<MetricPanelSection
 		id="declaraciones-obra"
@@ -1645,9 +1668,10 @@
 						{:else}
 							{#each filteredSecuencias as secuencia, idx}
 								{@const resumen = resumenDe(secuencia)}
+								{@const avisos = avisosPorSecuencia.get(secuencia.secuencia_id) ?? []}
 								<tr
 									class={`border-t ${
-										sequenceOverlapIds.has(secuencia.secuencia_id)
+										sequenceOverlapIds.has(secuencia.secuencia_id) || avisos.some((aviso) => aviso.kind === 'out_of_bounds')
 											? 'border-[color:var(--danger)] bg-red-50'
 											: 'border-[color:var(--border)]'
 									}`}
@@ -1656,6 +1680,7 @@
 									<td class="px-3 py-2 tabular-nums">
 										<span class="whitespace-nowrap">{secuencia.v_ini}–{secuencia.v_fin}</span>
 										<span class="block text-xs text-[color:var(--muted-foreground)]">{secuencia.n_versos} vv.</span>
+										{@render avisosDeEstructura(avisos)}
 									</td>
 									<td class="px-3 py-2">
 										<!-- La forma nombra el pasaje y la arquitectura lo precisa: dos quintillas de distinto
@@ -1740,44 +1765,19 @@
 		</div>
 	</div>
 
-	<div class="card grid p-4 sm:grid-cols-3 sm:divide-x sm:divide-[color:var(--border)]">
+	<div class="card grid p-4 sm:grid-cols-2 sm:divide-x sm:divide-[color:var(--border)]">
 		<div class="px-3 py-1 sm:first:pl-0">
-			<p class="text-xs text-[color:var(--muted-foreground)]">Total estructura</p>
-			<p class="text-base font-semibold">
-				{#if totalVersosEstructura === null}
-					--
-				{:else}
-					{totalVersosEstructura}
-				{/if}
-			</p>
+			<p class="text-xs text-[color:var(--muted-foreground)]">Último verso de la estructura</p>
+			<p class="text-base font-semibold">{ultimoVersoEstructura ?? 'Sin estructura'}</p>
 		</div>
 		<div class="px-3 py-1">
-			<p class="text-xs text-[color:var(--muted-foreground)]">Versos declarados (filtrado)</p>
+			<p class="text-xs text-[color:var(--muted-foreground)]">
+				{filtroForma ? 'Suma de versos en las secuencias visibles' : 'Suma de versos en las secuencias'}
+			</p>
 			<p class="text-base font-semibold">{totalVersosDeclaradosFiltrados}</p>
-		</div>
-		<div class="px-3 py-1">
-			<p class="text-xs text-[color:var(--muted-foreground)]">Diferencia</p>
-			<p
-				class={`text-base font-semibold ${
-					diferenciaFiltrada === null
-						? 'text-[color:var(--muted-foreground)]'
-						: diferenciaFiltrada === 0
-							? 'text-[color:var(--foreground)]'
-							: 'text-[color:var(--danger)]'
-				}`}
-			>
-				{#if diferenciaFiltrada === null}
-					--
-				{:else if diferenciaFiltrada > 0}
-					+{diferenciaFiltrada}
-				{:else}
-					{diferenciaFiltrada}
-				{/if}
-			</p>
 		</div>
 	</div>
 	<p class="text-xs text-[color:var(--muted-foreground)]">
-		La suma de versos declarados se calcula solo sobre las secuencias visibles por los filtros activos.
 		En las caracterizaciones, un icono encendido es «sí», tachado es «no» y apagado, sin responder.
 	</p>
 	<div class="space-y-2 lg:hidden">
@@ -1843,10 +1843,19 @@
 			alCerrar={requestCloseSidebar}
 			alGuardar={() => void save()}
 		>
+			{#snippet avisosRango()}
+				{#if !estadoMetrico?.errorDeRango && avisosDelRangoEnEdicion.length}
+					{@render avisosDeEstructura(avisosDelRangoEnEdicion)}
+					{#if !props.readOnly && avisosDelRangoEnEdicion.some((aviso) => aviso.kind === 'out_of_bounds')}
+						<p class="mt-1 text-xs text-[color:var(--muted-foreground)]">Puedes guardar el borrador y revisar el rango antes de cambiar el estado de la ficha.</p>
+					{/if}
+				{/if}
+			{/snippet}
 			{#if propuestaBasica && !props.readOnly}
-				<div class="mx-5 mt-4 rounded border border-[color:var(--border)] p-3 text-sm">
-					<span class="font-medium">Propuesta de la ficha básica</span>
+				<div class="mx-5 mt-4 border-l-4 border-[color:var(--border)] bg-[color:var(--muted)] px-3 py-2 text-sm">
+					<p class="font-medium">Forma métrica propuesta en la anotación previa</p>
 					<p>{propuestaBasica.forma}{propuestaBasica.arquitectura ? ' — ' + propuestaBasica.arquitectura : ''}</p>
+					<p class="mt-1 text-xs text-[color:var(--muted-foreground)]">Comprueba que el rango corresponde a tu edición antes de usar la propuesta.</p>
 				</div>
 			{/if}
 			{#if propuestaDeLaAbierta || buscandoLaPropuesta}
@@ -1863,7 +1872,7 @@
 					catalog={props.catalogoMetrico as MetricCatalogForEditor}
 					initialDraft={borradorMetrico()}
 					onStateChange={recibirEstadoMetrico}
-					alMarcarRepeticion={!props.readOnly && props.caracterizacionRangoOptions.some((opcion) => opcion.termino === 'repeticion')
+					alMarcarRepeticion={!props.readOnly && props.caracterizacionRangoOptions.some((opcion: { termino: string }) => opcion.termino === 'repeticion')
 						? marcarRepeticion : undefined}
 					bodyExtra={restoDelFormulario}
 					seccionAbierta={seccionesAbiertas.has('identificacion')}

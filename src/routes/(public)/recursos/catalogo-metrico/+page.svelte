@@ -117,9 +117,9 @@
 		compatibles.
 	</p>
 	<p>
-		En las fichas normales se puede registrar un <strong>final acentual predominante</strong>
-		cuando más de la mitad de los versos de una secuencia tienen final agudo o esdrújulo.
-		Las fichas del catálogo describen las preguntas específicas de cada forma.
+		El <strong>final acentual predominante</strong> es agudo cuando más de la mitad de los
+		versos de una secuencia terminan en palabra aguda, y es esdrújulo cuando más de la mitad
+		terminan en palabra esdrújula.
 	</p>
 {/snippet}
 

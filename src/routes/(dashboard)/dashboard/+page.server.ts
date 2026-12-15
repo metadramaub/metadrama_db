@@ -46,18 +46,16 @@ export const load: PageServerLoad = async ({ locals, parent, depends }) => {
 			const publicado = estados.find(({ termino }) => termino === 'publicado')?.termino_id;
 			if (!publicado) return null;
 			const contar = () => admin.from(relacionObras()).select('obra_id', { count: 'exact', head: true });
-			const [total, enProceso, publicadas, importadas] = await Promise.all([
-				contar(),
+			const [encargosAbiertos, publicadas, corpus] = await Promise.all([
 				contar().in('tipo_ficha', TIPOS_FICHA_NORMAL).not('editor_asignado', 'is', null).neq('estado', publicado),
 				contar().in('tipo_ficha', TIPOS_FICHA_NORMAL).eq('estado', publicado).eq('visible_publico', true),
-				contar().eq('tipo_ficha', 'basica')
+				admin.rpc('contar_obras_con_datos_metricos')
 			]);
-			if (total.error || enProceso.error || publicadas.error || importadas.error) return null;
+			if (encargosAbiertos.error || publicadas.error) return null;
 			return {
-				total: total.count ?? 0,
-				enProceso: enProceso.count ?? 0,
+				encargosAbiertos: encargosAbiertos.count ?? 0,
 				publicadas: publicadas.count ?? 0,
-				importadas: importadas.count ?? 0
+				obrasConDatos: corpus.data
 			};
 		} catch {
 			return null;
