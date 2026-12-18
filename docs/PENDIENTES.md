@@ -15,8 +15,7 @@ no son estado porque se rehacen con un comando.
 
 ## Prioridades editoriales
 
-Tras validar los encargos y las relaciones, la prioridad es desbloquear la anotación de la cuarteta
-asonantada y flexibilizar las restricciones del villancico (apartado A). El repaso visual, los
+La prioridad es flexibilizar las restricciones del villancico (apartado A). El repaso visual, los
 modales, la ficha pública y el laboratorio pueden esperar.
 
 ## Control de obras
@@ -216,9 +215,9 @@ avisado de la ampliación a los metros de arte menor catalogados (3–8 sílabas
 parte. Las respuestas anteriores se conservan hasta que él revise el pasaje; no son confirmación
 de que las medidas anotadas sean correctas.
 
-**Villancico y cuarteta asonantada.** Queda pendiente la discusión sobre las partes del
-villancico, sus enlaces de rima y la represa, y sobre el alta de la cuarteta asonantada como
-forma autónoma. Los ejemplos y los cotejos están en las
+**Villancico.** Flexibilizar la extensión y la medida de las partes, los enlaces de rima y la
+represa. Conservar la opción de una mudanza con la disposición de la cuarteta asonantada.
+Los ejemplos y los cotejos están en las
 [notas de la reunión](https://app.notion.com/p/427c3bff124780bd9939df3ce33793fa).
 
 **A8 · Revisar los géneros de quienes intervienen.** Tras convertir las respuestas antiguas,
