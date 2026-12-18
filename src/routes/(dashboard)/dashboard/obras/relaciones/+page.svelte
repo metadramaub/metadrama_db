@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-svelte';
+	import { X, ChevronLeft, ChevronRight } from 'lucide-svelte';
 	import RelacionesTab from '$lib/components/editor/RelacionesTab.svelte';
+	import MetricDisclosureIcon from '$lib/components/metrica/editor-v2/MetricDisclosureIcon.svelte';
 	import Badge from '$lib/components/ui/badge.svelte';
 	import Button from '$lib/components/ui/button.svelte';
 	import Table from '$lib/components/ui/table.svelte';
@@ -10,7 +11,7 @@
 	import Tabs from '$lib/components/ui/tabs.svelte';
 	import {
 		etiquetaPosicion, RELACIONES_OBRAS_PATH,
-		type ConjuntoRelacionGestion, type FilaRelacionGestion
+		type FilaRelacionGestion
 	} from '$lib/types/relaciones.types';
 	import type { PageData } from './$types';
 
@@ -26,9 +27,33 @@
 		{ id: 'avisos', label: 'Avisos pendientes' },
 		{ id: 'conjuntos', label: 'Obras relacionadas' }
 	];
-	const vistaConjuntos = $derived(data.vista === 'conjuntos' && !data.obra);
+	const vistaConjuntos = $derived(data.vista === 'conjuntos');
 	const filas = $derived((data.listado?.filas ?? []) as FilaRelacionGestion[]);
-	const conjuntos = $derived((data.listado?.filas ?? []) as ConjuntoRelacionGestion[]);
+	const aviso = $derived(page.url.searchParams.get('aviso'));
+	let dialogo = $state<HTMLDialogElement>();
+
+	function abrir(id: string, vincular = false) {
+		void goto(url({ aviso: id, vincular: vincular ? '1' : null }), {
+			replaceState: true, noScroll: true, keepFocus: true
+		});
+	}
+
+	function cerrar(actualizarListado = false) {
+		dialogo?.close();
+		void goto(url({ aviso: null, vincular: null }), {
+			replaceState: true, noScroll: true, keepFocus: true, invalidateAll: actualizarListado
+		});
+	}
+
+	function mostrar(nodo: HTMLDialogElement) {
+		nodo.showModal();
+		return { destroy: () => nodo.close() };
+	}
+
+	function actualizar(finalizado: boolean) {
+		if (finalizado) cerrar(true);
+		else void invalidateAll();
+	}
 	const ultima = $derived(Math.ceil((data.listado?.total ?? 0) / (data.listado?.tamano ?? 1)));
 	const link = 'underline decoration-[color:var(--gray-400)] underline-offset-4 hover:decoration-current';
 	const botonPagina = 'inline-flex min-h-8 items-center gap-1 border border-[color:var(--border)] bg-white px-2.5 hover:bg-[color:var(--muted)]';
@@ -42,25 +67,17 @@
 		const query = params.toString();
 		return RELACIONES_OBRAS_PATH + (query ? '?' + query : '');
 	}
-	const volver = $derived(url({ aviso: null, vincular: null }));
-	const volverAConjuntos = $derived(url({ obra: null, pieza: null, paginaPiezas: null }));
-
 	function cambiarVista(vista: string) {
-		if (vista === data.vista && !data.obra) return;
-		const destino = vista === data.vista ? volverAConjuntos : url({
-			vista, estado: null, obra: null, pieza: null, pagina: null, paginaPiezas: null, aviso: null
-		});
-		void goto(destino, { keepFocus: true });
+		if (vista === data.vista) return;
+		void goto(url({ vista, q: busqueda.trim(), estado: null, obra: null, pieza: null, pagina: null, paginaPiezas: null }), { keepFocus: true });
 	}
 
 	function urlBusqueda(texto: string, filtro: string) {
-		return data.obra
-			? url({ pieza: texto, paginaPiezas: null })
-			: url({ q: texto, estado: filtro, pagina: null });
+		return url({ q: texto, estado: filtro, pagina: null, obra: null, pieza: null, paginaPiezas: null });
 	}
 
 	function urlPagina(numero: number) {
-		return url({ [data.obra ? 'paginaPiezas' : 'pagina']: numero });
+		return url({ pagina: numero, obra: null });
 	}
 
 	function buscar(event: SubmitEvent) {
@@ -77,35 +94,28 @@
 	{/if}
 {/snippet}
 
+{#snippet piezas(filasGrupo: FilaRelacionGestion[])}
+	<ul class="divide-y divide-[color:var(--border)]">
+		{#each filasGrupo as pieza (pieza.relacion_id)}
+			<li class="grid items-baseline gap-1 px-4 py-3 text-sm sm:grid-cols-[10rem_1fr_auto] sm:gap-4">
+				<span class="text-[color:var(--muted-foreground)]">{etiquetaPosicion(pieza.posicion, pieza.jornada)}{pieza.orden ? ' · Orden ' + pieza.orden : ''}</span>
+				<span>{@render enlaceObra(pieza.pieza_id, pieza.pieza)}</span>
+				<button class="inline-flex items-center gap-1 justify-self-start {link}" aria-haspopup="dialog"
+					aria-label={'Ver relación con ' + pieza.pieza} onclick={() => abrir(pieza.relacion_id)}>
+					Ver relación <ChevronRight size={14} aria-hidden="true" />
+				</button>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
 <section class="space-y-4">
 	<h1 class="font-display text-3xl text-[color:var(--gray-900)]">Relaciones entre obras</h1>
-	{#if data.aviso}
-		<a class="inline-flex items-center gap-1.5 text-sm {link}" href={volver}>
-			<ArrowLeft size={15} aria-hidden="true" />
-			{data.obra ? 'Volver a las piezas' : data.vista === 'avisos' ? 'Volver a los avisos pendientes' : 'Volver a las obras relacionadas'}
-		</a>
-		{#key data.aviso}
-			<div class="max-w-3xl">
-				<RelacionesTab relacionId={data.aviso} vincularInicial={data.vincular} alEliminar={() => void goto(volver)} />
-			</div>
-		{/key}
-	{:else if data.listado}
-		<Tabs {tabs} active={data.vista} onChange={cambiarVista} />
-		{#if data.obra && data.listado.titulo}
-			<div class="space-y-2">
-				<a class="inline-flex items-center gap-1.5 text-sm {link}" href={volverAConjuntos}>
-					<ArrowLeft size={15} aria-hidden="true" /> Volver a las obras relacionadas
-				</a>
-				<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-					<h2 class="text-xl font-semibold">{data.listado.titulo}</h2>
-					<a class="text-sm {link}" href={'/dashboard/obras/' + data.obra + '?tab=relaciones'}>Abrir ficha de la obra</a>
-				</div>
-			</div>
-		{/if}
+	<Tabs {tabs} active={data.vista} onChange={cambiarVista} />
 
 		<form onsubmit={buscar} class="flex max-w-3xl flex-wrap items-center gap-2">
 			<div class="w-full min-w-52 flex-1">
-				<TableSearch bind:value={busqueda} label={data.obra ? 'Buscar una pieza por título' : 'Buscar una obra por título'} />
+				<TableSearch bind:value={busqueda} label="Buscar por título de obra o pieza" />
 			</div>
 			{#if data.vista === 'avisos'}
 				<select class="h-8 border border-[color:var(--border)] bg-white px-2.5 text-sm" aria-label="Estado del aviso" bind:value={estado}>
@@ -121,43 +131,46 @@
 		</form>
 
 		{#if data.listado.total}
+			{#if vistaConjuntos}
+				<div class="space-y-3">
+					{#each data.conjuntos as grupo (grupo.principal_id)}
+						<section class="border border-[color:var(--border)] bg-white">
+							<h2 class="bg-[color:var(--muted)] px-4 py-2.5 text-sm font-semibold">
+								{@render enlaceObra(grupo.principal_id, grupo.principal)}
+							</h2>
+							{#if grupo.filas.length === 1}
+								{@render piezas(grupo.filas)}
+							{:else}
+								<details class="group/conjunto" open={Boolean(data.q) || grupo.principal_id === data.obra}>
+									<summary class="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 text-sm [&::-webkit-details-marker]:hidden">
+										<MetricDisclosureIcon class="group-open/conjunto:rotate-90" />
+										Piezas relacionadas ({grupo.filas.length})
+										{#if grupo.encontradas < grupo.piezas}
+											<span class="text-xs">· {grupo.encontradas} {grupo.encontradas === 1 ? 'coincide' : 'coinciden'}</span>
+										{/if}
+									</summary>
+									{@render piezas(grupo.filas)}
+								</details>
+							{/if}
+						</section>
+					{/each}
+				</div>
+			{:else}
 			<div class="border border-[color:var(--border)] bg-white">
 				<Table>
 					<thead class="bg-[color:var(--muted)]">
 						<tr>
-							<th scope="col" class="px-3 py-2.5 sm:px-4">{vistaConjuntos ? 'Obra principal' : 'Pieza que acompaña'}</th>
-							{#if data.vista === 'avisos'}<th scope="col" class="hidden px-4 py-2.5 sm:table-cell">Obra principal</th>{/if}
-							<th scope="col" class="hidden px-4 py-2.5 sm:table-cell">{vistaConjuntos ? 'Piezas aprobadas' : 'Posición'}</th>
-							{#if data.vista === 'avisos'}<th scope="col" class="hidden px-4 py-2.5 lg:table-cell">Estado</th>{/if}
+							<th scope="col" class="px-3 py-2.5 sm:px-4">Pieza que acompaña</th>
+							<th scope="col" class="hidden px-4 py-2.5 sm:table-cell">Obra principal</th>
+							<th scope="col" class="hidden px-4 py-2.5 sm:table-cell">Posición</th>
+							<th scope="col" class="hidden px-4 py-2.5 lg:table-cell">Estado</th>
 							<th scope="col"><span class="sr-only">Acciones</span></th>
 						</tr>
 					</thead>
 					<tbody class="divide-y divide-[color:var(--border)]">
-						{#if vistaConjuntos}
-							{#each conjuntos as conjunto (conjunto.principal_id)}
-								<tr class="align-top hover:bg-[color:var(--muted)]">
-									<th scope="row" class="px-3 py-3 font-medium sm:px-4">
-										{@render enlaceObra(conjunto.principal_id, conjunto.principal)}
-										<span class="mt-1 block text-xs font-normal text-[color:var(--muted-foreground)] sm:hidden">
-											{conjunto.piezas} {conjunto.piezas === 1 ? 'pieza' : 'piezas'}
-										</span>
-									</th>
-									<td class="hidden px-4 py-3 tabular-nums sm:table-cell">
-										{conjunto.piezas}
-										{#if conjunto.encontradas < conjunto.piezas}
-											<span class="text-xs text-[color:var(--muted-foreground)]">· {conjunto.encontradas} {conjunto.encontradas === 1 ? 'coincide' : 'coinciden'}</span>
-										{/if}
-									</td>
-									<td class="px-3 py-3 text-right sm:px-4">
-										<a class="inline-flex items-center gap-1 whitespace-nowrap {link}" aria-label={'Ver piezas de ' + conjunto.principal}
-											href={url({ obra: conjunto.principal_id, pieza: null, paginaPiezas: null })}>Ver piezas <ChevronRight size={14} aria-hidden="true" /></a>
-									</td>
-								</tr>
-							{/each}
-						{:else}
 							{#each filas as fila (fila.relacion_id)}
-								{@const vincular = data.vista === 'avisos' && !fila.identificada}
-								{@const accion = data.vista === 'avisos' ? (vincular ? 'Vincular ficha' : 'Revisar') : 'Ver relación'}
+								{@const vincular = !fila.identificada}
+								{@const accion = vincular ? 'Vincular ficha' : 'Revisar'}
 								<tr class="align-top hover:bg-[color:var(--muted)]">
 									<th scope="row" class="px-3 py-3 font-medium sm:px-4">
 										{@render enlaceObra(fila.pieza_id, fila.pieza)}
@@ -185,15 +198,15 @@
 										</td>
 									{/if}
 									<td class="px-3 py-3 text-right sm:px-4">
-										<a class="inline-flex items-center gap-1 whitespace-nowrap {link}" aria-label={accion + ': ' + fila.pieza}
-											href={url({ aviso: fila.relacion_id, vincular: vincular ? '1' : null })}>{accion} <ChevronRight size={14} aria-hidden="true" /></a>
+										<button class="inline-flex items-center gap-1 whitespace-nowrap {link}" aria-label={accion + ': ' + fila.pieza}
+											aria-haspopup="dialog" onclick={() => abrir(fila.relacion_id, vincular)}>{accion} <ChevronRight size={14} aria-hidden="true" /></button>
 									</td>
 								</tr>
 							{/each}
-						{/if}
 					</tbody>
 				</Table>
 			</div>
+			{/if}
 			<div class="flex flex-wrap items-center justify-between gap-2 text-sm text-[color:var(--muted-foreground)]">
 				<p>
 					{#if ultima > 1}
@@ -201,9 +214,9 @@
 					{/if}
 					{data.listado.total}
 					{#if data.listado.total === 1}
-						{vistaConjuntos ? 'obra' : data.obra ? 'pieza' : 'aviso'}
+						{vistaConjuntos ? 'obra' : 'aviso'}
 					{:else}
-						{vistaConjuntos ? 'obras' : data.obra ? 'piezas' : 'avisos'}
+						{vistaConjuntos ? 'obras' : 'avisos'}
 					{/if}
 				</p>
 				{#if ultima > 1}
@@ -221,8 +234,18 @@
 		{:else}
 			<p class="border border-[color:var(--border)] bg-white px-4 py-5 text-sm text-[color:var(--muted-foreground)]">
 				{data.q || data.estado ? 'No hay resultados con estos filtros.' : data.vista === 'avisos'
-					? 'No hay avisos pendientes.' : data.obra ? 'Esta obra todavía no tiene piezas aprobadas.' : 'Todavía no hay relaciones aprobadas.'}
+					? 'No hay avisos pendientes.' : 'Todavía no hay relaciones aprobadas.'}
 			</p>
 		{/if}
-	{/if}
 </section>
+
+{#if aviso}
+	<dialog bind:this={dialogo} use:mostrar aria-label="Detalle de la relación"
+		class="card fixed inset-0 !m-auto h-fit max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto p-5 backdrop:bg-black/50"
+		oncancel={(event) => { event.preventDefault(); cerrar(); }}>
+		<button class="absolute top-4 right-4 rounded p-2 hover:bg-black/5" aria-label="Cerrar detalle" onclick={() => cerrar()}><X size={18} /></button>
+		{#key aviso}
+			<RelacionesTab relacionId={aviso} vincularInicial={page.url.searchParams.get('vincular') === '1'} alActualizar={actualizar} alCerrar={() => cerrar()} />
+		{/key}
+	</dialog>
+{/if}

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { ChevronDown, Plus } from 'lucide-svelte';
+	import { pushToast } from '$lib/stores/toast';
+	import { ChevronDown, CircleCheck, Clock, Plus, Undo2 } from 'lucide-svelte';
 	import { tick } from 'svelte';
 	import Badge from '$lib/components/ui/badge.svelte';
 	import Button from '$lib/components/ui/button.svelte';
@@ -11,12 +12,13 @@
 		type PosicionRelacion, type RelacionEditorial, type RelacionesEditoriales
 	} from '$lib/types/relaciones.types';
 
-	const { obra, avisoInicial, relacionId, vincularInicial = false, alEliminar }: {
+	const { obra, avisoInicial, relacionId, vincularInicial = false, alActualizar, alCerrar }: {
 		obra?: { obra_id: string; titulo: string };
 		avisoInicial?: string | null;
 		relacionId?: string;
 		vincularInicial?: boolean;
-		alEliminar?: () => void;
+		alCerrar?: () => void;
+		alActualizar?: (finalizado: boolean) => void;
 	} = $props();
 	type Borrador = {
 		relacion_id?: string;
@@ -196,18 +198,23 @@
 			}
 			const fueVinculo = soloVinculo;
 			cerrarFormulario();
-			if (datos.accion === 'eliminar' && relacionId && alEliminar) {
-				alEliminar();
-				return;
-			}
-			panel = await cargar();
-			abierto = datos.accion === 'eliminar' ? null : data.relacion_id;
 			switch (datos.accion) {
 				case 'aprobar': mensaje = 'Relación aprobada.'; break;
 				case 'retirar': mensaje = 'La relación vuelve a Avisos pendientes.'; break;
 				case 'eliminar': mensaje = 'Aviso eliminado.'; break;
-				case 'guardar': mensaje = fueVinculo ? 'Ficha vinculada. El aviso ya se puede aprobar.' : 'Aviso guardado, pendiente de revisión.'; break;
+				case 'guardar':
+					if (fueVinculo) mensaje = 'Ficha vinculada. El aviso ya se puede aprobar.';
+					else pushToast('success', 'Aviso guardado, pendiente de revisión.');
+					break;
 			}
+			if (alActualizar && datos.accion !== 'guardar') {
+				pushToast('success', mensaje);
+				alActualizar(true);
+				return;
+			}
+			alActualizar?.(false);
+			panel = await cargar();
+			abierto = datos.accion === 'eliminar' ? null : data.relacion_id;
 		} catch (fallo) {
 			error = fallo instanceof Error ? fallo.message : 'No se pudo guardar.';
 		} finally {
@@ -256,9 +263,21 @@
 	{/if}
 {/snippet}
 
+{#snippet evento(etiqueta: string, nombre: string | null | undefined, fecha: string)}
+	<div class="grid gap-x-4 sm:grid-cols-[7rem_1fr_auto]">
+		<dt class="text-[color:var(--muted-foreground)]">{etiqueta}</dt>
+		<dd class="break-words font-medium">{nombre || 'Sin identificar'}</dd>
+		<dd class="text-[color:var(--muted-foreground)] tabular-nums">
+			<time datetime={fecha}>{new Date(fecha).toLocaleString('es-ES', {
+				dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Madrid'
+			})}</time>
+		</dd>
+	</div>
+{/snippet}
+
 {#snippet detalle(r: RelacionEditorial)}
-	<div class="space-y-3">
-		<p class="text-sm font-semibold">
+	<div class={relacionId ? 'space-y-5' : 'space-y-3'}>
+		<p class={relacionId ? 'break-words text-base leading-7 font-semibold' : 'text-sm font-semibold'}>
 			{@render tituloObra(r.origen_acompana ? r.obra_origen_id : r.otra_obra_id,
 				r.origen_acompana ? r.obra_origen_titulo ?? 'Obra con acceso restringido' : tituloOtra(r))}
 			<span class="font-normal text-[color:var(--muted-foreground)]">
@@ -273,15 +292,29 @@
 				<dd>{r.orden}</dd>
 			</dl>
 		{/if}
-		<div class="break-words border-t border-[color:var(--border)] pt-3 text-sm leading-6">
+		<div class={relacionId ? 'break-words border-l-2 border-[color:var(--border)] pl-4 text-sm leading-6' : 'break-words border-t border-[color:var(--border)] pt-3 text-sm leading-6'}>
 			<p class="font-medium">Fuente</p>
 			{@html renderMarkdown(r.fuente)}
 		</div>
+		{#if panel?.gestor}
+			<dl class="space-y-2 border-t border-[color:var(--border)] pt-4 text-sm">
+				{@render evento('Registro', r.registrado_por_nombre, r.creado_en)}
+				{#if r.aprobado_en}
+					{@render evento('Aprobación', r.aprobado_por_nombre, r.aprobado_en)}
+				{/if}
+			</dl>
+		{/if}
 		{#if r.puede_editar || panel?.gestor}
-			<div class="flex flex-wrap items-center gap-2 pt-1">
+			<div class={relacionId ? 'flex flex-wrap items-center gap-2 border-t border-[color:var(--border)] pt-4' : 'flex flex-wrap items-center gap-2 pt-1'}>
 				{#if panel?.gestor}
 					{#if r.aprobado_en}
-						<Button variant="secondary" disabled={ocupado} onclick={() => cambiar('retirar', r)}>Retirar relación</Button>
+						<button type="button" class="inline-flex items-center gap-2 py-2 text-sm text-[color:var(--muted-foreground)] hover:text-[color:var(--danger)] disabled:opacity-50"
+							disabled={ocupado} onclick={() => cambiar('retirar', r)}>
+							<Undo2 size={16} aria-hidden="true" /> Retirar relación
+						</button>
+						{#if alCerrar}
+							<div class="ml-auto"><Button variant="secondary" onclick={alCerrar}>Cerrar</Button></div>
+						{/if}
 					{:else if r.otra_obra_id}
 						<Button variant="success" disabled={ocupado} onclick={() => cambiar('aprobar', r)}>Aprobar relación</Button>
 					{:else}
@@ -325,7 +358,7 @@
 	</li>
 {/snippet}
 
-<section class="space-y-5">
+<section class={obra ? "space-y-5" : "space-y-0"}>
 	{#if obra}
 		<div class="flex flex-wrap items-start justify-between gap-3">
 			<div class="space-y-1">
@@ -474,23 +507,33 @@
 	{#if panel}
 		{#if relacionId}
 			{#each panel.relaciones as r (r.relacion_id)}
-				<div class="card space-y-4 p-4 sm:p-5">
-					<h2 class="text-lg font-semibold">{r.aprobado_en ? 'Relación aprobada' : 'Aviso de relación pendiente'}</h2>
+				<div class="space-y-4">
+					<h2 class="flex items-center gap-2 border-b border-[color:var(--border)] pr-9 pb-4 text-lg font-semibold">
+						{#if r.aprobado_en}
+							<CircleCheck size={20} class="shrink-0 text-emerald-600" aria-hidden="true" /> Relación aprobada
+						{:else}
+							<Clock size={20} class="shrink-0 text-amber-600" aria-hidden="true" /> Aviso pendiente
+						{/if}
+					</h2>
 					{@render detalle(r)}
 				</div>
 			{/each}
 		{:else}
-			<h3 class="text-sm font-semibold">Avisos pendientes</h3>
+			{#if panel.gestor || pendientes.length}
+				<h3 class="text-sm font-semibold">{panel.gestor ? 'Avisos pendientes' : 'Avisos pendientes de revisión'}</h3>
+			{/if}
 			{#if pendientes.length}
 				<ul class="divide-y divide-[color:var(--border)] border border-[color:var(--border)] bg-white">{#each pendientes as r (r.relacion_id)}{@render fila(r)}{/each}</ul>
-			{:else}
+			{:else if panel.gestor}
 				<p class="text-sm text-[color:var(--muted-foreground)]">No hay avisos pendientes.</p>
 			{/if}
-			<h3 class="text-sm font-semibold">Relaciones aprobadas</h3>
-			{#if !aprobadas.length}
-				<p class="text-sm text-[color:var(--muted-foreground)]">No hay relaciones aprobadas.</p>
-			{:else}
+			{#if panel.gestor || aprobadas.length}
+				<h3 class="text-sm font-semibold">Relaciones aprobadas</h3>
+			{/if}
+			{#if aprobadas.length}
 				<ul class="divide-y divide-[color:var(--border)] border border-[color:var(--border)] bg-white">{#each aprobadas as r (r.relacion_id)}{@render fila(r)}{/each}</ul>
+			{:else if panel.gestor}
+				<p class="text-sm text-[color:var(--muted-foreground)]">No hay relaciones aprobadas.</p>
 			{/if}
 		{/if}
 	{:else if !error}

@@ -1324,7 +1324,7 @@
 		rangoDeDesviacionEnEdicion = null;
 	}
 
-	function changeForm(formId: string) {
+	export function changeForm(formId: string) {
 		draft.forma_id = formId;
 		identificationForced = true;
 		const form = props.catalog.forms.find((item: MetricCatalogForm) => item.forma_id === formId);

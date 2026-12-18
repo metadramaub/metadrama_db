@@ -1,3 +1,4 @@
+import { resumirAnotacion } from '$lib/server/anotacion-previa';
 import { loadCuadrosDeObra } from '$lib/server/cuadros';
 import type { Actions, PageServerLoad } from './$types';
 import { error as httpError, fail, redirect } from '@sveltejs/kit';
@@ -41,7 +42,7 @@ export const load: PageServerLoad = async ({ locals, params, depends, url }) => 
 		if (!esFichaBasica(obra)) {
 			const puedePrepararEncargo = gestor && requiereInicioNormal(obra) && Boolean(obra.editor_asignado)
 				&& await cargarModoEncargo(locals.supabase, obra.obra_id) === null;
-			return { pantalla: 'referencia' as const, obra, basica: { ...basica, puedeEditarMetrica: false }, puedePrepararEncargo };
+			return { pantalla: 'referencia' as const, obra, referencia: resumirAnotacion(basica.vista), puedePrepararEncargo };
 		}
 		const [generoOptions, editores] = await Promise.all([
 			gestor ? loadInternalVocabulario(locals.supabase, ['genero']) : [],

@@ -13,20 +13,21 @@ no son estado porque se rehacen con un comando.
 
 ---
 
+## Prioridades editoriales
+
+Tras validar los encargos y las relaciones, la prioridad es desbloquear la anotación de la cuarteta
+asonantada y flexibilizar las restricciones del villancico (apartado A). El repaso visual, los
+modales, la ficha pública y el laboratorio pueden esperar.
+
 ## Control de obras
 
 Queda la revisión del usuario y los ajustes estéticos que solicite. El control, la migración,
 la contracción, los tipos, la carga del CSV y las dataciones están aplicados y verificados.
 Detalle: [control de obras](control-obras/README.md).
 
-Los recorridos básica → completa con reutilización y desde cero están comprobados en producción.
-Queda aislar la prueba de recarga de la ficha completa antes de que se ejecute el guardado
-automático de Datos.
-Detalle: [validación del control de obras](control-obras/README.md#copias-ensayo-y-recuperación).
-
-Revisar en pantalla los dos recorridos del encargo y el resumen de Inicio con un perfil de editor.
-El [ajuste del encargo y del avance del proyecto](control-obras/README.md#reutilización-de-la-anotación-previa-al-encargar-una-obra)
-ya tiene las migraciones aplicadas en Supabase compartido y está pendiente de desplegar la web.
+Se revisaron con perfil de editor los dos modos de inicio de los encargos de prueba y la
+consulta de la anotación previa. Se eliminaron ambas obras tras validar la relación.
+[Validación técnica de los encargos](control-obras/README.md#reutilización-de-la-anotación-previa-al-encargar-una-obra).
 [Pendientes de diciembre en Notion](https://app.notion.com/p/42bc3bff12478002b450d7e5e9983350).
 
 ## Revisión del dashboard
@@ -39,7 +40,7 @@ ya tiene las migraciones aplicadas en Supabase compartido y está pendiente de d
   Gestionar corpus en el inventario.
 - Después del repaso visual, revisar comportamientos, llamadas y reutilización de datos.
 
-## Los dos hitos
+## Hitos a medio plazo
 
 **1 · Avanzar el laboratorio comparativo.** `corpus_comparativas` V2 ofrece la matriz por obra y los
 agregados. Debe sustituir la carga relacional del laboratorio y servir para ensayar qué medidas son
@@ -106,7 +107,8 @@ métrica ni autoriza comparaciones concluyentes tratándola como dato exacto.
 
 ## Proyecto de importador métrico
 
-Prioridad actual: terminar el flujo de importación y validarlo con un colaborador.
+El flujo está terminado y en uso inicial. Recoger incidencias de los colaboradores y retomar
+las comprobaciones y mejoras siguientes según los casos que aparezcan.
 
 - Desplegar y verificar en producción el [registro de correspondencias](importador-metrico/funcionamiento/importar.md#revisar-el-registro),
   incluida la migración de Supabase que reserva el registro a admin e IP.
@@ -167,11 +169,9 @@ deshace—. Falta migrar cada obra cuando vuelva su Excel, con las resoluciones 
 notas y correcciones. La tabla `migracion_secuencias` ya está aplicada.
 → [plan, §5](./dominio-metrico/plan-migracion-anotaciones.md)
 
-**A2 · Enviar los cuestionarios y recoger las respuestas.** El informe de cada obra se lee en
-`/dashboard/migracion/<obra>`, que solo ven admin, el IP y el editor asignado; falta **mandar por
-correo el Excel** de [migracion/cuestionarios/](./dominio-metrico/migracion/cuestionarios/) a cada
-uno de los 8 editores, avisando de que no toque la obra desde que lo devuelve hasta que se le
-confirma la migración. Las respuestas van a `migracion/respuestas/`, versionadas. Lo que un editor
+**A2 · Recoger los Excel que faltan.** Los cuestionarios ya se enviaron. Desde la devolución
+hasta que se confirme la migración, el editor debe evitar cambios en la obra.
+Las respuestas van a `migracion/respuestas/`, versionadas. Lo que un editor
 no tenga claro lo pregunta antes de contestar.
 
 **A4 · Las preguntas que la serie alirada no tiene.** La novena-lira no tiene dónde registrar la
@@ -237,7 +237,7 @@ migrado quedan en el rastro; el formulario no admite nuevas notas en ella.
 2621–2644 se migraron como «Predominantes» por indicación del IP. Este preguntará a Ana Vicente
 para que confirme o cambie la respuesta en el editor. No proceden de una respuesta del Excel.
 
-**A14 · Completar en el editor *Valor, agravio y mujer*.** Hay 19 de 26 secuencias anotadas en V2.
+**A14 · Correcciones de la editora de *Valor, agravio y mujer*.** David terminó su parte. Hay 19 de 26 secuencias anotadas en V2.
 El romance de 929–1183 está registrado con su arranque rimado y los dos desplazamientos de rima
 señalados por Isa. La numeración de la ficha incorpora la laguna contada después del v. 353 de
 Escabias en la primera pasada.
@@ -395,6 +395,14 @@ Centralizar el fondo, el portal, el cierre, la gestión del foco y el scroll int
 las variantes que necesite cada contenido. Revisar tanto la web pública como el editor y el
 dashboard; partir de `src/lib/actions/portal.ts` y de los componentes actuales de modal.
 
+Como **referencia visual** para los diálogos de detalle, tomar «Relación aprobada» en
+Obras → Relaciones → Ver relación (`src/lib/components/editor/RelacionesTab.svelte`).
+La cabecera alinea el icono de estado y el título con la × de cierre. El contenido principal
+destaca en primer lugar, seguido de la fuente con una línea vertical discreta. El historial
+alinea acción, persona y fecha en filas compactas. Separadores finos y espacio en blanco
+distinguen las secciones. En el pie, «Retirar relación» queda a la izquierda, con poco
+peso visual, y «Cerrar» a la derecha. Adaptar esta jerarquía al contenido de cada modal.
+
 **C8 · El desglose del autor se queda en dos niveles**, y **filtrar por rasgo o por esquema pide otro
 selector**: hoy es «formas + subtipos anidados» en un control único que no aguanta lo que viene.
 
@@ -537,9 +545,10 @@ apoyándose en unas afirmaciones que la auditoría corrigió después en más de
 **F1 · Los sesenta enums en `CHECK`** y los tres sitios donde viven los vocabularios.
 → [revisión de vocabularios](./revision-de-vocabularios.md)
 
-**Relaciones entre obras.** Implementadas en la rama local `branch/relaciones-obras` (`5d8d7303`).
-Revisar con obras de prueba el Dashboard y la ficha pública antes de desplegar el
-[modelo acordado](./control-obras/README.md#piezas-breves-iniciales-y-relaciones). Queda por decidir
+**Relaciones entre obras.** Validado en local el circuito de aviso, aprobación por administración
+y consulta como editor desde ambas obras. La retirada ya se comprobó en el ensayo técnico.
+Se aplaza la revisión visual de ambas fichas públicas.
+Véase el [modelo acordado](./control-obras/README.md#piezas-breves-iniciales-y-relaciones). Queda por decidir
 el tratamiento de fecha y lugar y el análisis conjunto.
 
 **Revisión editorial de cruces de jornada.** Los casos de *El prado de Valencia*,

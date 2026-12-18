@@ -1,4 +1,5 @@
 <script lang="ts">
+	import TablaAnotacionPrevia from "./TablaAnotacionPrevia.svelte";
 	import RelacionesTab from '$lib/components/editor/RelacionesTab.svelte';
 	import EncargarEdicionModal from './EncargarEdicionModal.svelte';
 	import FichaNormal from './FichaNormal.svelte';
@@ -47,7 +48,7 @@
 					<SecuenciasBasicas data={data.basica} />
 				{/if}
 			{:else}
-				<SecuenciasBasicas data={data.basica} plegarProcedencia />
+				<TablaAnotacionPrevia referencia={data.referencia} />
 			{/if}
 		</section>
 	{/if}

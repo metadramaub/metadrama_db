@@ -4,6 +4,7 @@
 	import { onDestroy, tick, untrack } from 'svelte';
 	import ChevronLeft from 'lucide-svelte/icons/chevron-left';
 	import ChevronRight from 'lucide-svelte/icons/chevron-right';
+	import MetricDisclosureIcon from '$lib/components/metrica/editor-v2/MetricDisclosureIcon.svelte';
 	import Eye from 'lucide-svelte/icons/eye';
 	import FileText from 'lucide-svelte/icons/file-text';
 	import MessageSquare from 'lucide-svelte/icons/message-square';
@@ -1173,7 +1174,29 @@
 		}
 	]);
 	let estadoMetrico = $state<MetricSequenceEditorState | null>(null);
+	// La propuesta llega con nombres. Dos formas pueden llamarse igual (Sextina).
+	const formaPropuesta = $derived.by(() => {
+		const propuesta = propuestaBasica;
+		const catalogo = props.catalogoMetrico;
+		if (!propuesta || !catalogo) return null;
+		const formas = catalogo.forms.filter((f: MetricCatalogForm) => f.activo && f.nombre === propuesta.forma);
+		if (formas.length === 1) return formas[0];
+		const compatibles = formas.filter((f: MetricCatalogForm) =>
+			catalogo.configurations.some((a: MetricCatalogConfiguration) =>
+				a.activo && a.forma_id === f.forma_id && a.nombre === propuesta.arquitectura
+			)
+		);
+		return compatibles.length === 1 ? compatibles[0] : null;
+	});
+
+	function usarFormaPropuesta() {
+		if (!formaPropuesta || !editorMetrico || props.readOnly || sidebarSaving || estadoMetrico?.draft.forma_id) return;
+		abrirSeccion('identificacion');
+		editorMetrico.changeForm(formaPropuesta.forma_id);
+	}
+
 	let editorMetrico = $state<{
+		changeForm: (formId: string) => void;
 		confirmarLongitudDeLaSecuencia: () => void;
 		confirmarRangoDeDesviacionEnEdicion: () => boolean;
 	}>();
@@ -1852,11 +1875,22 @@
 				{/if}
 			{/snippet}
 			{#if propuestaBasica && !props.readOnly}
-				<div class="mx-5 mt-4 border-l-4 border-[color:var(--border)] bg-[color:var(--muted)] px-3 py-2 text-sm">
-					<p class="font-medium">Forma métrica propuesta en la anotación previa</p>
-					<p>{propuestaBasica.forma}{propuestaBasica.arquitectura ? ' — ' + propuestaBasica.arquitectura : ''}</p>
-					<p class="mt-1 text-xs text-[color:var(--muted-foreground)]">Comprueba que el rango corresponde a tu edición antes de usar la propuesta.</p>
-				</div>
+				{#key editorSessionKey}
+					{#key estadoMetrico?.draft.forma_id ?? ''}
+						<details open={!estadoMetrico?.draft.forma_id} class="group/previa mx-5 mt-4 border-l-4 border-[#d6bc80] bg-[color:var(--muted)] px-3 text-sm">
+							<summary class="flex cursor-pointer list-none items-center gap-2 py-2 [&::-webkit-details-marker]:hidden">
+								<MetricDisclosureIcon class="text-[color:var(--muted-foreground)] group-open/previa:rotate-90" />
+								<span>Anotación previa · <strong>{propuestaBasica.forma}</strong>{propuestaBasica.arquitectura && propuestaBasica.arquitectura !== propuestaBasica.forma ? ' — ' + propuestaBasica.arquitectura : ''}</span>
+							</summary>
+							<div class="flex flex-wrap items-center justify-between gap-2 pb-2">
+								<p class="text-xs text-[color:var(--muted-foreground)]">Comprueba que los límites de la secuencia y la forma métrica coinciden con tu edición.</p>
+								{#if formaPropuesta && !estadoMetrico?.draft.forma_id}
+									<button type="button" class="border border-current px-3 py-1.5 text-xs font-medium hover:bg-white" disabled={sidebarSaving} onclick={usarFormaPropuesta}>Usar esta forma</button>
+								{/if}
+							</div>
+						</details>
+					{/key}
+				{/key}
 			{/if}
 			{#if propuestaDeLaAbierta || buscandoLaPropuesta}
 				<div class="px-5 pt-4">

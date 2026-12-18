@@ -1,6 +1,8 @@
 import { json } from '@sveltejs/kit';
 import { z } from 'zod';
 import { requireEditorProfile } from '$lib/server/auth';
+import { getSupabaseAdmin } from '$lib/server/supabase-admin';
+import type { RelacionesEditoriales } from '$lib/types/relaciones.types';
 import { validationErrorResponse } from '$lib/server/http';
 import type { RequestHandler } from './$types';
 
@@ -45,8 +47,26 @@ function falloSql(error: { code: string; message: string }) {
 	}, { status });
 }
 
+async function responderPanel(panel: RelacionesEditoriales, rol: string) {
+	// Solo se consultan los avisos que la RPC ya autorizó en esta sesión.
+	if (panel.gestor && (rol === 'admin' || rol === 'ip') && panel.relaciones.length) {
+		const { data, error } = await getSupabaseAdmin()
+			.from('relaciones_obras')
+			.select('relacion_id, editor:editores!relaciones_obras_registrado_por_fkey(nombre_completo), gestor:editores!relaciones_obras_aprobado_por_fkey(nombre_completo)')
+			.in('relacion_id', panel.relaciones.map((r) => r.relacion_id));
+		if (error) return falloSql(error);
+		const responsables = new Map(data.map((r) => [r.relacion_id, r]));
+		for (const r of panel.relaciones) {
+			const registro = responsables.get(r.relacion_id);
+			r.registrado_por_nombre = registro?.editor?.nombre_completo ?? null;
+			r.aprobado_por_nombre = registro?.gestor?.nombre_completo ?? null;
+		}
+	}
+	return json(panel, { headers: { 'Cache-Control': 'private, no-store' } });
+}
+
 export const GET: RequestHandler = async ({ locals, url }) => {
-	await requireEditorProfile({ locals });
+	const profile = await requireEditorProfile({ locals });
 	const obra = uuid.nullable().safeParse(url.searchParams.get('obra'));
 	if (!obra.success) return json({ message: 'Obra inválida.' }, { status: 400 });
 	const aviso = url.searchParams.get('aviso');
@@ -55,7 +75,9 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 		const { data, error } = await locals.supabase.rpc('gestionar_listado_relaciones', {
 			p_vista: 'aviso', p_id: aviso
 		});
-		return error ? falloSql(error) : json({ gestor: true, puede_proponer: false, relaciones: [data] });
+		return error ? falloSql(error) : responderPanel({
+			gestor: true, puede_proponer: false, relaciones: [data as RelacionesEditoriales['relaciones'][number]]
+		}, profile.roleTerm);
 	}
 	const texto = url.searchParams.get('buscar');
 	if (texto !== null) {
@@ -67,7 +89,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 	}
 	if (!obra.data) return json({ message: 'Indica la obra que quieres consultar.' }, { status: 400 });
 	const { data, error } = await locals.supabase.rpc('listar_relaciones_editoriales', { p_obra: obra.data });
-	return error ? falloSql(error) : json(data);
+	return error ? falloSql(error) : responderPanel(data as RelacionesEditoriales, profile.roleTerm);
 };
 
 export const POST: RequestHandler = async ({ locals, request }) => {

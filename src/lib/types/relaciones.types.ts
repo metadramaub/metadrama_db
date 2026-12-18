@@ -12,6 +12,9 @@ export type RelacionEditorial = {
 	jornada: number | null;
 	orden: number | null;
 	fuente: string;
+	creado_en: string;
+	registrado_por_nombre?: string | null;
+	aprobado_por_nombre?: string | null;
 	aprobado_en: string | null;
 	actualizado_en: string;
 	puede_editar: boolean;

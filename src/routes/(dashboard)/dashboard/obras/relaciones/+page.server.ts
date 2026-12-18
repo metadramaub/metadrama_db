@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { z } from 'zod';
 import { requireEditorProfile } from '$lib/server/auth';
-import type { ListadoRelacionGestion } from '$lib/types/relaciones.types';
+import type { ConjuntoRelacionGestion, FilaRelacionGestion, ListadoRelacionGestion } from '$lib/types/relaciones.types';
 import type { PageServerLoad } from './$types';
 
 const uuid = z.string().uuid();
@@ -15,28 +15,39 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const filtro = params.get('estado');
 	const estado = vista === 'avisos' && (filtro === 'sin_ficha' || filtro === 'identificada') ? filtro : '';
 	const obra = vista === 'conjuntos' ? params.get('obra') : null;
-	const aviso = params.get('aviso');
-	const q = (params.get(obra ? 'pieza' : 'q') ?? '').trim().slice(0, 200);
+	const q = (params.get('pieza') || params.get('q') || '').trim().slice(0, 200);
 	if (obra !== null && !uuid.safeParse(obra).success) throw error(400, 'Identificador de obra inválido.');
-	if (aviso !== null && !uuid.safeParse(aviso).success) throw error(400, 'Identificador de relación inválido.');
 
-	let listado: ListadoRelacionGestion | null = null;
-	if (!aviso) {
-		const pagina = Number(params.get(obra ? 'paginaPiezas' : 'pagina') ?? 1);
+	async function consultar(pagina: number, principal?: string) {
 		const { data, error: fallo } = await locals.supabase.rpc('gestionar_listado_relaciones', {
-			p_vista: obra ? 'piezas' : vista,
-			p_id: obra ?? undefined,
-			p_texto: q,
+			p_vista: principal ? 'piezas' : vista,
+			p_id: principal,
+			p_texto: principal ? '' : q,
 			p_estado: estado,
-			p_pagina: Number.isSafeInteger(pagina) && pagina > 0 && pagina <= 2147483647 ? pagina : 1
+			p_pagina: pagina
 		});
 		if (fallo || !data) {
 			if (fallo) console.error('Error en el listado de relaciones', fallo.code, fallo.message);
 			throw error(500, 'No se pudieron cargar las relaciones.');
 		}
-		listado = data as unknown as ListadoRelacionGestion;
-		if (obra && !listado.titulo) throw error(404, 'No se encontró la obra.');
+		return data as unknown as ListadoRelacionGestion;
 	}
 
-	return { vista, q, estado, obra, aviso, listado, vincular: params.get('vincular') === '1' };
+	const pagina = Number(params.get('pagina') ?? 1);
+	const listado = await consultar(Number.isSafeInteger(pagina) && pagina > 0 && pagina <= 2147483647 ? pagina : 1);
+	// La búsqueda selecciona conjuntos. Conservamos todas sus piezas y el orden de la fuente.
+	const conjuntos = vista === 'conjuntos' ? await Promise.all(
+		(listado.filas as ConjuntoRelacionGestion[]).map(async (grupo) => {
+			const piezas: FilaRelacionGestion[] = [];
+			for (let n = 1; ; n++) {
+				const bloque = await consultar(n, grupo.principal_id);
+				if (bloque.pagina !== n) break;
+				piezas.push(...bloque.filas as FilaRelacionGestion[]);
+				if (n * bloque.tamano >= bloque.total) break;
+			}
+			return { ...grupo, filas: piezas };
+		})
+	) : [];
+
+	return { vista, q, estado, obra, listado, conjuntos };
 };

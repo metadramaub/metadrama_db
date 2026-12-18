@@ -1,4 +1,5 @@
 <script lang="ts">
+	import AnotacionPreviaModal from "./AnotacionPreviaModal.svelte";
 	import type { ObraEditorial } from '$lib/types/obra-editorial.types';
 	import { browser } from '$app/environment';
 	import { beforeNavigate, goto, invalidate } from '$app/navigation';
@@ -566,7 +567,7 @@
 			</span>
 			<span class="text-xs">ID obra: {obraLive.obra_id}</span>
 			{#if data.obra.importacion_id}
-				<a href="?tab=anotacion-previa" class="underline">Consultar la anotación previa</a>
+				<AnotacionPreviaModal obraId={data.obra.obra_id} />
 			{/if}
 		</div>
 

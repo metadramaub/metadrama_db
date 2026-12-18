@@ -94,7 +94,7 @@ que admite ambos valores y después se aplica la migración `20261206122000`.
 ### Reutilización de la anotación previa al encargar una obra
 
 Las migraciones `20261209100000` y `20261210100000` están aplicadas en Supabase compartido. El
-dashboard actualizado se puede probar en local y está pendiente de despliegue. Al encargar la
+dashboard está desplegado. Al encargar la
 obra, Admin/IP decide si se reutilizan las jornadas y secuencias o se empieza con estructura
 vacía. Al guardar el encargo, vuelve al listado de obras. Desde «Mis obras», «Iniciar edición»
 abre directamente Datos con la edición base vacía, para que el editor cite allí la edición que
@@ -107,7 +107,7 @@ El editor coteja el rango con su edición antes de usar la propuesta. Los nombre
 de ficha se reservan al inventario y al importador.
 En el dashboard actualizado, Admin/IP completa el punto de partida de los encargos anteriores
 que lo necesiten desde «Anotación previa».
-Durante la prueba, la web publicada conserva su flujo de inicio para esos encargos. Las obras ya
+Las obras ya
 iniciadas conservan su estructura y su edición de referencia.
 
 Para el perfil editor, «Avance del proyecto» cuenta los encargos abiertos y las fichas publicadas.
@@ -115,7 +115,16 @@ Para el perfil editor, «Avance del proyecto» cuenta los encargos abiertos y la
 anotación previa vigente, con independencia de que la ficha esté publicada. Las comparativas
 declaran su propia [cobertura por medida](../plan-comparativas-corpus.md#ampliación-acordada-para-el-corpus-mínimo).
 
+El 17 de diciembre se comprobó el despliegue de Vercel de `fc43f0f7` y las migraciones de
+Supabase. En transacciones revertidas se ensayaron los dos modos de encargo, el rechazo del modo
+contrario y la lectura del editor antes del autoguardado. La edición quedó vacía, las secuencias
+se recuperaron solo al reutilizar y la importación original se conservó.
+
 ### Piezas breves iniciales y relaciones
+
+Las migraciones `20261208120000` y `20261208130000` están aplicadas. El ensayo revertido
+comprobó el aviso, el rechazo de la aprobación por un editor, la aprobación administrativa,
+la consulta anónima desde ambas obras públicas y la retirada.
 
 La pieza breve inicial en verso se registra en una ficha propia. Cada ficha empieza en el
 verso 1, también cuando la edición numera de corrido la pieza y la obra que acompaña.

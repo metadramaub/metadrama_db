@@ -6,9 +6,8 @@
 	import VistaPrevia from '$lib/components/importador-metrico/VistaPrevia.svelte';
 	import DatosEjecucion from '$lib/components/importador-metrico/DatosEjecucion.svelte';
 
-	let { data, plegarProcedencia = false } = $props<{
+	let { data } = $props<{
 		data: Awaited<ReturnType<typeof cargarFichaBasica>>;
-		plegarProcedencia?: boolean;
 	}>();
 	const m = $derived(data.vista.datos!.metadatos);
 	let pendiente = $state(false);
@@ -33,7 +32,7 @@
 
 {#snippet procedencia()}
 	{#if data.vista.datos?.procedencia.ejecucion}
-		<div class={plegarProcedencia ? undefined : 'card p-4'}>
+		<div class="card p-4">
 			<DatosEjecucion metadatos={data.vista.metadatos} soloLectura />
 		</div>
 	{/if}
@@ -41,15 +40,8 @@
 {/snippet}
 
 <section class="space-y-6">
-	<div class="card space-y-2 p-4"><h2 class="font-semibold">{plegarProcedencia ? 'Edición de referencia' : 'Edición base'}</h2><p class="whitespace-pre-wrap text-sm">{m.edicion_base}</p></div>
-	{#if plegarProcedencia}
-		<details class="card space-y-2 p-4">
-			<summary class="cursor-pointer font-medium">Procedencia de la anotación</summary>
-			{@render procedencia()}
-		</details>
-	{:else}
-		{@render procedencia()}
-	{/if}
+	<div class="card space-y-2 p-4"><h2 class="font-semibold">Edición base</h2><p class="whitespace-pre-wrap text-sm">{m.edicion_base}</p></div>
+	{@render procedencia()}
 	<form hidden method="POST" action="?/guardarMetrica" bind:this={formulario} use:enhance={({ formData }) => {
 		formData.set('cambio', cambio);
 		formData.set('modificado_en', modificadoEn);
